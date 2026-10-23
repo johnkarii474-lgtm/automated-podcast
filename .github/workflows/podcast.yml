@@ -4,8 +4,8 @@ name: Automated Podcast
 on:
   workflow_dispatch:
   schedule:
+    # Runs at 8 PM and midnight Nairobi time (UTC+3)
     - cron: "0 17,21 * * *"
-      timezone: "Africa/Nairobi"
 
 permissions:
   contents: write
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
 
     steps:
       - name: Download repository files
@@ -107,7 +107,7 @@ jobs:
 
       - name: Generate podcast audio locally with Kokoro
         env:
-          KOKORO_VOICE: am_michael
+          KOKORO_VOICE: af_heart
         run: python generate_audio.py
 
       - name: Upload episode to Spreaker as an unpublished draft
