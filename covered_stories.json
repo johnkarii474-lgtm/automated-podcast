@@ -99,10 +99,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75926887",
       "covered_at": "2026-10-22T18:41:35.994521+00:00"
+    },
+    {
+      "story_id": "f8e15b865b4999e0993b4affab2903555b56c351b4d23c5245d8c77b998cfc66",
+      "title": "Michigan Midterm Elections 2026: Key Races, Candidates and Past Results - NBC News",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5VWE96aXR0S3I2YjZPYWRXb21UM1lCZXoxbFdDenBTUzdjMmJHUjljRTdFc3hHQm9DTlBiSXIzRGg1c1U4N05MbHk0OFhtSVNpc2RNcWZhMzdpRldLWE5jYzd0cEZQRV8zR1d1VUtWWWlYQQ?oc=5",
+      "source": "NBC News via Google News",
+      "published_at": "2026-10-23T05:30:21+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "75934639",
+      "covered_at": "2026-10-23T06:43:01.614799+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-22T18:41:35.994534+00:00",
+  "updated_at": "2026-10-23T06:43:01.614810+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -113,11 +123,13 @@
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
-    "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c"
+    "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
+    "f8e15b865b4999e0993b4affab2903555b56c351b4d23c5245d8c77b998cfc66"
   ],
   "urls": [
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
+    "https://news.google.com/rss/articles/CBMickFVX3lxTE5VWE96aXR0S3I2YjZPYWRXb21UM1lCZXoxbFdDenBTUzdjMmJHUjljRTdFc3hHQm9DTlBiSXIzRGg1c1U4N05MbHk0OFhtSVNpc2RNcWZhMzdpRldLWE5jYzd0cEZQRV8zR1d1VUtWWWlYQQ?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
@@ -136,6 +148,7 @@
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "kildunne drops to bench as england ring changes",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
+    "michigan midterm elections 2026: key races, candidates and past results - nbc news",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news"
   ]
