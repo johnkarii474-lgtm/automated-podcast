@@ -4,7 +4,6 @@ name: Automated Podcast
 on:
   workflow_dispatch:
   schedule:
-    # Runs at 8 PM and midnight Nairobi time (UTC+3)
     - cron: "0 17 * * *"
 
 permissions:
