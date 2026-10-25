@@ -2,6 +2,7 @@
 import os
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import numpy as np
@@ -15,8 +16,8 @@ OUTPUT_DIR = ROOT / "output" / "episode"
 NARRATION_FILE = OUTPUT_DIR / "narration.txt"
 AUDIO_FILE = OUTPUT_DIR / "podcast.wav"
 
-# Kokoro American English voice.
-VOICE = os.getenv("KOKORO_VOICE", "am_michael")
+# Female American English voice.
+VOICE = os.getenv("KOKORO_VOICE", "af_heart")
 
 SAMPLE_RATE = 24000
 SILENCE_BETWEEN_SEGMENTS_SECONDS = 0.15
@@ -62,8 +63,6 @@ def main():
     print("Kokoro is ready. Generating narration...", flush=True)
 
     temporary_audio = OUTPUT_DIR / "podcast_building.wav"
-
-    # Remove an incomplete temporary recording from an earlier attempt.
     temporary_audio.unlink(missing_ok=True)
 
     segment_count = 0
@@ -79,8 +78,8 @@ def main():
             subtype="PCM_16",
         ) as audio_file:
 
-            # Kokoro internally produces manageable speech segments.
-            # They are written directly into one WAV file.
+            # Generate speech segments and combine them
+            # into one continuous WAV recording.
             for _, _, audio in pipeline(
                 narration,
                 voice=VOICE,
@@ -147,7 +146,7 @@ def main():
                 "The temporary audio file is empty."
             )
 
-        # Validate the WAV before publishing the final file.
+        # Validate the audio before saving the final file.
         with sf.SoundFile(
             str(temporary_audio),
             mode="r",
@@ -182,7 +181,7 @@ def main():
         print("=" * 55, flush=True)
 
     finally:
-        # Do not leave a misleading partial file after failure.
+        # Remove any incomplete temporary recording.
         temporary_audio.unlink(missing_ok=True)
 
 
@@ -195,4 +194,10 @@ if __name__ == "__main__":
             file=sys.stderr,
             flush=True,
         )
+        print(
+            "Full traceback follows:",
+            file=sys.stderr,
+            flush=True,
+        )
+        traceback.print_exc(file=sys.stderr)
         sys.exit(1)
