@@ -139,10 +139,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "75972883",
       "covered_at": "2026-10-25T06:46:40.731006+00:00"
+    },
+    {
+      "story_id": "c98fc0a1e71fc4e30d2a5280a3dedda0021dde97ff8c204c1507849ff807e374",
+      "title": "Thunder star Jalen 'J-Dub' Williams stretchered off court after gruesome left leg injury leaves him stunned",
+      "url": "https://www.foxnews.com/outkick-sports/thunder-star-jalen-j-dub-williams-stretchered-off-court-gruesome-left-leg-injury-leaves-him-stunned",
+      "source": "Fox News",
+      "published_at": "2026-10-26T03:01:06+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "75987991",
+      "covered_at": "2026-10-26T04:15:05.285041+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-25T06:46:40.731019+00:00",
+  "updated_at": "2026-10-26T04:15:05.285057+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -154,6 +164,7 @@
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
     "9e7ec1e0e473ffdec6426865c916f7f8541c1a182afa2a122a65dffac9b91507",
+    "c98fc0a1e71fc4e30d2a5280a3dedda0021dde97ff8c204c1507849ff807e374",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
@@ -172,6 +183,7 @@
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
     "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
+    "https://www.foxnews.com/outkick-sports/thunder-star-jalen-j-dub-williams-stretchered-off-court-gruesome-left-leg-injury-leaves-him-stunned",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html"
   ],
@@ -189,6 +201,7 @@
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "saturday night northern california weather forecast - october 24, 2026 - cbs news",
+    "thunder star jalen 'j-dub' williams stretchered off court after gruesome left leg injury leaves him stunned",
     "zuckerberg makes deal with meta to help him pay billionaire tax if it passes"
   ]
 }
