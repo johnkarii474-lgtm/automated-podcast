@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import soundfile as sf
 from pathlib import Path
 
 import requests
@@ -15,6 +16,15 @@ METADATA_FILE = OUTPUT_DIR / "youtube_metadata.json"
 RESULT_FILE = OUTPUT_DIR / "spreaker_upload.json"
 
 API_BASE = "https://api.spreaker.com/v2"
+
+# Automatic Spreaker advertising markers.
+# Timecodes are measured in milliseconds.
+# Maximum of 3 advertisements at each position.
+AD_CUEPOINTS = [
+    {"timecode": 240000, "ads_max_count": 3},   # 4 minutes
+    {"timecode": 600000, "ads_max_count": 3},   # 10 minutes
+    {"timecode": 1020000, "ads_max_count": 3},  # 17 minutes
+]
 
 
 def find_episode_id(data):
@@ -38,18 +48,128 @@ def find_episode_id(data):
 
 
 def save_result(episode_id, show_id, title, status, details=None):
-    result = {
-        "show_id": show_id,
-        "episode_id": str(episode_id),
-        "title": title,
-        "status": status,
-        "details": details or {},
-    }
-
+    """Save the upload result and cuepoint information."""
     RESULT_FILE.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2),
+        json.dumps(
+            {
+                "show_id": show_id,
+                "episode_id": str(episode_id),
+                "title": title,
+                "status": status,
+                "details": details or {},
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
         encoding="utf-8",
     )
+
+
+def add_ad_cuepoints(episode_id, headers, duration_ms):
+    """
+    Add advertising markers at 4, 10 and 17 minutes.
+
+    Each marker allows up to 3 advertisements.
+    Markers beyond the actual audio duration are skipped.
+    """
+
+    valid_cuepoints = [
+        cuepoint
+        for cuepoint in AD_CUEPOINTS
+        if cuepoint["timecode"] < duration_ms
+    ]
+
+    skipped_cuepoints = [
+        cuepoint
+        for cuepoint in AD_CUEPOINTS
+        if cuepoint["timecode"] >= duration_ms
+    ]
+
+    print("", flush=True)
+    print("=" * 55, flush=True)
+    print("ADDING SPREAKER ADVERTISING MARKERS", flush=True)
+    print(
+        f"Episode duration: {duration_ms / 60000:.2f} minutes",
+        flush=True,
+    )
+
+    for cuepoint in valid_cuepoints:
+        minutes = cuepoint["timecode"] // 60000
+        print(
+            f"Adding marker at minute {minutes}: "
+            f"maximum {cuepoint['ads_max_count']} ads",
+            flush=True,
+        )
+
+    for cuepoint in skipped_cuepoints:
+        minutes = cuepoint["timecode"] // 60000
+        print(
+            f"Skipping minute {minutes}: "
+            "episode is not long enough.",
+            flush=True,
+        )
+
+    if not valid_cuepoints:
+        print(
+            "WARNING: No advertising markers could be added "
+            "because the episode is too short.",
+            flush=True,
+        )
+        print("=" * 55, flush=True)
+
+        return {
+            "success": False,
+            "cuepoints": [],
+            "skipped": skipped_cuepoints,
+            "reason": "Episode too short for configured markers.",
+        }
+
+    response = requests.post(
+        f"{API_BASE}/episodes/{episode_id}/cuepoints",
+        headers=headers,
+        data={
+            "cuepoints": json.dumps(valid_cuepoints)
+        },
+        timeout=(30, 120),
+    )
+
+    if not response.ok:
+        error_details = {
+            "success": False,
+            "http_status": response.status_code,
+            "error": response.text[:2000],
+            "attempted_cuepoints": valid_cuepoints,
+            "skipped_cuepoints": skipped_cuepoints,
+        }
+
+        print(
+            "ERROR: Spreaker rejected the advertising markers.",
+            flush=True,
+        )
+        print(response.text[:2000], flush=True)
+        print("=" * 55, flush=True)
+
+        return error_details
+
+    try:
+        response_data = response.json()
+    except ValueError:
+        response_data = {
+            "raw_response": response.text[:1500]
+        }
+
+    print(
+        "Advertising markers successfully submitted to Spreaker.",
+        flush=True,
+    )
+    print("=" * 55, flush=True)
+
+    return {
+        "success": True,
+        "cuepoints": valid_cuepoints,
+        "skipped": skipped_cuepoints,
+        "response": response_data,
+    }
 
 
 def main():
@@ -108,6 +228,10 @@ def main():
     else:
         tags_text = str(tags).strip()
 
+    # Read the actual audio duration.
+    audio_info = sf.info(str(AUDIO_FILE))
+    duration_ms = int(round(audio_info.duration * 1000))
+
     headers = {
         "Authorization": f"Bearer {token}",
         "User-Agent": "OXNewsDaily-AutomatedPodcast/1.0",
@@ -118,14 +242,18 @@ def main():
     print(f"Show ID: {show_id}", flush=True)
     print(f"Episode title: {title}", flush=True)
     print(
-        f"Audio size: {AUDIO_FILE.stat().st_size / (1024 * 1024):.2f} MB",
+        f"Audio size: "
+        f"{AUDIO_FILE.stat().st_size / (1024 * 1024):.2f} MB",
+        flush=True,
+    )
+    print(
+        f"Audio duration: {audio_info.duration / 60:.2f} minutes",
         flush=True,
     )
     print("Publishing mode: DRAFT, not public", flush=True)
     print("=" * 55, flush=True)
 
-    # Step 1: Create an unpublished draft with its metadata.
-    # Spreaker documents title and show_id as required fields.
+    # STEP 1: Create an unpublished Spreaker draft.
     draft_response = requests.post(
         f"{API_BASE}/episodes/drafts",
         headers=headers,
@@ -149,8 +277,7 @@ def main():
         draft_data = draft_response.json()
     except ValueError as exc:
         raise RuntimeError(
-            "Spreaker returned an invalid JSON response "
-            "when creating the draft."
+            "Spreaker returned invalid JSON when creating the draft."
         ) from exc
 
     episode_id = find_episode_id(draft_data)
@@ -162,13 +289,13 @@ def main():
             + json.dumps(draft_data)[:2000]
         )
 
-    # Save the ID immediately in case audio upload fails.
+    # Save episode ID immediately in case a later operation fails.
     save_result(
-        episode_id=episode_id,
-        show_id=show_id,
-        title=title,
-        status="draft_created",
-        details={"audio_uploaded": False},
+        episode_id,
+        show_id,
+        title,
+        "draft_created",
+        {"audio_uploaded": False},
     )
 
     print(
@@ -176,7 +303,7 @@ def main():
         flush=True,
     )
 
-    # Step 2: Upload audio to that draft. This does not publish it.
+    # STEP 2: Upload WAV audio to the draft.
     print("Uploading podcast.wav to the draft...", flush=True)
 
     with AUDIO_FILE.open("rb") as audio:
@@ -195,11 +322,11 @@ def main():
 
     if not upload_response.ok:
         save_result(
-            episode_id=episode_id,
-            show_id=show_id,
-            title=title,
-            status="draft_created_audio_upload_failed",
-            details={
+            episode_id,
+            show_id,
+            title,
+            "draft_created_audio_upload_failed",
+            {
                 "audio_uploaded": False,
                 "http_status": upload_response.status_code,
                 "error": upload_response.text[:1500],
@@ -217,14 +344,51 @@ def main():
     except ValueError:
         upload_data = {}
 
+    print(
+        "Podcast audio successfully uploaded.",
+        flush=True,
+    )
+
+    # STEP 3: Automatically add the advertising cuepoints.
+    cuepoint_result = add_ad_cuepoints(
+        episode_id,
+        headers,
+        duration_ms,
+    )
+
+    if not cuepoint_result.get("success"):
+        save_result(
+            episode_id,
+            show_id,
+            title,
+            "draft_audio_uploaded_cuepoints_failed",
+            {
+                "audio_uploaded": True,
+                "upload_response": upload_data,
+                "cuepoint_result": cuepoint_result,
+            },
+        )
+
+        if "http_status" in cuepoint_result:
+            raise RuntimeError(
+                "Audio uploaded, but Spreaker rejected "
+                "the advertising markers. The draft is saved. "
+                "Check the API error before retrying the workflow."
+            )
+
+    # STEP 4: Save the final upload and cuepoint information.
     save_result(
-        episode_id=episode_id,
-        show_id=show_id,
-        title=title,
-        status="draft_audio_uploaded",
-        details={
+        episode_id,
+        show_id,
+        title,
+        "draft_audio_uploaded",
+        {
             "audio_uploaded": True,
-            "response": upload_data,
+            "audio_duration_minutes": round(
+                audio_info.duration / 60, 2
+            ),
+            "upload_response": upload_data,
+            "advertising_markers": cuepoint_result,
         },
     )
 
@@ -235,6 +399,23 @@ def main():
     print(f"Episode ID: {episode_id}", flush=True)
     print(f"Title: {title}", flush=True)
     print("Audio uploaded; episode remains unpublished.", flush=True)
+
+    if cuepoint_result.get("success"):
+        print(
+            "Advertising markers successfully added.",
+            flush=True,
+        )
+        print("4-minute marker: maximum 3 ads", flush=True)
+        print("10-minute marker: maximum 3 ads", flush=True)
+        print("17-minute marker: maximum 3 ads", flush=True)
+        print("Maximum possible ads across all markers: 9", flush=True)
+    else:
+        print(
+            "WARNING: Episode uploaded, but advertising markers "
+            "were not added.",
+            flush=True,
+        )
+
     print(f"Upload result: {RESULT_FILE}", flush=True)
     print("=" * 55, flush=True)
 
