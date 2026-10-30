@@ -189,10 +189,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76079468",
       "covered_at": "2026-10-30T03:58:37.009476+00:00"
+    },
+    {
+      "story_id": "d26d2f0f5a321f2f8772065be23fadd01744d0105f6b5cc465274b9263ef3cc1",
+      "title": "Brewers bring World Series trophy to Packers game, Sal Frelick does Lambeau Leap, sausages race - USA Today",
+      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQYmE5X0xYaTJOMU9oT21RTlBqNmRHaHd1aHFoWFE2TGlVYmRXaFFRTmhpazRrQWFnVWRQWnVhVXJ0OVNGa0VrTE5idC1fa2FCVXFYYnA0UWhRNGNfNDlOaG8wLXRoTWhfRzBhVXBMb01Jdmo0NUhsSWNxbU9hMG5VS0Vrb0piNXpRYkZZejQ1NndnWVVlV05Ja3ZESjdSWmNvYUk1R21TRk94Vzhja0hrVHM0Rnd0TTRtdG5yMFl1WmZPM2ZBTmp0dUgtenZ0Wk1CRmcyWkVhS2RxWnlzeVQ2dw?oc=5",
+      "source": "USA Today via Google News",
+      "published_at": "2026-10-30T04:11:36+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76079716",
+      "covered_at": "2026-10-30T04:42:35.141596+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-30T03:58:37.009486+00:00",
+  "updated_at": "2026-10-30T04:42:35.141607+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -209,6 +219,7 @@
     "a8084bc3e7187a385ea87c6fcf6b80da4906e0a55e03948dd10b036e55eb6f54",
     "c18afebd91308fc73e8a5e3043b3e21148eaf7d814039698dd9656cbd730c32e",
     "c98fc0a1e71fc4e30d2a5280a3dedda0021dde97ff8c204c1507849ff807e374",
+    "d26d2f0f5a321f2f8772065be23fadd01744d0105f6b5cc465274b9263ef3cc1",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
@@ -217,6 +228,7 @@
   "urls": [
     "https://abcnews.com/Technology/wireStory/zuckerberg-makes-deal-meta-pay-billionaire-tax-passes-137488685",
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
+    "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQYmE5X0xYaTJOMU9oT21RTlBqNmRHaHd1aHFoWFE2TGlVYmRXaFFRTmhpazRrQWFnVWRQWnVhVXJ0OVNGa0VrTE5idC1fa2FCVXFYYnA0UWhRNGNfNDlOaG8wLXRoTWhfRzBhVXBMb01Jdmo0NUhsSWNxbU9hMG5VS0Vrb0piNXpRYkZZejQ1NndnWVVlV05Ja3ZESjdSWmNvYUk1R21TRk94Vzhja0hrVHM0Rnd0TTRtdG5yMFl1WmZPM2ZBTmp0dUgtenZ0Wk1CRmcyWkVhS2RxWnlzeVQ2dw?oc=5",
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
     "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5sdGVjd0ZqSW9ERGN2ejZBeUd4Q1dpUzYzbVNzeDlNTVR4U1RsVVZRTERKM0tyWDhSanpLQTA1T19ERWZoc1V4UlpkUXU5alJqRVZaTlA3V0pfSC1SWndrZXZTZw?oc=5",
     "https://news.google.com/rss/articles/CBMickFVX3lxTE5VWE96aXR0S3I2YjZPYWRXb21UM1lCZXoxbFdDenBTUzdjMmJHUjljRTdFc3hHQm9DTlBiSXIzRGg1c1U4N05MbHk0OFhtSVNpc2RNcWZhMzdpRldLWE5jYzd0cEZQRV8zR1d1VUtWWWlYQQ?oc=5",
@@ -239,6 +251,7 @@
     "2nd-gen apple airtags are at their lowest price ever (yes, even lower than prime day) - nbc news",
     "a.i. and its dangers are embedded in the midterm elections",
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
+    "brewers bring world series trophy to packers game, sal frelick does lambeau leap, sausages race - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
     "doha madani - nbc news",
     "former chiefs, falcons defensive end allen bailey dead at 37",
