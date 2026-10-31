@@ -199,10 +199,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76079716",
       "covered_at": "2026-10-30T04:42:35.141596+00:00"
+    },
+    {
+      "story_id": "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
+      "title": "2026 Senate Battleground Polls: Midterm Primary Trends - NBC News",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
+      "source": "NBC News via Google News",
+      "published_at": "2026-10-31T03:32:52+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76095151",
+      "covered_at": "2026-10-31T04:33:55.526618+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-30T04:42:35.141607+00:00",
+  "updated_at": "2026-10-31T04:33:55.526629+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -215,6 +225,7 @@
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "8b69eb561d29dbed810f5c7856ccbf434631b368682f1777ba8aae2666191c80",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
+    "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "9e7ec1e0e473ffdec6426865c916f7f8541c1a182afa2a122a65dffac9b91507",
     "a8084bc3e7187a385ea87c6fcf6b80da4906e0a55e03948dd10b036e55eb6f54",
     "c18afebd91308fc73e8a5e3043b3e21148eaf7d814039698dd9656cbd730c32e",
@@ -233,6 +244,7 @@
     "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5sdGVjd0ZqSW9ERGN2ejZBeUd4Q1dpUzYzbVNzeDlNTVR4U1RsVVZRTERKM0tyWDhSanpLQTA1T19ERWZoc1V4UlpkUXU5alJqRVZaTlA3V0pfSC1SWndrZXZTZw?oc=5",
     "https://news.google.com/rss/articles/CBMickFVX3lxTE5VWE96aXR0S3I2YjZPYWRXb21UM1lCZXoxbFdDenBTUzdjMmJHUjljRTdFc3hHQm9DTlBiSXIzRGg1c1U4N05MbHk0OFhtSVNpc2RNcWZhMzdpRldLWE5jYzd0cEZQRV8zR1d1VUtWWWlYQQ?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
+    "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOcnNpT0JzcDIxRXlYTGpObFMwV09pcXhBdFFDOFIzMUhTdVBhWTRSN1FTQTJ0ZzRhcHZlMkZMR3hPUFZDZU4xdXpMemZFbGlNemo0VjQ2S2lrMWVGTWhQZE56bVpITWRrRHVfdHllRThSc0dmRDYwRHd5M0ZnOGJGMW1tSEFlX19y?oc=5",
     "https://news.google.com/rss/articles/CBMiiwFBVV95cUxORDcyUlNORTktM01ER1lfOG9WemlfV0xCenJrYjdsSnZjOXFneWtqMWpNRWpsYmRNOFJqanJpQjdrVDVLRUY4UDRDTHBuQ1VXRTBNZ0VwalUtcm9aVlQtRFMtYnFfa1hmRmVJcEtnd3NhQ2xac09pNEY3dXhDTmxERS1pQ09rVHQ3MnFN?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
@@ -248,6 +260,7 @@
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html"
   ],
   "titles": [
+    "2026 senate battleground polls: midterm primary trends - nbc news",
     "2nd-gen apple airtags are at their lowest price ever (yes, even lower than prime day) - nbc news",
     "a.i. and its dangers are embedded in the midterm elections",
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
