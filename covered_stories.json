@@ -209,10 +209,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76095151",
       "covered_at": "2026-10-31T04:33:55.526618+00:00"
+    },
+    {
+      "story_id": "be4faf44b1ba2aa4151a6ba9994c2d355ea89bde6711e101c32bf6c3b768a996",
+      "title": "CNN SITEMAP - CNN",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBmRUtDTFhGMDB5dUl4RFRNeTNzaEZmc0Z3amJjajhFSlBYWjFiRHdfRFktSXZ0bTRBMWc2eEtvUWpTaUxvQ2FLMG43T0tIUnhwczJweXphOG9uTmo2aWdxMkRiVGFZZlVBNWlV?oc=5",
+      "source": "CNN via Google News",
+      "published_at": "2026-11-01T03:25:14+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76105066",
+      "covered_at": "2026-11-01T04:00:10.269301+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-31T04:33:55.526629+00:00",
+  "updated_at": "2026-11-01T04:00:10.269316+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -228,6 +238,7 @@
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "9e7ec1e0e473ffdec6426865c916f7f8541c1a182afa2a122a65dffac9b91507",
     "a8084bc3e7187a385ea87c6fcf6b80da4906e0a55e03948dd10b036e55eb6f54",
+    "be4faf44b1ba2aa4151a6ba9994c2d355ea89bde6711e101c32bf6c3b768a996",
     "c18afebd91308fc73e8a5e3043b3e21148eaf7d814039698dd9656cbd730c32e",
     "c98fc0a1e71fc4e30d2a5280a3dedda0021dde97ff8c204c1507849ff807e374",
     "d26d2f0f5a321f2f8772065be23fadd01744d0105f6b5cc465274b9263ef3cc1",
@@ -242,6 +253,7 @@
     "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQYmE5X0xYaTJOMU9oT21RTlBqNmRHaHd1aHFoWFE2TGlVYmRXaFFRTmhpazRrQWFnVWRQWnVhVXJ0OVNGa0VrTE5idC1fa2FCVXFYYnA0UWhRNGNfNDlOaG8wLXRoTWhfRzBhVXBMb01Jdmo0NUhsSWNxbU9hMG5VS0Vrb0piNXpRYkZZejQ1NndnWVVlV05Ja3ZESjdSWmNvYUk1R21TRk94Vzhja0hrVHM0Rnd0TTRtdG5yMFl1WmZPM2ZBTmp0dUgtenZ0Wk1CRmcyWkVhS2RxWnlzeVQ2dw?oc=5",
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
     "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5sdGVjd0ZqSW9ERGN2ejZBeUd4Q1dpUzYzbVNzeDlNTVR4U1RsVVZRTERKM0tyWDhSanpLQTA1T19ERWZoc1V4UlpkUXU5alJqRVZaTlA3V0pfSC1SWndrZXZTZw?oc=5",
+    "https://news.google.com/rss/articles/CBMia0FVX3lxTFBmRUtDTFhGMDB5dUl4RFRNeTNzaEZmc0Z3amJjajhFSlBYWjFiRHdfRFktSXZ0bTRBMWc2eEtvUWpTaUxvQ2FLMG43T0tIUnhwczJweXphOG9uTmo2aWdxMkRiVGFZZlVBNWlV?oc=5",
     "https://news.google.com/rss/articles/CBMickFVX3lxTE5VWE96aXR0S3I2YjZPYWRXb21UM1lCZXoxbFdDenBTUzdjMmJHUjljRTdFc3hHQm9DTlBiSXIzRGg1c1U4N05MbHk0OFhtSVNpc2RNcWZhMzdpRldLWE5jYzd0cEZQRV8zR1d1VUtWWWlYQQ?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
@@ -266,6 +278,7 @@
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
     "brewers bring world series trophy to packers game, sal frelick does lambeau leap, sausages race - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
+    "cnn sitemap - cnn",
     "doha madani - nbc news",
     "former chiefs, falcons defensive end allen bailey dead at 37",
     "fox news’ sean hannity and ainsley earhardt celebrate with trump at mar-a-lago ahead of wedding - cnn",
