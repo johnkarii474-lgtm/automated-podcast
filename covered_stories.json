@@ -219,13 +219,24 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76105066",
       "covered_at": "2026-11-01T04:00:10.269301+00:00"
+    },
+    {
+      "story_id": "0fb55bc095dccf7ddc37d4f7f5ba0a466006c85f6b49ef529bb89b0490858bdb",
+      "title": "Inside the Abdul El-Sayed-Haley Stevens Meltdown in Michigan",
+      "url": "https://www.nytimes.com/2026/11/01/us/politics/el-sayed-stevens-meltdown-michigan-democrats.html",
+      "source": "New York Times",
+      "published_at": "2026-11-02T03:52:31+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76129425",
+      "covered_at": "2026-11-02T04:21:26.349744+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-01T04:00:10.269316+00:00",
+  "updated_at": "2026-11-02T04:21:26.349760+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
+    "0fb55bc095dccf7ddc37d4f7f5ba0a466006c85f6b49ef529bb89b0490858bdb",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
@@ -269,7 +280,8 @@
     "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
     "https://www.foxnews.com/outkick-sports/thunder-star-jalen-j-dub-williams-stretchered-off-court-gruesome-left-leg-injury-leaves-him-stunned",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
-    "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html"
+    "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
+    "https://www.nytimes.com/2026/11/01/us/politics/el-sayed-stevens-meltdown-michigan-democrats.html"
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
@@ -284,6 +296,7 @@
     "fox news’ sean hannity and ainsley earhardt celebrate with trump at mar-a-lago ahead of wedding - cnn",
     "headlines - politico",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
+    "inside the abdul el-sayed-haley stevens meltdown in michigan",
     "kildunne drops to bench as england ring changes",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "michigan midterm elections 2026: key races, candidates and past results - nbc news",
