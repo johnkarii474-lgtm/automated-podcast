@@ -229,10 +229,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76129425",
       "covered_at": "2026-11-02T04:21:26.349744+00:00"
+    },
+    {
+      "story_id": "5d5925f968185046d3960cf3ee922c17a5dfa0caf38bbd2c8eef024001cc5ece",
+      "title": "US carries out defensive airstrikes on Iran's Qeshm Island: Officials",
+      "url": "https://abcnews.com/International/us-carries-defensive-airstrikes-irans-qeshm-island-officials/story?id=137792518",
+      "source": "ABC News",
+      "published_at": "2026-11-03T03:49:36+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76146948",
+      "covered_at": "2026-11-03T04:39:08.314306+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-02T04:21:26.349760+00:00",
+  "updated_at": "2026-11-03T04:39:08.314318+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -241,6 +251,7 @@
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
     "5a630e942b52038470e2abeff805e83baa7d59e99db1850be99959504143121b",
+    "5d5925f968185046d3960cf3ee922c17a5dfa0caf38bbd2c8eef024001cc5ece",
     "7037023d018ccfbad239f0bdcdc181ae3dee3200abde8071d20a8c6357f0709c",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
@@ -259,6 +270,7 @@
     "f8e15b865b4999e0993b4affab2903555b56c351b4d23c5245d8c77b998cfc66"
   ],
   "urls": [
+    "https://abcnews.com/International/us-carries-defensive-airstrikes-irans-qeshm-island-officials/story?id=137792518",
     "https://abcnews.com/Technology/wireStory/zuckerberg-makes-deal-meta-pay-billionaire-tax-passes-137488685",
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
     "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQYmE5X0xYaTJOMU9oT21RTlBqNmRHaHd1aHFoWFE2TGlVYmRXaFFRTmhpazRrQWFnVWRQWnVhVXJ0OVNGa0VrTE5idC1fa2FCVXFYYnA0UWhRNGNfNDlOaG8wLXRoTWhfRzBhVXBMb01Jdmo0NUhsSWNxbU9hMG5VS0Vrb0piNXpRYkZZejQ1NndnWVVlV05Ja3ZESjdSWmNvYUk1R21TRk94Vzhja0hrVHM0Rnd0TTRtdG5yMFl1WmZPM2ZBTmp0dUgtenZ0Wk1CRmcyWkVhS2RxWnlzeVQ2dw?oc=5",
@@ -305,6 +317,7 @@
     "saturday night northern california weather forecast - october 24, 2026 - cbs news",
     "the source with kaitlan collins - cnn",
     "thunder star jalen 'j-dub' williams stretchered off court after gruesome left leg injury leaves him stunned",
+    "us carries out defensive airstrikes on iran's qeshm island: officials",
     "zuckerberg makes deal with meta to help him pay billionaire tax if it passes",
     "‘this isn’t the party we know’: top republicans sound alarm - cnn"
   ]
