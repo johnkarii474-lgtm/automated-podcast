@@ -249,10 +249,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76166821",
       "covered_at": "2026-11-04T04:40:48.211620+00:00"
+    },
+    {
+      "story_id": "c1a55ce574443ff26cc03dbe5c057ad783d96e82649c2ed9458b863271036a86",
+      "title": "‘Decency Won’: 9 Writers on the Best and Worst Moments From Trump’s Midterm Rout",
+      "url": "https://www.nytimes.com/2026/11/04/opinion/midterms-democrats-senate-house-results.html",
+      "source": "New York Times",
+      "published_at": "2026-11-04T11:44:08+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76173670",
+      "covered_at": "2026-11-04T12:29:36.409097+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-04T04:40:48.211638+00:00",
+  "updated_at": "2026-11-04T12:29:36.409112+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -273,6 +283,7 @@
     "bd83a1afa5ab9f6394613c3855d61803b7a8c2b10d62b5337130ba8ec26dcbcc",
     "be4faf44b1ba2aa4151a6ba9994c2d355ea89bde6711e101c32bf6c3b768a996",
     "c18afebd91308fc73e8a5e3043b3e21148eaf7d814039698dd9656cbd730c32e",
+    "c1a55ce574443ff26cc03dbe5c057ad783d96e82649c2ed9458b863271036a86",
     "c98fc0a1e71fc4e30d2a5280a3dedda0021dde97ff8c204c1507849ff807e374",
     "d26d2f0f5a321f2f8772065be23fadd01744d0105f6b5cc465274b9263ef3cc1",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
@@ -305,7 +316,8 @@
     "https://www.foxnews.com/outkick-sports/thunder-star-jalen-j-dub-williams-stretchered-off-court-gruesome-left-leg-injury-leaves-him-stunned",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
-    "https://www.nytimes.com/2026/11/01/us/politics/el-sayed-stevens-meltdown-michigan-democrats.html"
+    "https://www.nytimes.com/2026/11/01/us/politics/el-sayed-stevens-meltdown-michigan-democrats.html",
+    "https://www.nytimes.com/2026/11/04/opinion/midterms-democrats-senate-house-results.html"
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
@@ -332,6 +344,7 @@
     "us carries out defensive airstrikes on iran's qeshm island: officials",
     "watch: democrats projected to take control of the house",
     "zuckerberg makes deal with meta to help him pay billionaire tax if it passes",
+    "‘decency won’: 9 writers on the best and worst moments from trump’s midterm rout",
     "‘this isn’t the party we know’: top republicans sound alarm - cnn"
   ]
 }
