@@ -212,7 +212,7 @@ def main():
     if not description:
         raise ValueError("Episode description is missing.")
 
-    if not description.startswith("contains AI\\n\\n"):
+    if not description.startswith("contains AI\n\n") or description.startswith("contains AI\n\n\n"):
         raise ValueError(
             'The episode description must begin exactly with '
             '"contains AI", followed by one blank line.'
