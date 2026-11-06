@@ -261,7 +261,7 @@ def main():
             "show_id": show_id,
             "description": description,
             "tags": tags_text,
-            "ai_generated": True,
+            "ai_generated": "true",
         },
         timeout=(30, 120),
     )
