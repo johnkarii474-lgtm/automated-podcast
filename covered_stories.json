@@ -269,10 +269,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76184615",
       "covered_at": "2026-11-05T04:21:39.214969+00:00"
+    },
+    {
+      "story_id": "f6b74bc39dffb7ded672043135c3b69c59299c82538ada09851ecf3b9405b91f",
+      "title": "2026 U.S. House Election Results - AP News",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBUM0VmeFZ2SjF1RGJlVENLazFvbHZxWjRIYUlNMFlKal9sRW1ySS1UQWo4djh3cWpLcXJLWWFuWXBmdkllMTd2aVRhWF9YZFM5ZGRmN3pxZW5nWERXMjREbTVDeGF2RXRfM3ZTUw?oc=5",
+      "source": "Associated Press via Google News",
+      "published_at": "2026-11-06T03:47:33+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76203281",
+      "covered_at": "2026-11-06T04:40:55.254780+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-05T04:21:39.214980+00:00",
+  "updated_at": "2026-11-06T04:40:55.254792+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -299,6 +309,7 @@
     "d26d2f0f5a321f2f8772065be23fadd01744d0105f6b5cc465274b9263ef3cc1",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
+    "f6b74bc39dffb7ded672043135c3b69c59299c82538ada09851ecf3b9405b91f",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
     "f8e15b865b4999e0993b4affab2903555b56c351b4d23c5245d8c77b998cfc66"
   ],
@@ -311,6 +322,7 @@
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
     "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5sdGVjd0ZqSW9ERGN2ejZBeUd4Q1dpUzYzbVNzeDlNTVR4U1RsVVZRTERKM0tyWDhSanpLQTA1T19ERWZoc1V4UlpkUXU5alJqRVZaTlA3V0pfSC1SWndrZXZTZw?oc=5",
     "https://news.google.com/rss/articles/CBMia0FVX3lxTFBmRUtDTFhGMDB5dUl4RFRNeTNzaEZmc0Z3amJjajhFSlBYWjFiRHdfRFktSXZ0bTRBMWc2eEtvUWpTaUxvQ2FLMG43T0tIUnhwczJweXphOG9uTmo2aWdxMkRiVGFZZlVBNWlV?oc=5",
+    "https://news.google.com/rss/articles/CBMibEFVX3lxTFBUM0VmeFZ2SjF1RGJlVENLazFvbHZxWjRIYUlNMFlKal9sRW1ySS1UQWo4djh3cWpLcXJLWWFuWXBmdkllMTd2aVRhWF9YZFM5ZGRmN3pxZW5nWERXMjREbTVDeGF2RXRfM3ZTUw?oc=5",
     "https://news.google.com/rss/articles/CBMickFVX3lxTE5VWE96aXR0S3I2YjZPYWRXb21UM1lCZXoxbFdDenBTUzdjMmJHUjljRTdFc3hHQm9DTlBiSXIzRGg1c1U4N05MbHk0OFhtSVNpc2RNcWZhMzdpRldLWE5jYzd0cEZQRV8zR1d1VUtWWWlYQQ?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
@@ -333,6 +345,7 @@
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
+    "2026 u.s. house election results - ap news",
     "2nd-gen apple airtags are at their lowest price ever (yes, even lower than prime day) - nbc news",
     "a.i. and its dangers are embedded in the midterm elections",
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
