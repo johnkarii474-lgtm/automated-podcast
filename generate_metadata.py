@@ -20,9 +20,7 @@ MODEL = os.getenv(
     "gemini-3.5-flash-lite",
 )
 
-AI_DISCLOSURE = (
-    "Contains AI-generated narration and synthetic AI voiceover."
-)
+AI_DISCLOSURE = "contains AI"
 
 MAX_ATTEMPTS = 6
 
@@ -212,11 +210,14 @@ Write one compelling, accurate, search-friendly YouTube title
 under 100 characters. Do not use misleading clickbait.
 
 DESCRIPTION:
-The very first sentence must be exactly:
-"{AI_DISCLOSURE}"
+The description must begin with this exact first line, using lowercase:
+contains AI
 
-After that sentence, write a useful description of this specific
-episode. Explain the main story, important background, major issues,
+Insert exactly one blank line after that line, then write a useful
+description of this specific episode.
+
+Do not mention major news publications, including CNN, BBC, Reuters,
+or Fox News, in the title or description. Explain the main story, important background, major issues,
 and why the topic matters. Use readable paragraphs and relevant search
 terms naturally. Do not invent facts, quotations, dates, or statistics.
 Do not claim to have checked sources that were not supplied.
@@ -262,16 +263,18 @@ Return valid JSON only in this exact structure:
     if not description:
         raise ValueError("No YouTube description was generated.")
 
-    # Enforce the required disclosure as the opening sentence.
-    description = re.sub(
-        r"^\s*" + re.escape(AI_DISCLOSURE),
-        "",
-        description,
-        count=1,
-        flags=re.IGNORECASE,
-    ).strip()
+    # Enforce the exact disclosure as the first line, regardless of
+    # what Gemini returned. Remove any disclosure-like first line.
+    description_lines = description.splitlines()
 
-    description = AI_DISCLOSURE + "\n\n" + description
+    while (
+        description_lines
+        and description_lines[0].strip().casefold().startswith("contains ai")
+    ):
+        description_lines.pop(0)
+
+    description_body = "\n".join(description_lines).strip()
+    description = AI_DISCLOSURE + "\n\n" + description_body
 
     if not isinstance(tags, list):
         raise ValueError("Generated tags are not in list format.")
