@@ -309,10 +309,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76257620",
       "covered_at": "2026-11-09T04:44:58.065587+00:00"
+    },
+    {
+      "story_id": "af66581ddc29e4fffad36e7d982066c828b3b5ff5ff9cc9fd0ef42707256aa47",
+      "title": "Philly DSA decries backlash over boycott targeting Jewish eateries",
+      "url": "https://www.foxnews.com/media/philly-dsa-decries-backlash-over-boycott-targeting-jewish-eateries",
+      "source": "Fox News",
+      "published_at": "2026-11-10T03:44:00+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76278507",
+      "covered_at": "2026-11-10T04:46:31.954456+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-09T04:44:58.065599+00:00",
+  "updated_at": "2026-11-10T04:46:31.954471+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -333,6 +343,7 @@
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "9e7ec1e0e473ffdec6426865c916f7f8541c1a182afa2a122a65dffac9b91507",
     "a8084bc3e7187a385ea87c6fcf6b80da4906e0a55e03948dd10b036e55eb6f54",
+    "af66581ddc29e4fffad36e7d982066c828b3b5ff5ff9cc9fd0ef42707256aa47",
     "bd83a1afa5ab9f6394613c3855d61803b7a8c2b10d62b5337130ba8ec26dcbcc",
     "be4faf44b1ba2aa4151a6ba9994c2d355ea89bde6711e101c32bf6c3b768a996",
     "c18afebd91308fc73e8a5e3043b3e21148eaf7d814039698dd9656cbd730c32e",
@@ -369,6 +380,7 @@
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxPM3NPSWUtZTNpUzEzT2xkMWlDeXVhY1hRa0F2MTZNVkFIX0IyaEpkd21nR3pkcms2aDdXQmltVmZPWFRxckh6a0JEZDN1THBqeUdKQTdIU2dBWTdCWHRMNFQ4RTlSV2Z2Y0lSMFh3NGhFRkNhX2xMTUk4WWVIajUyZWlxNG1ZVWFJV1oza09GanUwV2tUYmszWjYtNFhCRW8tZDhwWWZOYVpMb0xUcDAtYnUyTQ?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
+    "https://www.foxnews.com/media/philly-dsa-decries-backlash-over-boycott-targeting-jewish-eateries",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
     "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
     "https://www.foxnews.com/outkick-sports/rams-safety-quentin-lake-apologized-justin-herbert-deli-meat-comment-even-though-he-has-point",
@@ -399,6 +411,7 @@
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "michigan midterm elections 2026: key races, candidates and past results - nbc news",
     "nvidia investigates huang, iran's demands \"unrealistic\", more - bloomberg",
+    "philly dsa decries backlash over boycott targeting jewish eateries",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rams safety quentin lake apologizes to justin herbert for 'deli meat' comment, even though he has a point",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
