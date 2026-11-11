@@ -319,10 +319,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76278507",
       "covered_at": "2026-11-10T04:46:31.954456+00:00"
+    },
+    {
+      "story_id": "2e63e5f3c28db72048b2c0a06163dccb1c7457613ec2defa58be7c07b4b8a6a4",
+      "title": "Stacy Keach, Actor Who Embodied Hamlet and Mike Hammer, Dies at 85",
+      "url": "https://www.nytimes.com/2026/11/10/arts/stacy-keach-dead.html",
+      "source": "New York Times",
+      "published_at": "2026-11-11T03:48:01+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76294341",
+      "covered_at": "2026-11-11T04:23:58.097070+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-10T04:46:31.954471+00:00",
+  "updated_at": "2026-11-11T04:23:58.097083+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -331,6 +341,7 @@
     "1d6fe0e21dd33ff5256ff4d2881119ec03a0d8be5163b99edd9f9b9e94c5718f",
     "2a6147390b3a92939cf2fcbfd7f2a4101ce0ddc2f8c3ac79240c1f4840710d1f",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
+    "2e63e5f3c28db72048b2c0a06163dccb1c7457613ec2defa58be7c07b4b8a6a4",
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
     "5a630e942b52038470e2abeff805e83baa7d59e99db1850be99959504143121b",
     "5d5925f968185046d3960cf3ee922c17a5dfa0caf38bbd2c8eef024001cc5ece",
@@ -389,7 +400,8 @@
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
     "https://www.nytimes.com/2026/11/01/us/politics/el-sayed-stevens-meltdown-michigan-democrats.html",
     "https://www.nytimes.com/2026/11/04/health/arbitrators-medical-bills.html",
-    "https://www.nytimes.com/2026/11/04/opinion/midterms-democrats-senate-house-results.html"
+    "https://www.nytimes.com/2026/11/04/opinion/midterms-democrats-senate-house-results.html",
+    "https://www.nytimes.com/2026/11/10/arts/stacy-keach-dead.html"
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
@@ -416,6 +428,7 @@
     "rams safety quentin lake apologizes to justin herbert for 'deli meat' comment, even though he has a point",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "saturday night northern california weather forecast - october 24, 2026 - cbs news",
+    "stacy keach, actor who embodied hamlet and mike hammer, dies at 85",
     "the source with kaitlan collins - cnn",
     "thunder star jalen 'j-dub' williams stretchered off court after gruesome left leg injury leaves him stunned",
     "trump administration moves to oust arbitrators as doctor payouts soar",
