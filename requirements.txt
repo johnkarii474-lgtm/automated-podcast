@@ -1,6 +1,8 @@
 
 google-genai
-kokoro>=0.9.4
+kokoro-onnx>=0.6.1
+onnxruntime>=1.20.1
+numpy>=2.0.2
 soundfile
 requests>=2.31.0
 Pillow
