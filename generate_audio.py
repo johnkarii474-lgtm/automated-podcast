@@ -1,11 +1,11 @@
-
 import os
 import sys
 import time
 import traceback
 from pathlib import Path
 
-CPU_THREADS = max(1, min(int(os.getenv("KOKORO_TORCH_THREADS", "4")), os.cpu_count() or 1))
+AVAILABLE_CPUS = os.cpu_count() or 1
+CPU_THREADS = max(1, min(int(os.getenv("KOKORO_TORCH_THREADS", str(AVAILABLE_CPUS))), AVAILABLE_CPUS))
 os.environ.setdefault("OMP_NUM_THREADS", str(CPU_THREADS))
 os.environ.setdefault("MKL_NUM_THREADS", str(CPU_THREADS))
 os.environ.setdefault("OPENBLAS_NUM_THREADS", str(CPU_THREADS))
