@@ -24,12 +24,12 @@ MAX_CHUNK_CHARACTERS = 500
 
 MODEL_PATH = Path(os.getenv(
     "KOKORO_MODEL_PATH",
-    str(Path.home() / ".cache" / "kokoro-onnx" / "kokoro-v1.0.int8.onnx"),
-))
+    "~/.cache/kokoro-onnx/kokoro-v1.0.int8.onnx",
+)).expanduser())
 VOICES_PATH = Path(os.getenv(
     "KOKORO_VOICES_PATH",
-    str(Path.home() / ".cache" / "kokoro-onnx" / "voices-v1.0.bin"),
-))
+    "~/.cache/kokoro-onnx/voices-v1.0.bin",
+)).expanduser())
 CPU_THREADS = max(
     1,
     min(int(os.getenv("KOKORO_ONNX_THREADS", "2")), os.cpu_count() or 1),
