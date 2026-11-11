@@ -126,10 +126,6 @@ jobs:
       - name: Generate podcast audio locally with Kokoro
         env:
           KOKORO_VOICE: af_heart
-          KOKORO_TORCH_THREADS: "4"
-          OMP_NUM_THREADS: "4"
-          MKL_NUM_THREADS: "4"
-          OPENBLAS_NUM_THREADS: "4"
         run: python generate_audio.py
 
       - name: Upload episode to Spreaker as an unpublished draft
