@@ -329,14 +329,25 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76294341",
       "covered_at": "2026-11-11T04:23:58.097070+00:00"
+    },
+    {
+      "story_id": "13e743dea38609d65939c0af3b7f0d5ae54d4ddd0532c167c902d15f4fd73272",
+      "title": "U.S. Treasurys Pause on Market Holiday After Inflation-Fueled Selloff",
+      "url": "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main",
+      "source": "Wall Street Journal - Markets",
+      "published_at": "2026-11-11T07:58:00+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76298023",
+      "covered_at": "2026-11-11T09:51:32.563378+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-11T04:23:58.097083+00:00",
+  "updated_at": "2026-11-11T09:51:32.563391+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "0fb55bc095dccf7ddc37d4f7f5ba0a466006c85f6b49ef529bb89b0490858bdb",
+    "13e743dea38609d65939c0af3b7f0d5ae54d4ddd0532c167c902d15f4fd73272",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
     "1d6fe0e21dd33ff5256ff4d2881119ec03a0d8be5163b99edd9f9b9e94c5718f",
     "2a6147390b3a92939cf2fcbfd7f2a4101ce0ddc2f8c3ac79240c1f4840710d1f",
@@ -401,7 +412,8 @@
     "https://www.nytimes.com/2026/11/01/us/politics/el-sayed-stevens-meltdown-michigan-democrats.html",
     "https://www.nytimes.com/2026/11/04/health/arbitrators-medical-bills.html",
     "https://www.nytimes.com/2026/11/04/opinion/midterms-democrats-senate-house-results.html",
-    "https://www.nytimes.com/2026/11/10/arts/stacy-keach-dead.html"
+    "https://www.nytimes.com/2026/11/10/arts/stacy-keach-dead.html",
+    "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main"
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
@@ -432,6 +444,7 @@
     "the source with kaitlan collins - cnn",
     "thunder star jalen 'j-dub' williams stretchered off court after gruesome left leg injury leaves him stunned",
     "trump administration moves to oust arbitrators as doctor payouts soar",
+    "u.s. treasurys pause on market holiday after inflation-fueled selloff",
     "us carries out defensive airstrikes on iran's qeshm island: officials",
     "watch: democrats projected to take control of the house",
     "zuckerberg makes deal with meta to help him pay billionaire tax if it passes",
