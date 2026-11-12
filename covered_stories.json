@@ -339,10 +339,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76298023",
       "covered_at": "2026-11-11T09:51:32.563378+00:00"
+    },
+    {
+      "story_id": "630d25755e81f521fc78a9332d8063a04ca29164802f9e2376c4bb85ca211b57",
+      "title": "The S.S. United States, a Historic Supership, Sinks to the Ocean Floor",
+      "url": "https://www.nytimes.com/2026/11/11/climate/ss-united-states-ship-sinking-artificial-reef-florida.html",
+      "source": "New York Times",
+      "published_at": "2026-11-12T03:48:06+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76309475",
+      "covered_at": "2026-11-12T04:25:29.575237+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-11T09:51:32.563391+00:00",
+  "updated_at": "2026-11-12T04:25:29.575248+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -356,6 +366,7 @@
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
     "5a630e942b52038470e2abeff805e83baa7d59e99db1850be99959504143121b",
     "5d5925f968185046d3960cf3ee922c17a5dfa0caf38bbd2c8eef024001cc5ece",
+    "630d25755e81f521fc78a9332d8063a04ca29164802f9e2376c4bb85ca211b57",
     "7037023d018ccfbad239f0bdcdc181ae3dee3200abde8071d20a8c6357f0709c",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
@@ -413,6 +424,7 @@
     "https://www.nytimes.com/2026/11/04/health/arbitrators-medical-bills.html",
     "https://www.nytimes.com/2026/11/04/opinion/midterms-democrats-senate-house-results.html",
     "https://www.nytimes.com/2026/11/10/arts/stacy-keach-dead.html",
+    "https://www.nytimes.com/2026/11/11/climate/ss-united-states-ship-sinking-artificial-reef-florida.html",
     "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main"
   ],
   "titles": [
@@ -441,6 +453,7 @@
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "saturday night northern california weather forecast - october 24, 2026 - cbs news",
     "stacy keach, actor who embodied hamlet and mike hammer, dies at 85",
+    "the s.s. united states, a historic supership, sinks to the ocean floor",
     "the source with kaitlan collins - cnn",
     "thunder star jalen 'j-dub' williams stretchered off court after gruesome left leg injury leaves him stunned",
     "trump administration moves to oust arbitrators as doctor payouts soar",
