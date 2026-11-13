@@ -349,10 +349,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76309475",
       "covered_at": "2026-11-12T04:25:29.575237+00:00"
+    },
+    {
+      "story_id": "ea110ad443cde15da01371aae4aebf8cc1dc03bdf64071bb4f17a8ca3d35387b",
+      "title": "Asia Stocks Stage Tentative Rebound as Nvidia Uncertainty Lingers",
+      "url": "https://www.wsj.com/world/asia/asia-stocks-stage-tentative-rebound-as-nvidia-uncertainty-lingers-c0953e15?mod=rss_markets_main",
+      "source": "Wall Street Journal - Markets",
+      "published_at": "2026-11-13T03:53:00+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76331197",
+      "covered_at": "2026-11-13T04:26:49.247339+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-12T04:25:29.575248+00:00",
+  "updated_at": "2026-11-13T04:26:49.247351+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -385,6 +395,7 @@
     "d26d2f0f5a321f2f8772065be23fadd01744d0105f6b5cc465274b9263ef3cc1",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
+    "ea110ad443cde15da01371aae4aebf8cc1dc03bdf64071bb4f17a8ca3d35387b",
     "f6b74bc39dffb7ded672043135c3b69c59299c82538ada09851ecf3b9405b91f",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
     "f8e15b865b4999e0993b4affab2903555b56c351b4d23c5245d8c77b998cfc66",
@@ -425,7 +436,8 @@
     "https://www.nytimes.com/2026/11/04/opinion/midterms-democrats-senate-house-results.html",
     "https://www.nytimes.com/2026/11/10/arts/stacy-keach-dead.html",
     "https://www.nytimes.com/2026/11/11/climate/ss-united-states-ship-sinking-artificial-reef-florida.html",
-    "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main"
+    "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main",
+    "https://www.wsj.com/world/asia/asia-stocks-stage-tentative-rebound-as-nvidia-uncertainty-lingers-c0953e15?mod=rss_markets_main"
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
@@ -434,6 +446,7 @@
     "2nd-gen apple airtags are at their lowest price ever (yes, even lower than prime day) - nbc news",
     "a.i. and its dangers are embedded in the midterm elections",
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
+    "asia stocks stage tentative rebound as nvidia uncertainty lingers",
     "brewers bring world series trophy to packers game, sal frelick does lambeau leap, sausages race - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
     "cnn sitemap - cnn",
