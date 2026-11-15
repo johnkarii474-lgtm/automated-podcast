@@ -369,10 +369,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76356651",
       "covered_at": "2026-11-14T04:23:50.267627+00:00"
+    },
+    {
+      "story_id": "274e7b10588f7b63f67eb9b1e532e117efa887d791073cc8b3c949b3869d32e6",
+      "title": "Student pilot forced to land amid nationwide ground stop - CNN",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOTVRyNnRyX1NQa215dTVZdS1OR1lLVlRjM2tiTkh4MXVoWjJJVjhXbVlYQllkbUZLd2pnWnBNSFp6WTJTT3pYWmEyaExXc2MtOUpfRlhLbk5mYUlFXzVOY2lpZnpwM1YwRW50S2tsQWt0SHVqVklaOTRwakt6RHJrbFZSUzB0NnU4Q3Q4V0pubDFTWnQzZnl1YlE0NnJsenpqa1pzV0JrLUpzM0t4TVprUkZrWQ?oc=5",
+      "source": "CNN via Google News",
+      "published_at": "2026-11-15T03:45:00+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76382496",
+      "covered_at": "2026-11-15T04:47:33.784464+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-14T04:23:50.267641+00:00",
+  "updated_at": "2026-11-15T04:47:33.784478+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -380,6 +390,7 @@
     "13e743dea38609d65939c0af3b7f0d5ae54d4ddd0532c167c902d15f4fd73272",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
     "1d6fe0e21dd33ff5256ff4d2881119ec03a0d8be5163b99edd9f9b9e94c5718f",
+    "274e7b10588f7b63f67eb9b1e532e117efa887d791073cc8b3c949b3869d32e6",
     "2a6147390b3a92939cf2fcbfd7f2a4101ce0ddc2f8c3ac79240c1f4840710d1f",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "2e63e5f3c28db72048b2c0a06163dccb1c7457613ec2defa58be7c07b4b8a6a4",
@@ -432,6 +443,7 @@
     "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQQVVSQUZteWc1MFY4RDR3OWV0bmNXSjZXQnpzT2NGVFBBOWFwSmRtZV9JSk5EaVlQdUtuYkp4cmR0ZWRZR1poQXU2bkRQWHZTQUxua1Q1TERhT0pFTmxLcjBVU25fMWRrM0s0eDJ5QWZTSUVvQUw0OEx6YUtQR1FyakJ4Q2lmOEstaWc3elFySnRwcVdJN2VrWHhwMktyOEl0TXU1cmFGekU?oc=5",
     "https://news.google.com/rss/articles/CBMirgFBVV95cUxOaE1mb0ROaXJRYUZjS183OWVhaDQ3NXdLR2NQVkVnYndXM2pETjhTMTBYZXZwcUdjTm55NlI5R0ZXNERUS0EyRGdyX1ZfdnROVnJFa3RSNVpRZ0VOSmZ0WndHUi1hUG8za1YyVU8xd0hfWkN5NU1YaUgwaUFBWWNQNlVETi0ybjFETzdGcTJwbko1SWEtTDkwbk5uVUFmelhZTHdPNHdnTG51UjdtUGc?oc=5",
     "https://news.google.com/rss/articles/CBMisgFBVV95cUxNbzFOLTJMVFVGYkFGVnlEVjUyUjhRVVB6djhFaDM2a1A2Y0pZcjg0TDZZZ0Fkd3dQeGR2d1diVDA2VHQ2cC0zeFNOVmhtRDJITHhJX056NGhjQ0hSY3ZkcFpXdGd4VkpXQU5rSWVFZFdtU3c1MUEzSDlGNnN5SlF6bDVaazcyUnU4RGFKQVpQVVNHR2ZBdEVSWHhiYWRXajA2RVVqU2Q0cndvM0tPVlZDY2ZB?oc=5",
+    "https://news.google.com/rss/articles/CBMiswFBVV95cUxOTVRyNnRyX1NQa215dTVZdS1OR1lLVlRjM2tiTkh4MXVoWjJJVjhXbVlYQllkbUZLd2pnWnBNSFp6WTJTT3pYWmEyaExXc2MtOUpfRlhLbk5mYUlFXzVOY2lpZnpwM1YwRW50S2tsQWt0SHVqVklaOTRwakt6RHJrbFZSUzB0NnU4Q3Q4V0pubDFTWnQzZnl1YlE0NnJsenpqa1pzV0JrLUpzM0t4TVprUkZrWQ?oc=5",
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxPM3NPSWUtZTNpUzEzT2xkMWlDeXVhY1hRa0F2MTZNVkFIX0IyaEpkd21nR3pkcms2aDdXQmltVmZPWFRxckh6a0JEZDN1THBqeUdKQTdIU2dBWTdCWHRMNFQ4RTlSV2Z2Y0lSMFh3NGhFRkNhX2xMTUk4WWVIajUyZWlxNG1ZVWFJV1oza09GanUwV2tUYmszWjYtNFhCRW8tZDhwWWZOYVpMb0xUcDAtYnUyTQ?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
@@ -479,6 +491,7 @@
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "saturday night northern california weather forecast - october 24, 2026 - cbs news",
     "stacy keach, actor who embodied hamlet and mike hammer, dies at 85",
+    "student pilot forced to land amid nationwide ground stop - cnn",
     "the s.s. united states, a historic supership, sinks to the ocean floor",
     "the source with kaitlan collins - cnn",
     "thunder star jalen 'j-dub' williams stretchered off court after gruesome left leg injury leaves him stunned",
