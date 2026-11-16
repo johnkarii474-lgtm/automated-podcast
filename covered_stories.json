@@ -379,10 +379,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76382496",
       "covered_at": "2026-11-15T04:47:33.784464+00:00"
+    },
+    {
+      "story_id": "84bc59d68f138b05e0067863d9a4d4cf20d9eea764af917c3a0f4c96cc76c31c",
+      "title": "Trump to meet with Vladimir Putin & Xi Jinping - NBC News",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOeUZQV1FnLXBXNWxGRFRYaFdBVHM4RGZSSTdFaVo1eEU4cnM4eGJWYzNPSExPel90QjMzd2NRLWh5ZTFnYWo0RVU0alZKUDkyckFyT2M3cE93SXdHd2xzYkg4S0ROR3QyeXZoSEFFVzVPX0VMVGc2NnFBN1NaVkZINTJmX3NpRlhQWndWbnJNdnlmckEwVlRZWmtOZjVjeU8tdWc?oc=5",
+      "source": "NBC News via Google News",
+      "published_at": "2026-11-16T04:06:24+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76396440",
+      "covered_at": "2026-11-16T05:06:10.138712+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-15T04:47:33.784478+00:00",
+  "updated_at": "2026-11-16T05:06:10.138723+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -400,6 +410,7 @@
     "630d25755e81f521fc78a9332d8063a04ca29164802f9e2376c4bb85ca211b57",
     "7037023d018ccfbad239f0bdcdc181ae3dee3200abde8071d20a8c6357f0709c",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
+    "84bc59d68f138b05e0067863d9a4d4cf20d9eea764af917c3a0f4c96cc76c31c",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "8b69eb561d29dbed810f5c7856ccbf434631b368682f1777ba8aae2666191c80",
     "91118539b496a5c7e30317136720a72b8da753026d628e7f34640fb721f2464f",
@@ -439,6 +450,7 @@
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOcnNpT0JzcDIxRXlYTGpObFMwV09pcXhBdFFDOFIzMUhTdVBhWTRSN1FTQTJ0ZzRhcHZlMkZMR3hPUFZDZU4xdXpMemZFbGlNemo0VjQ2S2lrMWVGTWhQZE56bVpITWRrRHVfdHllRThSc0dmRDYwRHd5M0ZnOGJGMW1tSEFlX19y?oc=5",
     "https://news.google.com/rss/articles/CBMiiwFBVV95cUxORDcyUlNORTktM01ER1lfOG9WemlfV0xCenJrYjdsSnZjOXFneWtqMWpNRWpsYmRNOFJqanJpQjdrVDVLRUY4UDRDTHBuQ1VXRTBNZ0VwalUtcm9aVlQtRFMtYnFfa1hmRmVJcEtnd3NhQ2xac09pNEY3dXhDTmxERS1pQ09rVHQ3MnFN?oc=5",
+    "https://news.google.com/rss/articles/CBMiogFBVV95cUxOeUZQV1FnLXBXNWxGRFRYaFdBVHM4RGZSSTdFaVo1eEU4cnM4eGJWYzNPSExPel90QjMzd2NRLWh5ZTFnYWo0RVU0alZKUDkyckFyT2M3cE93SXdHd2xzYkg4S0ROR3QyeXZoSEFFVzVPX0VMVGc2NnFBN1NaVkZINTJmX3NpRlhQWndWbnJNdnlmckEwVlRZWmtOZjVjeU8tdWc?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
     "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQQVVSQUZteWc1MFY4RDR3OWV0bmNXSjZXQnpzT2NGVFBBOWFwSmRtZV9JSk5EaVlQdUtuYkp4cmR0ZWRZR1poQXU2bkRQWHZTQUxua1Q1TERhT0pFTmxLcjBVU25fMWRrM0s0eDJ5QWZTSUVvQUw0OEx6YUtQR1FyakJ4Q2lmOEstaWc3elFySnRwcVdJN2VrWHhwMktyOEl0TXU1cmFGekU?oc=5",
     "https://news.google.com/rss/articles/CBMirgFBVV95cUxOaE1mb0ROaXJRYUZjS183OWVhaDQ3NXdLR2NQVkVnYndXM2pETjhTMTBYZXZwcUdjTm55NlI5R0ZXNERUS0EyRGdyX1ZfdnROVnJFa3RSNVpRZ0VOSmZ0WndHUi1hUG8za1YyVU8xd0hfWkN5NU1YaUgwaUFBWWNQNlVETi0ybjFETzdGcTJwbko1SWEtTDkwbk5uVUFmelhZTHdPNHdnTG51UjdtUGc?oc=5",
@@ -496,6 +508,7 @@
     "the source with kaitlan collins - cnn",
     "thunder star jalen 'j-dub' williams stretchered off court after gruesome left leg injury leaves him stunned",
     "trump administration moves to oust arbitrators as doctor payouts soar",
+    "trump to meet with vladimir putin & xi jinping - nbc news",
     "u.s. treasurys pause on market holiday after inflation-fueled selloff",
     "us carries out defensive airstrikes on iran's qeshm island: officials",
     "watch: democrats projected to take control of the house",
