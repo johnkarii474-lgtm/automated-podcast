@@ -399,10 +399,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76414771",
       "covered_at": "2026-11-17T04:28:27.544695+00:00"
+    },
+    {
+      "story_id": "437d564d0b56f12f603baff8c58293c9fe9a62e7e8fa10ff6bc8c1b9ca63a49e",
+      "title": "Democrat Mary Peltola wins Alaska Senate election",
+      "url": "https://www.cnbc.com/2026/11/18/alaska-senate-mary-peltola-wins-election.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-18T03:51:15+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76435995",
+      "covered_at": "2026-11-18T04:26:48.448116+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-17T04:28:27.544707+00:00",
+  "updated_at": "2026-11-18T04:26:48.448132+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -415,6 +425,7 @@
     "2a6147390b3a92939cf2fcbfd7f2a4101ce0ddc2f8c3ac79240c1f4840710d1f",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "2e63e5f3c28db72048b2c0a06163dccb1c7457613ec2defa58be7c07b4b8a6a4",
+    "437d564d0b56f12f603baff8c58293c9fe9a62e7e8fa10ff6bc8c1b9ca63a49e",
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
     "5a630e942b52038470e2abeff805e83baa7d59e99db1850be99959504143121b",
     "5d5925f968185046d3960cf3ee922c17a5dfa0caf38bbd2c8eef024001cc5ece",
@@ -470,6 +481,7 @@
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxPM3NPSWUtZTNpUzEzT2xkMWlDeXVhY1hRa0F2MTZNVkFIX0IyaEpkd21nR3pkcms2aDdXQmltVmZPWFRxckh6a0JEZDN1THBqeUdKQTdIU2dBWTdCWHRMNFQ4RTlSV2Z2Y0lSMFh3NGhFRkNhX2xMTUk4WWVIajUyZWlxNG1ZVWFJV1oza09GanUwV2tUYmszWjYtNFhCRW8tZDhwWWZOYVpMb0xUcDAtYnUyTQ?oc=5",
     "https://news.google.com/rss/articles/CBMixwFBVV95cUxQMHluSkowWm5kVjVqS0h5TmRLUHBqZHEtTmJxOFFqRFZ2OHVaRXF5M0Uwc2p3MURfWE5fRVZ4OTVMdFJiZXdURlRRMktwRlZPR0tuQXVBOG5WRTZFb29aSWdqRzFoOVhzZ19uNGJNYjFpdGNiay1CVFZqOExFVFljenluYlB0TzZ0bHBtamd1b05SUkJ2U3B4VjEyY2F0NGVhTkZxTEF3RHEwVDh1UF9fQ19jRk5qTmd4a0lzRFNSdnJpM3B2dUk4?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
+    "https://www.cnbc.com/2026/11/18/alaska-senate-mary-peltola-wins-election.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/philly-dsa-decries-backlash-over-boycott-targeting-jewish-eateries",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -498,6 +510,7 @@
     "brewers bring world series trophy to packers game, sal frelick does lambeau leap, sausages race - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
     "cnn sitemap - cnn",
+    "democrat mary peltola wins alaska senate election",
     "doha madani - nbc news",
     "former chiefs, falcons defensive end allen bailey dead at 37",
     "fox news’ sean hannity and ainsley earhardt celebrate with trump at mar-a-lago ahead of wedding - cnn",
