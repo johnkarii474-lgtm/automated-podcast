@@ -409,10 +409,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76435995",
       "covered_at": "2026-11-18T04:26:48.448116+00:00"
+    },
+    {
+      "story_id": "4f0c94c097631cbb5d2e913f7f7270fe22eb18369c6e14299b977ba2db93b192",
+      "title": "‘GTA Flu’ Has Schools and Jobs Bracing for Sick Days",
+      "url": "https://www.nytimes.com/2026/11/18/us/gta-6-sick-work-school.html",
+      "source": "New York Times",
+      "published_at": "2026-11-19T03:54:30+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76459127",
+      "covered_at": "2026-11-19T04:53:47.421284+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-18T04:26:48.448132+00:00",
+  "updated_at": "2026-11-19T04:53:47.421302+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -427,6 +437,7 @@
     "2e63e5f3c28db72048b2c0a06163dccb1c7457613ec2defa58be7c07b4b8a6a4",
     "437d564d0b56f12f603baff8c58293c9fe9a62e7e8fa10ff6bc8c1b9ca63a49e",
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
+    "4f0c94c097631cbb5d2e913f7f7270fe22eb18369c6e14299b977ba2db93b192",
     "5a630e942b52038470e2abeff805e83baa7d59e99db1850be99959504143121b",
     "5d5925f968185046d3960cf3ee922c17a5dfa0caf38bbd2c8eef024001cc5ece",
     "630d25755e81f521fc78a9332d8063a04ca29164802f9e2376c4bb85ca211b57",
@@ -496,6 +507,7 @@
     "https://www.nytimes.com/2026/11/04/opinion/midterms-democrats-senate-house-results.html",
     "https://www.nytimes.com/2026/11/10/arts/stacy-keach-dead.html",
     "https://www.nytimes.com/2026/11/11/climate/ss-united-states-ship-sinking-artificial-reef-florida.html",
+    "https://www.nytimes.com/2026/11/18/us/gta-6-sick-work-school.html",
     "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main",
     "https://www.wsj.com/world/asia/asia-stocks-stage-tentative-rebound-as-nvidia-uncertainty-lingers-c0953e15?mod=rss_markets_main"
   ],
@@ -540,6 +552,7 @@
     "watch: democrats projected to take control of the house",
     "zuckerberg makes deal with meta to help him pay billionaire tax if it passes",
     "‘decency won’: 9 writers on the best and worst moments from trump’s midterm rout",
+    "‘gta flu’ has schools and jobs bracing for sick days",
     "‘this isn’t the party we know’: top republicans sound alarm - cnn"
   ]
 }
