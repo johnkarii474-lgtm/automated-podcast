@@ -516,6 +516,18 @@ Write only section {section_number}.
 """
 
 
+def is_retryable_generation_error(exc):
+    """Retry provider/network failures indefinitely; stop on clear configuration errors."""
+    message = f"{type(exc).__name__}: {exc}".upper()
+    permanent_markers = (
+        "401", "403", "404", "UNAUTHORIZED", "UNAUTHENTICATED",
+        "FORBIDDEN", "INVALID API KEY", "API KEY NOT VALID",
+        "PERMISSION DENIED", "INVALID_ARGUMENT", "BAD REQUEST",
+        "MODEL NOT FOUND", "NO SUCH MODEL",
+    )
+    return not any(marker in message for marker in permanent_markers)
+
+
 def generate_section(
     client,
     story,
@@ -534,109 +546,84 @@ def generate_section(
         minimum_total=minimum_total,
     )
 
+    attempt = 0
     last_quality_issues = []
+
+    while True:
+        attempt += 1
+        label = "conclusion" if is_conclusion else "section"
+        print(
+            f"Generating {label} {section_number} (attempt {attempt}; unlimited retries)...",
+            flush=True,
+        )
+
+        active_prompt = prompt
+        if last_quality_issues:
+            active_prompt += (
+                "\\n\\nSTRICT CORRECTION REQUIRED\\n"
+                "The previous narration failed these checks: "
+                + "; ".join(last_quality_issues)
+                + ". Rewrite it from scratch, correct every listed issue, "
+                "preserve verified facts, and return narration only."
+            )
+
+        try:
+            response = generate_content_with_retry(client, active_prompt)
+            narration = clean_response(response.text or "")
+        except Exception as exc:
+            if not is_retryable_generation_error(exc):
+                raise
+            delay = min(120, 5 * (2 ** min(attempt - 1, 5)))
+            print(
+                f"Generation failed: {type(exc).__name__}: {exc}. "
+                f"Retrying in {delay}s; no retry limit.",
+                flush=True,
+            )
+            time.sleep(delay)
+            continue
+
+        if not narration:
+            last_quality_issues = ["provider returned an empty narration"]
+            print(
+                "Provider returned no text. Retrying in 5 seconds; no retry limit.",
+                flush=True,
+            )
+            time.sleep(5)
+            continue
+
+        quality_issues = []
+
+        publisher_references = find_publisher_references(narration, story)
+        if publisher_references:
+            quality_issues.append("publisher/media reference detected")
+
+        if find_long_source_overlap(narration, story):
+            quality_issues.append(
+                "a twelve-word exact match with the supplied headline or summary"
+            )
+
         tts_issues = find_tts_abbreviation_issues(narration)
         if tts_issues:
             quality_issues.append(
                 "TTS abbreviation/number shorthand detected: " + ", ".join(tts_issues)
             )
 
-    for attempt in range(1, 4):
-        label = "conclusion" if is_conclusion else "section"
-
-        print(
-            f"Generating {label} {section_number} "
-            f"(attempt {attempt}/3)...",
-            flush=True,
-        )
-
-        active_prompt = prompt
-
-        if last_quality_issues:
-            active_prompt += """
-
-STRICT CORRECTION REQUIRED
-
-The previous draft failed the originality/output check. Rewrite the
-section from scratch. Do not mention any news publisher, publisher website,
-media outlet, journalist, article, or reporting source. Do not reuse any
-long exact phrase from the supplied headline or summary. Keep the current
-news development central, preserve factual accuracy, and return narration only.
-"""
-
-        try:
-            response = generate_content_with_retry(client, active_prompt)
-            narration = clean_response(response.text or "")
-
-        except Exception as exc:
-            if attempt == 3:
-                raise
-
-            print(
-                f"Section request failed: {type(exc).__name__}: {exc}",
-                flush=True,
-            )
-
-            print(
-                "Retrying the section request in 5 seconds...",
-                flush=True,
-            )
-
-            time.sleep(5)
-            continue
-
-        if not narration:
-            print(
-                "Gemini returned no text. Retrying in 2 seconds.",
-                flush=True,
-            )
-
-            time.sleep(2)
-            continue
-
-        publisher_references = find_publisher_references(narration, story)
-        copied_source_phrase = find_long_source_overlap(narration, story)
-
-        quality_issues = []
-
-        if publisher_references:
-            quality_issues.append("publisher/media reference detected")
-
-        if copied_source_phrase:
-            quality_issues.append(
-                "a 12-word exact match with the supplied headline/summary"
-            )
-
         if quality_issues:
             last_quality_issues = quality_issues
-
             print(
-                "Draft rejected by originality check: "
+                "Draft rejected by output checks: "
                 + "; ".join(quality_issues)
-                + ". Regenerating...",
+                + ". Regenerating; no retry limit.",
                 flush=True,
             )
-
-            time.sleep(2)
+            time.sleep(3)
             continue
 
         print(
-            f"Section {section_number}: "
-            f"{len(narration)} characters. Accepted.",
+            f"Section {section_number}: {len(narration)} characters. Accepted.",
             flush=True,
         )
-
         return narration
-
-    if last_quality_issues:
-        raise RuntimeError(
-            f"Section {section_number} failed the originality/output check "
-            "after three attempts. No section was accepted."
-        )
-
-    raise RuntimeError(
-        f"Section {section_number} returned no narration after three attempts."
-    )
 
 
 def save_progress(path, story, sections, minimum_total):
