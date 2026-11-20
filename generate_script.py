@@ -560,7 +560,7 @@ def generate_section(
         active_prompt = prompt
         if last_quality_issues:
             active_prompt += (
-                "\\n\\nSTRICT CORRECTION REQUIRED\\n"
+                "\n\nSTRICT CORRECTION REQUIRED\n"
                 "The previous narration failed these checks: "
                 + "; ".join(last_quality_issues)
                 + ". Rewrite it from scratch, correct every listed issue, "
