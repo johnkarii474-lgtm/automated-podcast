@@ -419,10 +419,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76459127",
       "covered_at": "2026-11-19T04:53:47.421284+00:00"
+    },
+    {
+      "story_id": "5ba551799a6e9903c2869122ecc3a950518aa1599ff5111b9db363f70b847359",
+      "title": "Justice Department Gives Up on Alaska Senate Lawsuit",
+      "url": "https://www.nytimes.com/2026/11/19/us/politics/justice-department-gives-up-on-alaska-senate-lawsuit.html",
+      "source": "New York Times",
+      "published_at": "2026-11-20T03:47:05+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76476054",
+      "covered_at": "2026-11-20T04:24:52.550116+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-19T04:53:47.421302+00:00",
+  "updated_at": "2026-11-20T04:24:52.550135+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -439,6 +449,7 @@
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
     "4f0c94c097631cbb5d2e913f7f7270fe22eb18369c6e14299b977ba2db93b192",
     "5a630e942b52038470e2abeff805e83baa7d59e99db1850be99959504143121b",
+    "5ba551799a6e9903c2869122ecc3a950518aa1599ff5111b9db363f70b847359",
     "5d5925f968185046d3960cf3ee922c17a5dfa0caf38bbd2c8eef024001cc5ece",
     "630d25755e81f521fc78a9332d8063a04ca29164802f9e2376c4bb85ca211b57",
     "7037023d018ccfbad239f0bdcdc181ae3dee3200abde8071d20a8c6357f0709c",
@@ -508,6 +519,7 @@
     "https://www.nytimes.com/2026/11/10/arts/stacy-keach-dead.html",
     "https://www.nytimes.com/2026/11/11/climate/ss-united-states-ship-sinking-artificial-reef-florida.html",
     "https://www.nytimes.com/2026/11/18/us/gta-6-sick-work-school.html",
+    "https://www.nytimes.com/2026/11/19/us/politics/justice-department-gives-up-on-alaska-senate-lawsuit.html",
     "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main",
     "https://www.wsj.com/world/asia/asia-stocks-stage-tentative-rebound-as-nvidia-uncertainty-lingers-c0953e15?mod=rss_markets_main"
   ],
@@ -529,6 +541,7 @@
     "headlines - politico",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "inside the abdul el-sayed-haley stevens meltdown in michigan",
+    "justice department gives up on alaska senate lawsuit",
     "kildunne drops to bench as england ring changes",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "michigan midterm elections 2026: key races, candidates and past results - nbc news",
