@@ -429,10 +429,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76476054",
       "covered_at": "2026-11-20T04:24:52.550116+00:00"
+    },
+    {
+      "story_id": "9eeb4d7da81810af17c308462bd3057540b6f3adcb99247b38e534992ee2951f",
+      "title": "It’s a Bill on Energy Permits, but Trump’s Pet Projects Are Part of the Debate",
+      "url": "https://www.nytimes.com/2026/11/20/us/politics/baaja-permitting-bill-trump.html",
+      "source": "New York Times",
+      "published_at": "2026-11-21T03:41:06+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76494716",
+      "covered_at": "2026-11-21T04:38:22.509372+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-20T04:24:52.550135+00:00",
+  "updated_at": "2026-11-21T04:38:22.509385+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -461,6 +471,7 @@
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "9e7ec1e0e473ffdec6426865c916f7f8541c1a182afa2a122a65dffac9b91507",
+    "9eeb4d7da81810af17c308462bd3057540b6f3adcb99247b38e534992ee2951f",
     "a8084bc3e7187a385ea87c6fcf6b80da4906e0a55e03948dd10b036e55eb6f54",
     "af66581ddc29e4fffad36e7d982066c828b3b5ff5ff9cc9fd0ef42707256aa47",
     "bd83a1afa5ab9f6394613c3855d61803b7a8c2b10d62b5337130ba8ec26dcbcc",
@@ -520,6 +531,7 @@
     "https://www.nytimes.com/2026/11/11/climate/ss-united-states-ship-sinking-artificial-reef-florida.html",
     "https://www.nytimes.com/2026/11/18/us/gta-6-sick-work-school.html",
     "https://www.nytimes.com/2026/11/19/us/politics/justice-department-gives-up-on-alaska-senate-lawsuit.html",
+    "https://www.nytimes.com/2026/11/20/us/politics/baaja-permitting-bill-trump.html",
     "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main",
     "https://www.wsj.com/world/asia/asia-stocks-stage-tentative-rebound-as-nvidia-uncertainty-lingers-c0953e15?mod=rss_markets_main"
   ],
@@ -541,6 +553,7 @@
     "headlines - politico",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "inside the abdul el-sayed-haley stevens meltdown in michigan",
+    "it’s a bill on energy permits, but trump’s pet projects are part of the debate",
     "justice department gives up on alaska senate lawsuit",
     "kildunne drops to bench as england ring changes",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
