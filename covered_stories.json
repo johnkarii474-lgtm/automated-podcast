@@ -449,10 +449,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76514217",
       "covered_at": "2026-11-22T04:43:27.899382+00:00"
+    },
+    {
+      "story_id": "908e1da1a36e8a505a02bdf0beb4603da293535e233aef9697a8458f5266e514",
+      "title": "Politics: Latest and breaking political news today - Politico",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9BS2lMcWVoRUFmbUg3clFmemhrdDFidF84ZVJ3dnVQWko3LVpwR0p5N2ZnSXJtN2trMk1ILXlkUXJBbjlqcTF2eA?oc=5",
+      "source": "Politico via Google News",
+      "published_at": "2026-11-23T03:59:34+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76532424",
+      "covered_at": "2026-11-23T04:33:20.681495+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-22T04:43:27.899393+00:00",
+  "updated_at": "2026-11-23T04:33:20.681509+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -478,6 +488,7 @@
     "84bc59d68f138b05e0067863d9a4d4cf20d9eea764af917c3a0f4c96cc76c31c",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "8b69eb561d29dbed810f5c7856ccbf434631b368682f1777ba8aae2666191c80",
+    "908e1da1a36e8a505a02bdf0beb4603da293535e233aef9697a8458f5266e514",
     "91118539b496a5c7e30317136720a72b8da753026d628e7f34640fb721f2464f",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
@@ -507,6 +518,7 @@
     "https://abcnews.com/video/137832735",
     "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQYmE5X0xYaTJOMU9oT21RTlBqNmRHaHd1aHFoWFE2TGlVYmRXaFFRTmhpazRrQWFnVWRQWnVhVXJ0OVNGa0VrTE5idC1fa2FCVXFYYnA0UWhRNGNfNDlOaG8wLXRoTWhfRzBhVXBMb01Jdmo0NUhsSWNxbU9hMG5VS0Vrb0piNXpRYkZZejQ1NndnWVVlV05Ja3ZESjdSWmNvYUk1R21TRk94Vzhja0hrVHM0Rnd0TTRtdG5yMFl1WmZPM2ZBTmp0dUgtenZ0Wk1CRmcyWkVhS2RxWnlzeVQ2dw?oc=5",
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
+    "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9BS2lMcWVoRUFmbUg3clFmemhrdDFidF84ZVJ3dnVQWko3LVpwR0p5N2ZnSXJtN2trMk1ILXlkUXJBbjlqcTF2eA?oc=5",
     "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5sdGVjd0ZqSW9ERGN2ejZBeUd4Q1dpUzYzbVNzeDlNTVR4U1RsVVZRTERKM0tyWDhSanpLQTA1T19ERWZoc1V4UlpkUXU5alJqRVZaTlA3V0pfSC1SWndrZXZTZw?oc=5",
     "https://news.google.com/rss/articles/CBMia0FVX3lxTFBmRUtDTFhGMDB5dUl4RFRNeTNzaEZmc0Z3amJjajhFSlBYWjFiRHdfRFktSXZ0bTRBMWc2eEtvUWpTaUxvQ2FLMG43T0tIUnhwczJweXphOG9uTmo2aWdxMkRiVGFZZlVBNWlV?oc=5",
     "https://news.google.com/rss/articles/CBMibEFVX3lxTFBUM0VmeFZ2SjF1RGJlVENLazFvbHZxWjRIYUlNMFlKal9sRW1ySS1UQWo4djh3cWpLcXJLWWFuWXBmdkllMTd2aVRhWF9YZFM5ZGRmN3pxZW5nWERXMjREbTVDeGF2RXRfM3ZTUw?oc=5",
@@ -574,6 +586,7 @@
     "mike evans ruled out, trent williams questionable as nfc-leading 49ers' injury concerns persist",
     "nvidia investigates huang, iran's demands \"unrealistic\", more - bloomberg",
     "philly dsa decries backlash over boycott targeting jewish eateries",
+    "politics: latest and breaking political news today - politico",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rams safety quentin lake apologizes to justin herbert for 'deli meat' comment, even though he has a point",
     "ravens vs. chargers: baltimore trails 23-20 after derrick henry's 2nd td run - ravens wire",
