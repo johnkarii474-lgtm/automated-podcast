@@ -459,10 +459,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76532424",
       "covered_at": "2026-11-23T04:33:20.681495+00:00"
+    },
+    {
+      "story_id": "2793584fd6cf7e4ea8471738e54423a7f4c59da4b23bdbe117ce24e6e0a19e40",
+      "title": "Stocks making the biggest moves Tuesday: Nvidia, Anthropic, Best Buy & more",
+      "url": "https://www.cnbc.com/2026/11/24/stocks-moving-the-most-today-live-updates.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-24T13:31:51+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76560120",
+      "covered_at": "2026-11-24T14:17:38.263200+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-23T04:33:20.681509+00:00",
+  "updated_at": "2026-11-24T14:17:38.263211+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -473,6 +483,7 @@
     "1d6fe0e21dd33ff5256ff4d2881119ec03a0d8be5163b99edd9f9b9e94c5718f",
     "2563cbcb8b8abcb6dea119c8f2e471f26f903d2f4da3d45f84eec800cc2a4621",
     "274e7b10588f7b63f67eb9b1e532e117efa887d791073cc8b3c949b3869d32e6",
+    "2793584fd6cf7e4ea8471738e54423a7f4c59da4b23bdbe117ce24e6e0a19e40",
     "2a6147390b3a92939cf2fcbfd7f2a4101ce0ddc2f8c3ac79240c1f4840710d1f",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "2e63e5f3c28db72048b2c0a06163dccb1c7457613ec2defa58be7c07b4b8a6a4",
@@ -539,6 +550,7 @@
     "https://news.google.com/rss/articles/CBMixwFBVV95cUxQMHluSkowWm5kVjVqS0h5TmRLUHBqZHEtTmJxOFFqRFZ2OHVaRXF5M0Uwc2p3MURfWE5fRVZ4OTVMdFJiZXdURlRRMktwRlZPR0tuQXVBOG5WRTZFb29aSWdqRzFoOVhzZ19uNGJNYjFpdGNiay1CVFZqOExFVFljenluYlB0TzZ0bHBtamd1b05SUkJ2U3B4VjEyY2F0NGVhTkZxTEF3RHEwVDh1UF9fQ19jRk5qTmd4a0lzRFNSdnJpM3B2dUk4?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.cnbc.com/2026/11/18/alaska-senate-mary-peltola-wins-election.html",
+    "https://www.cnbc.com/2026/11/24/stocks-moving-the-most-today-live-updates.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/philly-dsa-decries-backlash-over-boycott-targeting-jewish-eateries",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -593,6 +605,7 @@
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "saturday night northern california weather forecast - october 24, 2026 - cbs news",
     "stacy keach, actor who embodied hamlet and mike hammer, dies at 85",
+    "stocks making the biggest moves tuesday: nvidia, anthropic, best buy & more",
     "student pilot forced to land amid nationwide ground stop - cnn",
     "the s.s. united states, a historic supership, sinks to the ocean floor",
     "the source with kaitlan collins - cnn",
