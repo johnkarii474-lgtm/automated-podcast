@@ -469,10 +469,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76560120",
       "covered_at": "2026-11-24T14:17:38.263200+00:00"
+    },
+    {
+      "story_id": "bfa23798f3a8631eceffad958e4f229763c3667b55f6eef6c3eb836803ec70e9",
+      "title": "Nasdaq futures tumble as AI sell-off returns with Nvidia, Anthropic leading the way: Live updates",
+      "url": "https://www.cnbc.com/2026/11/24/stock-market-today-live-updates-.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-25T12:28:24+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76584917",
+      "covered_at": "2026-11-25T13:25:23.619584+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-24T14:17:38.263211+00:00",
+  "updated_at": "2026-11-25T13:25:23.619597+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -509,6 +519,7 @@
     "af66581ddc29e4fffad36e7d982066c828b3b5ff5ff9cc9fd0ef42707256aa47",
     "bd83a1afa5ab9f6394613c3855d61803b7a8c2b10d62b5337130ba8ec26dcbcc",
     "be4faf44b1ba2aa4151a6ba9994c2d355ea89bde6711e101c32bf6c3b768a996",
+    "bfa23798f3a8631eceffad958e4f229763c3667b55f6eef6c3eb836803ec70e9",
     "c18afebd91308fc73e8a5e3043b3e21148eaf7d814039698dd9656cbd730c32e",
     "c1a55ce574443ff26cc03dbe5c057ad783d96e82649c2ed9458b863271036a86",
     "c98fc0a1e71fc4e30d2a5280a3dedda0021dde97ff8c204c1507849ff807e374",
@@ -550,6 +561,7 @@
     "https://news.google.com/rss/articles/CBMixwFBVV95cUxQMHluSkowWm5kVjVqS0h5TmRLUHBqZHEtTmJxOFFqRFZ2OHVaRXF5M0Uwc2p3MURfWE5fRVZ4OTVMdFJiZXdURlRRMktwRlZPR0tuQXVBOG5WRTZFb29aSWdqRzFoOVhzZ19uNGJNYjFpdGNiay1CVFZqOExFVFljenluYlB0TzZ0bHBtamd1b05SUkJ2U3B4VjEyY2F0NGVhTkZxTEF3RHEwVDh1UF9fQ19jRk5qTmd4a0lzRFNSdnJpM3B2dUk4?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.cnbc.com/2026/11/18/alaska-senate-mary-peltola-wins-election.html",
+    "https://www.cnbc.com/2026/11/24/stock-market-today-live-updates-.html",
     "https://www.cnbc.com/2026/11/24/stocks-moving-the-most-today-live-updates.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/philly-dsa-decries-backlash-over-boycott-targeting-jewish-eateries",
@@ -596,6 +608,7 @@
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "michigan midterm elections 2026: key races, candidates and past results - nbc news",
     "mike evans ruled out, trent williams questionable as nfc-leading 49ers' injury concerns persist",
+    "nasdaq futures tumble as ai sell-off returns with nvidia, anthropic leading the way: live updates",
     "nvidia investigates huang, iran's demands \"unrealistic\", more - bloomberg",
     "philly dsa decries backlash over boycott targeting jewish eateries",
     "politics: latest and breaking political news today - politico",
