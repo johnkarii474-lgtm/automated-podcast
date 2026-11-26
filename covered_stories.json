@@ -479,10 +479,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76584917",
       "covered_at": "2026-11-25T13:25:23.619584+00:00"
+    },
+    {
+      "story_id": "6a00c4d39cda78ad1eace3441890d84122b6a453a26ea1b46169d98b31db6b4f",
+      "title": "How a Thanksgiving Tradition Connects to Presidential Powers",
+      "url": "https://www.nytimes.com/video/us/politics/100000011304420/trump-president-turkey-pardon-thanksgiving.html",
+      "source": "New York Times",
+      "published_at": "2026-11-26T12:08:22+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76622336",
+      "covered_at": "2026-11-26T12:40:47.243660+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-25T13:25:23.619597+00:00",
+  "updated_at": "2026-11-26T12:40:47.243670+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -504,6 +514,7 @@
     "5ba551799a6e9903c2869122ecc3a950518aa1599ff5111b9db363f70b847359",
     "5d5925f968185046d3960cf3ee922c17a5dfa0caf38bbd2c8eef024001cc5ece",
     "630d25755e81f521fc78a9332d8063a04ca29164802f9e2376c4bb85ca211b57",
+    "6a00c4d39cda78ad1eace3441890d84122b6a453a26ea1b46169d98b31db6b4f",
     "7037023d018ccfbad239f0bdcdc181ae3dee3200abde8071d20a8c6357f0709c",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "84bc59d68f138b05e0067863d9a4d4cf20d9eea764af917c3a0f4c96cc76c31c",
@@ -580,6 +591,7 @@
     "https://www.nytimes.com/2026/11/18/us/gta-6-sick-work-school.html",
     "https://www.nytimes.com/2026/11/19/us/politics/justice-department-gives-up-on-alaska-senate-lawsuit.html",
     "https://www.nytimes.com/2026/11/20/us/politics/baaja-permitting-bill-trump.html",
+    "https://www.nytimes.com/video/us/politics/100000011304420/trump-president-turkey-pardon-thanksgiving.html",
     "https://www.wsj.com/finance/investing/u-s-treasurys-pause-on-market-holiday-after-inflation-fueled-selloff-7ff76731?mod=rss_markets_main",
     "https://www.wsj.com/world/asia/asia-stocks-stage-tentative-rebound-as-nvidia-uncertainty-lingers-c0953e15?mod=rss_markets_main"
   ],
@@ -599,6 +611,7 @@
     "former chiefs, falcons defensive end allen bailey dead at 37",
     "fox news’ sean hannity and ainsley earhardt celebrate with trump at mar-a-lago ahead of wedding - cnn",
     "headlines - politico",
+    "how a thanksgiving tradition connects to presidential powers",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "inside the abdul el-sayed-haley stevens meltdown in michigan",
     "it’s a bill on energy permits, but trump’s pet projects are part of the debate",
