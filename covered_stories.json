@@ -489,10 +489,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76622336",
       "covered_at": "2026-11-26T12:40:47.243660+00:00"
+    },
+    {
+      "story_id": "30b6c243aeed22d3cbeeb6e308038bf98542b5cc38d5e21aac90ce48a85aad69",
+      "title": "The Tech Download: Will Jensen Huang’s return be the spark the shaky AI market needs?",
+      "url": "https://www.cnbc.com/2026/11/27/tech-download-jensen-huang-ai-market.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-27T12:00:22+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76644157",
+      "covered_at": "2026-11-27T12:50:47.320822+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-26T12:40:47.243670+00:00",
+  "updated_at": "2026-11-27T12:50:47.320841+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -507,6 +517,7 @@
     "2a6147390b3a92939cf2fcbfd7f2a4101ce0ddc2f8c3ac79240c1f4840710d1f",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "2e63e5f3c28db72048b2c0a06163dccb1c7457613ec2defa58be7c07b4b8a6a4",
+    "30b6c243aeed22d3cbeeb6e308038bf98542b5cc38d5e21aac90ce48a85aad69",
     "437d564d0b56f12f603baff8c58293c9fe9a62e7e8fa10ff6bc8c1b9ca63a49e",
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
     "4f0c94c097631cbb5d2e913f7f7270fe22eb18369c6e14299b977ba2db93b192",
@@ -574,6 +585,7 @@
     "https://www.cnbc.com/2026/11/18/alaska-senate-mary-peltola-wins-election.html",
     "https://www.cnbc.com/2026/11/24/stock-market-today-live-updates-.html",
     "https://www.cnbc.com/2026/11/24/stocks-moving-the-most-today-live-updates.html",
+    "https://www.cnbc.com/2026/11/27/tech-download-jensen-huang-ai-market.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/philly-dsa-decries-backlash-over-boycott-targeting-jewish-eateries",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -635,6 +647,7 @@
     "student pilot forced to land amid nationwide ground stop - cnn",
     "the s.s. united states, a historic supership, sinks to the ocean floor",
     "the source with kaitlan collins - cnn",
+    "the tech download: will jensen huang’s return be the spark the shaky ai market needs?",
     "thunder star jalen 'j-dub' williams stretchered off court after gruesome left leg injury leaves him stunned",
     "trump administration moves to oust arbitrators as doctor payouts soar",
     "trump to meet with vladimir putin & xi jinping - nbc news",
