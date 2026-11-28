@@ -499,10 +499,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76644157",
       "covered_at": "2026-11-27T12:50:47.320822+00:00"
+    },
+    {
+      "story_id": "437d9be15000600592a98f0dddeb5befcbf4a62f60ca70bb619617554ae88a7a",
+      "title": "Clancy Brown explains why ‘Starship Troopers’ is much deeper than a ‘dumb’ sci-fi movie - CNN",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQa19iYXNKaldfanEyRXFvVHF0RUVyeDhrQ0tuSHpMamRqVWpnSU43OHdlUXA3V1dSWERWSUdINDBUb2RKaXpHTGNSeE1kMy10Y0R5N3F5djZ4dll6dmNqY0ozWXBvdHFfTFBBZmRrOHFoY1FaY3ZrYVFJTFZVdjRNSGFRUURjZEFjUHBUc0xXMzRxeEtsQWZtX08tdlNhU1RXdmlEalhya09oRnA3?oc=5",
+      "source": "CNN via Google News",
+      "published_at": "2026-11-28T11:34:29+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76661427",
+      "covered_at": "2026-11-28T13:03:24.839201+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-27T12:50:47.320841+00:00",
+  "updated_at": "2026-11-28T13:03:24.839221+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -519,6 +529,7 @@
     "2e63e5f3c28db72048b2c0a06163dccb1c7457613ec2defa58be7c07b4b8a6a4",
     "30b6c243aeed22d3cbeeb6e308038bf98542b5cc38d5e21aac90ce48a85aad69",
     "437d564d0b56f12f603baff8c58293c9fe9a62e7e8fa10ff6bc8c1b9ca63a49e",
+    "437d9be15000600592a98f0dddeb5befcbf4a62f60ca70bb619617554ae88a7a",
     "4c570619aae5ea15846ff02b8bf1aa8cd64be05be3eaf7ddaf1af9905adadaaa",
     "4f0c94c097631cbb5d2e913f7f7270fe22eb18369c6e14299b977ba2db93b192",
     "5a630e942b52038470e2abeff805e83baa7d59e99db1850be99959504143121b",
@@ -575,6 +586,7 @@
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxOeUZQV1FnLXBXNWxGRFRYaFdBVHM4RGZSSTdFaVo1eEU4cnM4eGJWYzNPSExPel90QjMzd2NRLWh5ZTFnYWo0RVU0alZKUDkyckFyT2M3cE93SXdHd2xzYkg4S0ROR3QyeXZoSEFFVzVPX0VMVGc2NnFBN1NaVkZINTJmX3NpRlhQWndWbnJNdnlmckEwVlRZWmtOZjVjeU8tdWc?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
     "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQQVVSQUZteWc1MFY4RDR3OWV0bmNXSjZXQnpzT2NGVFBBOWFwSmRtZV9JSk5EaVlQdUtuYkp4cmR0ZWRZR1poQXU2bkRQWHZTQUxua1Q1TERhT0pFTmxLcjBVU25fMWRrM0s0eDJ5QWZTSUVvQUw0OEx6YUtQR1FyakJ4Q2lmOEstaWc3elFySnRwcVdJN2VrWHhwMktyOEl0TXU1cmFGekU?oc=5",
+    "https://news.google.com/rss/articles/CBMirAFBVV95cUxQa19iYXNKaldfanEyRXFvVHF0RUVyeDhrQ0tuSHpMamRqVWpnSU43OHdlUXA3V1dSWERWSUdINDBUb2RKaXpHTGNSeE1kMy10Y0R5N3F5djZ4dll6dmNqY0ozWXBvdHFfTFBBZmRrOHFoY1FaY3ZrYVFJTFZVdjRNSGFRUURjZEFjUHBUc0xXMzRxeEtsQWZtX08tdlNhU1RXdmlEalhya09oRnA3?oc=5",
     "https://news.google.com/rss/articles/CBMirgFBVV95cUxOaE1mb0ROaXJRYUZjS183OWVhaDQ3NXdLR2NQVkVnYndXM2pETjhTMTBYZXZwcUdjTm55NlI5R0ZXNERUS0EyRGdyX1ZfdnROVnJFa3RSNVpRZ0VOSmZ0WndHUi1hUG8za1YyVU8xd0hfWkN5NU1YaUgwaUFBWWNQNlVETi0ybjFETzdGcTJwbko1SWEtTDkwbk5uVUFmelhZTHdPNHdnTG51UjdtUGc?oc=5",
     "https://news.google.com/rss/articles/CBMisgFBVV95cUxNbzFOLTJMVFVGYkFGVnlEVjUyUjhRVVB6djhFaDM2a1A2Y0pZcjg0TDZZZ0Fkd3dQeGR2d1diVDA2VHQ2cC0zeFNOVmhtRDJITHhJX056NGhjQ0hSY3ZkcFpXdGd4VkpXQU5rSWVFZFdtU3c1MUEzSDlGNnN5SlF6bDVaazcyUnU4RGFKQVpQVVNHR2ZBdEVSWHhiYWRXajA2RVVqU2Q0cndvM0tPVlZDY2ZB?oc=5",
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxOTVRyNnRyX1NQa215dTVZdS1OR1lLVlRjM2tiTkh4MXVoWjJJVjhXbVlYQllkbUZLd2pnWnBNSFp6WTJTT3pYWmEyaExXc2MtOUpfRlhLbk5mYUlFXzVOY2lpZnpwM1YwRW50S2tsQWt0SHVqVklaOTRwakt6RHJrbFZSUzB0NnU4Q3Q4V0pubDFTWnQzZnl1YlE0NnJsenpqa1pzV0JrLUpzM0t4TVprUkZrWQ?oc=5",
@@ -617,6 +629,7 @@
     "asia stocks stage tentative rebound as nvidia uncertainty lingers",
     "brewers bring world series trophy to packers game, sal frelick does lambeau leap, sausages race - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
+    "clancy brown explains why ‘starship troopers’ is much deeper than a ‘dumb’ sci-fi movie - cnn",
     "cnn sitemap - cnn",
     "democrat mary peltola wins alaska senate election",
     "doha madani - nbc news",
