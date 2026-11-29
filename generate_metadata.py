@@ -8,7 +8,7 @@ from pathlib import Path
 
 import requests
 
-from publication_policy import find_publication_mentions
+from publication_policy import find_publication_mentions as shared_find_publication_mentions
 
 from google import genai
 from google.genai import types
@@ -282,7 +282,7 @@ Return valid JSON only in this exact structure:
             candidate_parts.extend(str(tag) for tag in candidate_tags)
         else:
             candidate_parts.append(str(candidate_tags))
-        publication_issues = find_publication_mentions(
+        publication_issues = shared_find_publication_mentions(
             "\\n".join(candidate_parts), story
         )
         if not publication_issues:
@@ -354,7 +354,7 @@ Return valid JSON only in this exact structure:
     if not cleaned_tags:
         raise ValueError("No usable tags were generated.")
 
-    final_publication_issues = find_publication_mentions(
+    final_publication_issues = shared_find_publication_mentions(
         "\\n".join([title, description] + cleaned_tags),
         story,
     )
