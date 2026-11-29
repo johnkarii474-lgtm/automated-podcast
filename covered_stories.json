@@ -509,10 +509,20 @@
       "spreaker_show_id": "7230032",
       "spreaker_episode_id": "76661427",
       "covered_at": "2026-11-28T13:03:24.839201+00:00"
+    },
+    {
+      "story_id": "d0a72d694aee94d47154cf34a285ee2b68e54ab3fbd671688968411275bd183e",
+      "title": "Israel's Netanyahu and Eisenkot meet to discuss forming unity government",
+      "url": "https://www.npr.org/2026/11/29/nx-s1-6057115/israels-netanyahu-and-eisenkot-meet-to-discuss-forming-unity-government",
+      "source": "NPR News",
+      "published_at": "2026-11-29T11:46:08+00:00",
+      "spreaker_show_id": "7230032",
+      "spreaker_episode_id": "76682226",
+      "covered_at": "2026-11-29T12:38:29.114564+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-28T13:03:24.839221+00:00",
+  "updated_at": "2026-11-29T12:38:29.114579+00:00",
   "story_ids": [
     "07f9d5f1da0888b87b7c4afe94e4ea05a9dfe5da64faf61591d0ab0fddebf0db",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -556,6 +566,7 @@
     "c18afebd91308fc73e8a5e3043b3e21148eaf7d814039698dd9656cbd730c32e",
     "c1a55ce574443ff26cc03dbe5c057ad783d96e82649c2ed9458b863271036a86",
     "c98fc0a1e71fc4e30d2a5280a3dedda0021dde97ff8c204c1507849ff807e374",
+    "d0a72d694aee94d47154cf34a285ee2b68e54ab3fbd671688968411275bd183e",
     "d26d2f0f5a321f2f8772065be23fadd01744d0105f6b5cc465274b9263ef3cc1",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
@@ -606,6 +617,7 @@
     "https://www.foxnews.com/outkick-sports/rams-safety-quentin-lake-apologized-justin-herbert-deli-meat-comment-even-though-he-has-point",
     "https://www.foxnews.com/outkick-sports/thunder-star-jalen-j-dub-williams-stretchered-off-court-gruesome-left-leg-injury-leaves-him-stunned",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
+    "https://www.npr.org/2026/11/29/nx-s1-6057115/israels-netanyahu-and-eisenkot-meet-to-discuss-forming-unity-government",
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
     "https://www.nytimes.com/2026/11/01/us/politics/el-sayed-stevens-meltdown-michigan-democrats.html",
     "https://www.nytimes.com/2026/11/04/health/arbitrators-medical-bills.html",
@@ -639,6 +651,7 @@
     "how a thanksgiving tradition connects to presidential powers",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "inside the abdul el-sayed-haley stevens meltdown in michigan",
+    "israel's netanyahu and eisenkot meet to discuss forming unity government",
     "it’s a bill on energy permits, but trump’s pet projects are part of the debate",
     "justice department gives up on alaska senate lawsuit",
     "kansas city current win their first nwsl championship, defeating the washington spirit 2-1 - nbc news",
