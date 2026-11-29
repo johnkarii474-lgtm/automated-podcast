@@ -8,6 +8,8 @@ from pathlib import Path
 
 import requests
 
+from publication_policy import find_publication_mentions
+
 from google import genai
 from google.genai import types
 
@@ -206,11 +208,19 @@ def main():
     prompt = f"""
 You create accurate, engaging YouTube metadata for news podcasts.
 
+ABSOLUTE PUBLICATION EXCLUSION — EVERY OUTPUT FIELD
+Do not mention or identify any publication, publisher, newspaper, magazine,
+news website, broadcaster, news agency, newsletter, media outlet, journalist,
+reporter, article, byline, source credit, URL, or domain in the title,
+description, hashtags, or tags. This prohibition covers every outlet, not
+only major or familiar names. Do not name a publication even when it is the
+subject of the story. Use only the underlying facts. If a story cannot be
+described accurately without naming a publication, omit that story.
+
+
 STORY HEADLINE
 {story.get("title", "News podcast episode")}
 
-NEWS PUBLISHER
-{story.get("source", "Not specified")}
 
 EPISODE NARRATION
 {episode_context}
@@ -260,7 +270,39 @@ Return valid JSON only in this exact structure:
         flush=True,
     )
 
-    metadata = generate_metadata(client, prompt)
+    metadata_retry = 0
+    while True:
+        metadata_retry += 1
+        metadata = generate_metadata(client, prompt)
+        candidate_title = str(metadata.get("title", "")).strip()
+        candidate_description = str(metadata.get("description", "")).strip()
+        candidate_tags = metadata.get("tags", [])
+        candidate_parts = [candidate_title, candidate_description]
+        if isinstance(candidate_tags, list):
+            candidate_parts.extend(str(tag) for tag in candidate_tags)
+        else:
+            candidate_parts.append(str(candidate_tags))
+        publication_issues = find_publication_mentions(
+            "\\n".join(candidate_parts), story
+        )
+        if not publication_issues:
+            break
+        print(
+            "Rejecting generated metadata; prohibited publication/source "
+            "reference found: " + ", ".join(publication_issues[:8])
+            + ". Regenerating with no retry limit (attempt "
+            + str(metadata_retry) + ").",
+            flush=True,
+        )
+        prompt += (
+            "\\n\\nSTRICT METADATA REGENERATION REQUIRED\\n"
+            "Do not mention any publication, publisher, newspaper, magazine, "
+            "broadcaster, news agency, website, journalist, reporter, article, "
+            "source name, URL, or domain anywhere in the title, description, "
+            "hashtags, or tags. Omit any story detail that cannot be described "
+            "without naming one. Return corrected JSON only."
+        )
+        time.sleep(3)
 
     title = str(metadata.get("title", "")).strip()
     description = str(metadata.get("description", "")).strip()
@@ -311,6 +353,16 @@ Return valid JSON only in this exact structure:
 
     if not cleaned_tags:
         raise ValueError("No usable tags were generated.")
+
+    final_publication_issues = find_publication_mentions(
+        "\\n".join([title, description] + cleaned_tags),
+        story,
+    )
+    if final_publication_issues:
+        raise ValueError(
+            "Publication/source exclusion failed after metadata validation: "
+            + ", ".join(final_publication_issues)
+        )
 
     metadata = {
         "title": title,
