@@ -46,7 +46,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-playwright-chromium-
 
-      - name: Install dependencies, validate syntax, and run Acast
+      - name: Install dependencies, validate syntax, and publish existing episode
         run: |
           if [[ "${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[inspect-acast-drafts]') || contains(github.event.head_commit.message, '[probe-existing-audio]') || contains(github.event.head_commit.message, '[publish-existing-episode]')) }}" != "true" ]]; then
             if ! command -v ffmpeg >/dev/null 2>&1; then
