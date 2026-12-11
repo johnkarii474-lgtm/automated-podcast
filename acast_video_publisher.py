@@ -1049,7 +1049,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                     except Exception:
                         page.wait_for_timeout(5000)
                     existing_text = page.locator("body").inner_text()
-                    if title in existing_text and re.search(r"\\bPublished\\b", existing_text, re.I):
+                    if title in existing_text and re.search(r"\bPublished\b", existing_text, re.I):
                         record_published_video(metadata)
                         (OUT / "acast_published.json").write_text(
                             json.dumps(
