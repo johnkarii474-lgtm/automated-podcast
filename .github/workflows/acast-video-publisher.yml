@@ -10,7 +10,7 @@ on:
         description: "Prepare audio only (true) or publish live to Acast (false)"
         required: true
         type: boolean
-        default: true
+        default: false
   schedule:
     - cron: "7,37 * * * *"
 
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   publish:
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run-acast-draft-test]') || contains(github.event.head_commit.message, '[inspect-acast-drafts]') || contains(github.event.head_commit.message, '[probe-existing-audio]') || contains(github.event.head_commit.message, '[publish-existing-episode]'))) }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[publish-acast-live]') || contains(github.event.head_commit.message, '[inspect-acast-drafts]') || contains(github.event.head_commit.message, '[probe-existing-audio]') || contains(github.event.head_commit.message, '[publish-existing-episode]'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -64,6 +64,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-acast.txt
           python -m playwright install chromium
+          python -m py_compile acast_video_publisher.py
 
       - name: Download original audio for the existing episode
         if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[probe-existing-audio]') || contains(github.event.head_commit.message, '[publish-existing-episode]'))
@@ -90,7 +91,7 @@ jobs:
 
       - name: Publish episode to Acast (live)
         id: acast_publish
-        if: (github.event_name == 'push' && (contains(github.event.head_commit.message, '[inspect-acast-drafts]') || contains(github.event.head_commit.message, '[probe-existing-audio]') || contains(github.event.head_commit.message, '[publish-existing-episode]'))) || (steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-acast-draft-test]'))))
+        if: (github.event_name == 'push' && (contains(github.event.head_commit.message, '[inspect-acast-drafts]') || contains(github.event.head_commit.message, '[probe-existing-audio]') || contains(github.event.head_commit.message, '[publish-existing-episode]'))) || (steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-acast-live]'))))
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
@@ -118,7 +119,7 @@ jobs:
 
 
       - name: Commit published video history
-        if: success() && steps.acast_publish.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run-acast-draft-test]') || contains(github.event.head_commit.message, '[publish-existing-episode]'))))
+        if: success() && steps.acast_publish.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[publish-acast-live]') || contains(github.event.head_commit.message, '[publish-existing-episode]'))))
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
