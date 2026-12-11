@@ -1001,12 +1001,12 @@ def repair_unavailable_episode_alias(page, metadata, title):
 
     publish_button = page.get_by_role("button", name=re.compile("^Publish$", re.I))
     if (
-        re.search(r"Publish Date\\s+Now", body_text, re.I)
+        re.search(r"Publish Date\s+Now", body_text, re.I)
         and publish_button.count()
         and publish_button.first.is_disabled()
     ):
         back_button = page.get_by_role(
-            "button", name=re.compile(r"Back:\\s*Episode details", re.I)
+            "button", name=re.compile(r"Back:\s*Episode details", re.I)
         )
         if back_button.count() and not back_button.first.is_disabled():
             back_button.first.click()
