@@ -815,7 +815,7 @@ def persist_audio_changes_on_same_episode(page, title):
         )
 
     next_button = page.locator("button").filter(
-        has_text=re.compile(r"Next:\\s*Publish Settings", re.I)
+        has_text=re.compile(r"Next:\s*Publish Settings", re.I)
     )
     is_new_episode_form = bool(
         re.search(r"/episodes/new/?$", urlparse(edit_url).path, re.I)
@@ -825,7 +825,7 @@ def persist_audio_changes_on_same_episode(page, title):
         next_button.first.click()
         page.wait_for_timeout(3000)
         settings_text = page.locator("body").inner_text()
-        if re.search(r"Publish Date\\s+Now", settings_text, re.I):
+        if re.search(r"Publish Date\s+Now", settings_text, re.I):
             print("Acast Publish Settings confirms the publish date is Now.")
             return page
         raise RuntimeError(
@@ -885,14 +885,14 @@ def persist_audio_changes_on_same_episode(page, title):
         )
     if save_button.last.is_disabled():
         next_button = page.locator("button").filter(
-            has_text=re.compile(r"Next:\\s*Publish Settings", re.I)
+            has_text=re.compile(r"Next:\s*Publish Settings", re.I)
         )
         if next_button.count() and not next_button.first.is_disabled():
             print("Acast disables Save as draft; advancing to Publish Settings for direct publication.")
             next_button.first.click()
             page.wait_for_timeout(3000)
             settings_text = page.locator("body").inner_text()
-            if re.search(r"Publish Date\\s+Now", settings_text, re.I):
+            if re.search(r"Publish Date\s+Now", settings_text, re.I):
                 print("Acast Publish Settings confirms the publish date is Now.")
                 return page
             raise RuntimeError(
