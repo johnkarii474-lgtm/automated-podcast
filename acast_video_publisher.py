@@ -543,7 +543,7 @@ def probe_existing_audio_upload():
 
             def read_audio_state():
                 return page.evaluate("""() => {
-                    const text = (document.body && document.body.innerText || '').replace(/\s+/g, ' ').trim();
+                    const text = (document.body && document.body.innerText || '').replace(/\\s+/g, ' ').trim();
                     const buttons = [...document.querySelectorAll('button,[role="button"]')]
                         .filter(el => {
                             const r = el.getBoundingClientRect();
@@ -551,7 +551,7 @@ def probe_existing_audio_upload():
                             return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
                         })
                         .map(el => ({
-                            text: (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 200),
+                            text: (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 200),
                             aria: el.getAttribute('aria-label') || '',
                             disabled: !!el.disabled
                         })).slice(-35);
@@ -561,8 +561,8 @@ def probe_existing_audio_upload():
                     }));
                     return {
                         text: text.slice(0, 7000),
-                        encoding: /\bencoding\b/i.test(text),
-                        encoded: /\bencoded\b/i.test(text),
+                        encoding: /\\bencoding\\b/i.test(text),
+                        encoded: /\\bencoded\\b/i.test(text),
                         hasChangeAudio: buttons.some(b => /change audio/i.test(b.text)),
                         uploadedToast: /file uploaded successfully/i.test(text),
                         buttons,
@@ -576,7 +576,7 @@ def probe_existing_audio_upload():
             if not (initial_state["encoded"] and not initial_state["encoding"] and initial_state["hasChangeAudio"]):
                 file_inputs = page.locator('input[type="file"]')
                 input_info = file_inputs.evaluate_all("""els => els.map((el, index) => {
-                    const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+                    const clean = value => (value || '').replace(/\\s+/g, ' ').trim().slice(0, 500);
                     let node = el.parentElement;
                     let context = '';
                     for (let depth = 0; node && depth < 6; depth++, node = node.parentElement) {
@@ -645,7 +645,7 @@ def probe_existing_audio_upload():
             page.wait_for_timeout(3000)
 
             settings_data = page.evaluate("""() => {
-                const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+                const clean = value => (value || '').replace(/\\s+/g, ' ').trim().slice(0, 600);
                 const visible = el => {
                     const r = el.getBoundingClientRect();
                     const s = getComputedStyle(el);
