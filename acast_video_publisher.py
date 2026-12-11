@@ -170,6 +170,130 @@ def prepare():
             f.write("new_video=true\n")
 
 
+def redact_diagnostic_text(value, limit=6000):
+    """Remove common secrets and personal identifiers from diagnostic strings."""
+    text = str(value or "")
+    text = re.sub(r"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", "[redacted-email]", text)
+    text = re.sub(
+        r"(?i)\b(password|passwd|token|secret|cookie|authorization|session)\b\s*[:=]\s*[^\s,;]+",
+        r"\1=[redacted]",
+        text,
+    )
+    text = re.sub(
+        r"(?i)(https?://[^\s?#]+)\?[^\s#]+",
+        r"\1?[query-redacted]",
+        text,
+    )
+    return text[:limit]
+
+
+def capture_acast_failure_diagnostics(page, stage, error):
+    """Write a redacted screenshot and compact page report; never save form values or HTML."""
+    diagnostics_dir = OUT / "diagnostics"
+    diagnostics_dir.mkdir(parents=True, exist_ok=True)
+    report = {
+        "stage": redact_diagnostic_text(stage, 200),
+        "error_type": type(error).__name__,
+        "error": redact_diagnostic_text(error, 2000),
+        "page": None,
+        "controls": [],
+    }
+
+    if page is not None:
+        try:
+            # Mask text fields and redact visible email addresses before taking the screenshot.
+            page.evaluate("""() => {
+                for (const el of document.querySelectorAll(
+                    'input, textarea, [contenteditable="true"]'
+                )) {
+                    const hint = [
+                        el.getAttribute('type') || '',
+                        el.getAttribute('aria-label') || '',
+                        el.getAttribute('placeholder') || '',
+                        el.getAttribute('name') || ''
+                    ].join(' ').toLowerCase();
+                    if (/email|password|text|tel|phone|name|user/.test(hint)) {
+                        el.style.setProperty('color', 'transparent', 'important');
+                        el.style.setProperty('text-shadow', 'none', 'important');
+                        el.style.setProperty('caret-color', 'transparent', 'important');
+                    }
+                }
+
+                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                const email = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/ig;
+                let node;
+                while ((node = walker.nextNode())) {
+                    if (node.parentElement &&
+                        !['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(node.parentElement.tagName)) {
+                        node.nodeValue = node.nodeValue.replace(email, '[redacted-email]');
+                    }
+                }
+            }""")
+
+            screenshot_path = diagnostics_dir / "acast_failure.png"
+            page.screenshot(path=str(screenshot_path), full_page=False, timeout=15000)
+
+            page_info = page.evaluate("""() => {
+                const visible = el => {
+                    const r = el.getBoundingClientRect();
+                    const s = getComputedStyle(el);
+                    return r.width > 0 && r.height > 0 &&
+                        s.visibility !== 'hidden' && s.display !== 'none';
+                };
+                const clean = s => (s || '').replace(/\\s+/g, ' ').trim().slice(0, 240);
+                const controls = [...document.querySelectorAll(
+                    'button, a, input, textarea, select, [role="button"]'
+                )].filter(visible).slice(0, 60).map(el => {
+                    const tag = el.tagName.toLowerCase();
+                    const href = tag === 'a' ? (() => {
+                        try { return new URL(el.href).pathname; } catch (_) { return ''; }
+                    })() : '';
+                    return {
+                        tag,
+                        role: clean(el.getAttribute('role')),
+                        type: clean(el.getAttribute('type')),
+                        label: clean(el.getAttribute('aria-label')),
+                        placeholder: clean(el.getAttribute('placeholder')),
+                        text: clean(el.innerText || el.textContent),
+                        href_path: href
+                    };
+                });
+                return {
+                    title: clean(document.title),
+                    body_text: clean(document.body ? document.body.innerText : '').slice(0, 6000),
+                    controls
+                };
+            }""")
+            raw_url = page.url or ""
+            parsed = urlparse(raw_url)
+            report["page"] = {
+                "url": f"{parsed.scheme}://{parsed.netloc}{parsed.path}",
+                "title": redact_diagnostic_text(page_info.get("title", ""), 300),
+                "body_text": redact_diagnostic_text(page_info.get("body_text", ""), 6000),
+            }
+            report["controls"] = [
+                {
+                    key: redact_diagnostic_text(value, 300)
+                    for key, value in control.items()
+                }
+                for control in page_info.get("controls", [])
+            ]
+            report["screenshot"] = screenshot_path.name
+        except Exception as diagnostic_error:
+            report["diagnostic_capture_error"] = redact_diagnostic_text(diagnostic_error, 1000)
+
+    report_path = diagnostics_dir / "acast_failure.json"
+    report_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    print(f"Acast failure diagnostics saved: {diagnostics_dir}")
+    print(f"Acast failure stage: {report['stage']}")
+    if report["page"]:
+        print(f"Acast page title: {report['page']['title']}")
+        print(f"Acast page URL: {report['page']['url']}")
+
+
 def publish():
     from playwright.sync_api import sync_playwright
 
@@ -185,61 +309,112 @@ def publish():
     if not state and (not email or not password):
         raise RuntimeError("Set ACAST_STORAGE_STATE, or ACAST_EMAIL and ACAST_PASSWORD, in GitHub Secrets.")
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context_args = {}
-        if state:
-            state_path = OUT / "storage_state.json"
-            state_path.write_text(state, encoding="utf-8")
-            context_args["storage_state"] = str(state_path)
-        context = browser.new_context(**context_args)
-        page = context.new_page()
-        page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+    OUT.mkdir(parents=True, exist_ok=True)
+    state_path = OUT / "storage_state.json"
+    browser = None
+    page = None
+    stage = "launch browser"
 
-        # Login is attempted only when Acast presents a recognizable login form.
-        if page.get_by_label(re.compile("email", re.I)).count() and email:
-            page.get_by_label(re.compile("email", re.I)).first.fill(email)
-            if page.get_by_label(re.compile("password", re.I)).count() and password:
-                page.get_by_label(re.compile("password", re.I)).first.fill(password)
-                page.get_by_role("button", name=re.compile("log in|sign in|continue", re.I)).first.click()
-                page.wait_for_load_state("domcontentloaded", timeout=60000)
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context_args = {}
+            if state:
+                state_path.write_text(state, encoding="utf-8")
+                context_args["storage_state"] = str(state_path)
+            context = browser.new_context(**context_args)
+            page = context.new_page()
 
-        if page.get_by_text(re.compile("verify|two.factor|authentication code|check your email", re.I)).count():
-            raise RuntimeError("Acast requires an interactive verification step. Use ACAST_STORAGE_STATE after signing in, or complete the login flow before enabling scheduled publishing.")
+            stage = "open Acast show page"
+            page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
 
-        page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
-        page.wait_for_load_state("domcontentloaded")
+            # Login is attempted only when Acast presents a recognizable login form.
+            stage = "inspect or complete Acast login"
+            if page.get_by_label(re.compile("email", re.I)).count() and email:
+                page.get_by_label(re.compile("email", re.I)).first.fill(email)
+                if page.get_by_label(re.compile("password", re.I)).count() and password:
+                    page.get_by_label(re.compile("password", re.I)).first.fill(password)
+                    page.get_by_role(
+                        "button",
+                        name=re.compile("log in|sign in|continue", re.I),
+                    ).first.click()
+                    page.wait_for_load_state("domcontentloaded", timeout=60000)
 
-        file_inputs = page.locator('input[type="file"]')
-        if file_inputs.count() == 0:
-            page.get_by_text(re.compile("upload audio|upload audio file", re.I)).first.click()
+            stage = "check for Acast verification challenge"
+            if page.get_by_text(
+                re.compile("verify|two.factor|authentication code|check your email", re.I)
+            ).count():
+                raise RuntimeError(
+                    "Acast requires an interactive verification step. "
+                    "A saved ACAST_STORAGE_STATE session may be needed."
+                )
+
+            stage = "locate and open New Episode"
+            page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
+            page.wait_for_load_state("domcontentloaded")
+
+            stage = "locate audio upload control"
             file_inputs = page.locator('input[type="file"]')
-        if file_inputs.count() == 0:
-            raise RuntimeError("Could not find Acast audio upload control; dashboard UI needs inspection.")
-        file_inputs.first.set_input_files(str(audio_path))
+            if file_inputs.count() == 0:
+                page.get_by_text(
+                    re.compile("upload audio|upload audio file", re.I)
+                ).first.click()
+                file_inputs = page.locator('input[type="file"]')
+            if file_inputs.count() == 0:
+                raise RuntimeError(
+                    "Could not find Acast audio upload control; dashboard UI needs inspection."
+                )
+            file_inputs.first.set_input_files(str(audio_path))
 
-        # Fill mandatory episode details by accessible label/placeholder.
-        title_control = page.get_by_label(re.compile("title", re.I))
-        if title_control.count() == 0:
-            title_control = page.get_by_placeholder(re.compile("title", re.I))
-        if title_control.count() == 0:
-            raise RuntimeError("Could not identify the episode title field.")
-        title_control.first.fill(metadata["title"])
+            stage = "locate and fill episode title"
+            title_control = page.get_by_label(re.compile("title", re.I))
+            if title_control.count() == 0:
+                title_control = page.get_by_placeholder(re.compile("title", re.I))
+            if title_control.count() == 0:
+                raise RuntimeError("Could not identify the episode title field.")
+            title_control.first.fill(metadata["title"])
 
-        # Save a draft first; never auto-publish on an unverified dashboard layout.
-        save_draft = page.get_by_role("button", name=re.compile("save as draft|save draft", re.I))
-        if save_draft.count():
-            save_draft.first.click()
-            page.wait_for_timeout(5000)
-            (OUT / "acast_draft_created.json").write_text(
-                json.dumps({"video_id": metadata["id"], "title": metadata["title"], "status": "draft"}, indent=2),
-                encoding="utf-8",
+            stage = "save Acast episode as draft"
+            save_draft = page.get_by_role(
+                "button",
+                name=re.compile("save as draft|save draft", re.I),
             )
-            browser.close()
-            print("Acast draft created. Publish step intentionally awaits UI verification.")
-            return
+            if save_draft.count():
+                save_draft.first.click()
+                page.wait_for_timeout(5000)
+                (OUT / "acast_draft_created.json").write_text(
+                    json.dumps(
+                        {
+                            "video_id": metadata["id"],
+                            "title": metadata["title"],
+                            "status": "draft",
+                        },
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
+                print("Acast draft created. Publish step intentionally awaits UI verification.")
+                return
 
-        raise RuntimeError("Audio and title were entered, but Acast's Save as draft control was not found. No publish action was taken.")
+            raise RuntimeError(
+                "Audio and title were entered, but Acast's Save as draft control was not found. "
+                "No publish action was taken."
+            )
+
+    except Exception as exc:
+        capture_acast_failure_diagnostics(page, stage, exc)
+        raise
+    finally:
+        if browser is not None:
+            try:
+                browser.close()
+            except Exception:
+                pass
+        # The storage-state secret is temporary input, not a persistent build artifact.
+        try:
+            state_path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":
