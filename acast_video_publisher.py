@@ -1031,6 +1031,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
     page = None
     diagnostics_written = False
     stage = "launch browser"
+    title = str(metadata.get("title", "")).strip()
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
@@ -1039,7 +1040,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
             page = context.new_page()
             try:
                 if existing_episode_url:
-                    stage = "open existing Acast draft"
+                    stage = "open existing Acast episode"
                     page.goto(existing_episode_url, wait_until="domcontentloaded", timeout=60000)
                     # Acast's CMS is a client-rendered SPA; wait for the episode record,
                     # not merely the outer application shell.
@@ -1047,6 +1048,25 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                         page.get_by_text(title, exact=True).wait_for(state="visible", timeout=30000)
                     except Exception:
                         page.wait_for_timeout(5000)
+                    existing_text = page.locator("body").inner_text()
+                    if title in existing_text and re.search(r"\\bPublished\\b", existing_text, re.I):
+                        record_published_video(metadata)
+                        (OUT / "acast_published.json").write_text(
+                            json.dumps(
+                                {
+                                    "video_id": str(metadata.get("id", "")),
+                                    "title": title,
+                                    "status": "published",
+                                    "already_published": True,
+                                },
+                                ensure_ascii=False,
+                                indent=2,
+                            ),
+                            encoding="utf-8",
+                        )
+                        print(f"Acast already confirms this episode is Published; no re-upload or duplicate publish: {title}")
+                        context.close()
+                        return
                 else:
                     stage = "open Acast show page"
                     page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
@@ -1056,7 +1076,6 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                     if len(context.pages) > 1:
                         page = context.pages[-1]
 
-                title = str(metadata.get("title", "")).strip()
                 stage = "verify existing episode or new episode form"
                 page.wait_for_timeout(2500)
                 body_text = page.locator("body").inner_text()
