@@ -856,7 +856,9 @@ def persist_audio_changes_on_same_episode(page, title):
             visibleText: clean(document.body ? document.body.innerText : '').slice(0, 2500)
         };
     }""")
-    (OUT / "save_button_diagnostics.json").write_text(
+    diagnostics_dir = OUT / "diagnostics"
+    diagnostics_dir.mkdir(parents=True, exist_ok=True)
+    (diagnostics_dir / "save_button_diagnostics.json").write_text(
         json.dumps(button_state, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     if save_button.last.is_disabled():
