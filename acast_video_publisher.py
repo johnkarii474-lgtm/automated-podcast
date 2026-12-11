@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -994,7 +995,57 @@ def persist_audio_changes_on_same_episode(page, title):
 
 
 
+def repair_unavailable_episode_alias(page, metadata, title):
+    """Repair only an Acast-generated episode alias that Acast reports as unavailable."""
+    body_text = page.locator("body").inner_text()
+
+    publish_button = page.get_by_role("button", name=re.compile("^Publish$", re.I))
+    if (
+        re.search(r"Publish Date\\s+Now", body_text, re.I)
+        and publish_button.count()
+        and publish_button.first.is_disabled()
+    ):
+        back_button = page.get_by_role(
+            "button", name=re.compile(r"Back:\\s*Episode details", re.I)
+        )
+        if back_button.count() and not back_button.first.is_disabled():
+            back_button.first.click()
+            page.wait_for_timeout(1500)
+            body_text = page.locator("body").inner_text()
+
+    if not re.search(r"This alias is not available", body_text, re.I):
+        return page
+
+    alias_field = page.locator('input[placeholder="my-episode-alias"]')
+    if not alias_field.count():
+        raise RuntimeError(
+            "Acast rejected the default episode alias, but its Episode Alias field "
+            "was not available for a safe correction."
+        )
+
+    source_id = str(metadata.get("id") or metadata.get("video_id") or title)
+    suffix = "-" + hashlib.sha256(source_id.encode("utf-8")).hexdigest()[:10]
+    title_slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    unique_alias = title_slug[:60 - len(suffix)].rstrip("-") + suffix
+
+    alias_field.first.fill(unique_alias)
+    page.wait_for_timeout(1800)
+    body_text = page.locator("body").inner_text()
+    if re.search(r"This alias is not available", body_text, re.I):
+        raise RuntimeError(
+            "Acast still rejects the source-specific episode alias after correction. "
+            f"Alias attempted: {unique_alias!r}; visible validation: {body_text[-1200:]}"
+        )
+
+    print(
+        "Acast rejected its default episode alias; replaced it with a unique "
+        f"source-keyed alias: {unique_alias}"
+    )
+    return page
+
+
 def publish_now_and_verify(page, show_url, title, metadata):
+    page = repair_unavailable_episode_alias(page, metadata, title)
     settings_text = page.locator("body").inner_text()
     if not re.search(r"Publish Date\s+Now", settings_text, re.I):
         next_button = page.locator("button").filter(has_text=re.compile("Next: Publish Settings", re.I))
