@@ -22,7 +22,7 @@ jobs:
   publish:
     # Publishing stays off until the Acast dashboard flow is tested and
     # the repository variable ACAST_AUTOPUBLISH is explicitly set to true.
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.ACAST_AUTOPUBLISH == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -56,7 +56,7 @@ jobs:
           path: output/acast/
           retention-days: 2
 
-      - name: Publish through Acast dashboard
+      - name: Create Acast draft through dashboard (not yet enabled)
         if: steps.discover.outputs.new_video == 'true' && github.event_name == 'schedule' && vars.ACAST_AUTOPUBLISH == 'true'
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
