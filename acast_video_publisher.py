@@ -868,10 +868,33 @@ def publish_now_and_verify(page, show_url, title, metadata):
             "Refusing to schedule the episode instead."
         )
 
-    publish_button = page.get_by_role("button", name=re.compile("^Publish$", re.I))
-    if not publish_button.count() or publish_button.last.is_disabled():
-        raise RuntimeError("Acast's live Publish button is missing or disabled.")
-    publish_button.last.click()
+    button_state = page.evaluate("""() => {
+        const visible = el => {
+            const r = el.getBoundingClientRect();
+            const s = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 &&
+                s.display !== 'none' && s.visibility !== 'hidden';
+        };
+        return [...document.querySelectorAll('button')].map((el, index) => ({
+            index,
+            text: (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim(),
+            disabled: !!el.disabled,
+            ariaDisabled: el.getAttribute('aria-disabled') || '',
+            visible: visible(el),
+            className: typeof el.className === 'string' ? el.className : ''
+        })).filter(item => item.visible && /^Publish$/i.test(item.text));
+    }""")
+    enabled_candidates = [
+        item for item in button_state
+        if not item.get("disabled") and item.get("ariaDisabled", "").lower() != "true"
+    ]
+    if not enabled_candidates:
+        raise RuntimeError(
+            "Acast's live Publish button is not enabled after audio persistence. "
+            f"Publish button state: {json.dumps(button_state)}; "
+            f"page warning: {('You can share your episode once it has an audio file' in settings_text)}"
+        )
+    page.locator("button").nth(enabled_candidates[-1]["index"]).click()
     page.wait_for_timeout(2500)
 
     # Some Acast accounts may show a second confirmation dialog.
