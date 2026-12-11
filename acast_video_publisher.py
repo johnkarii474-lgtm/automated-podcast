@@ -1088,7 +1088,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
 
                 # If this exact episode was already published by an earlier successful run,
                 # do not re-upload or try to save/publish it again. Just repair history.
-                if existing_episode_url and re.search(r"\\bPublished\\b", body_text, re.I):
+                if existing_episode_url and re.search(r"\bPublished\b", body_text, re.I):
                     record_published_video(metadata)
                     (OUT / "acast_published.json").write_text(
                         json.dumps(
