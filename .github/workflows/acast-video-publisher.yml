@@ -71,6 +71,7 @@ jobs:
           retention-days: 2
 
       - name: Attempt Acast draft creation (never publishes live)
+        id: acast_publish
         if: steps.discover.outputs.new_video == 'true' && github.event_name == 'workflow_dispatch' && inputs.dry_run == false
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
@@ -78,3 +79,12 @@ jobs:
           ACAST_SHOW_URL: ${{ secrets.ACAST_SHOW_URL }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
         run: python acast_video_publisher.py publish
+
+      - name: Upload redacted Acast failure diagnostics
+        if: failure() && steps.acast_publish.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: acast-failure-diagnostics-${{ github.run_number }}
+          path: output/acast/diagnostics/
+          retention-days: 2
+          if-no-files-found: warn
