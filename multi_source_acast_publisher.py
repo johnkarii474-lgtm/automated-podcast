@@ -8,7 +8,7 @@ import os
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 from urllib.request import Request, urlopen
 
 from yt_dlp import YoutubeDL
@@ -24,10 +24,14 @@ CONFIG = {
     "cbs": {
         "label": "CBS News",
         "domains": ("cbsnews.com",),
+        "youtube_url": "https://www.youtube.com/@CBSNews/videos",
+        "youtube_channel_id": "UC8p1vwvWtl6T73JiExfWs1g",
     },
     "fox": {
         "label": "Fox News",
         "domains": ("foxnews.com",),
+        "youtube_url": "https://www.youtube.com/@FoxNews/videos",
+        "youtube_channel_id": "UCXIJgqnII2ZOINSWNOGFThA",
     },
 }
 
@@ -41,6 +45,8 @@ acast.OUT = ROOT / OUTPUT_DIR
 acast.HISTORY = ROOT / HISTORY_FILE
 LABEL = CONFIG[PUBLISHER]["label"]
 DOMAINS = CONFIG[PUBLISHER]["domains"]
+FALLBACK_USED = False
+EXPECTED_CHANNEL_ID = CONFIG[PUBLISHER]["youtube_channel_id"]
 
 
 class VideoLinkParser(HTMLParser):
@@ -65,6 +71,13 @@ def is_official_video_url(url):
         return False
 
     if parsed.scheme not in ("http", "https"):
+        return False
+
+    if FALLBACK_USED:
+        if host in ("youtube.com", "www.youtube.com", "m.youtube.com"):
+            if path == "/watch":
+                return bool(parse_qs(parsed.query).get("v"))
+            return path.startswith("/shorts/") or path.startswith("/live/")
         return False
 
     domain_ok = any(host == domain or host.endswith("." + domain) for domain in DOMAINS)
@@ -112,6 +125,14 @@ def normalize_video_info(info, fallback_url=""):
         webpage = f"https://video.foxnews.com/v/{video_id}/"
     if not webpage or not is_official_video_url(webpage):
         return None
+
+    if FALLBACK_USED:
+        channel_id = str(info.get("channel_id") or "").strip()
+        channel_url = str(info.get("channel_url") or "").lower()
+        uploader_id = str(info.get("uploader_id") or "").lower()
+        expected_handle = "@cbsnews" if PUBLISHER == "cbs" else "@foxnews"
+        if channel_id != EXPECTED_CHANNEL_ID and expected_handle not in channel_url and uploader_id != expected_handle:
+            return None
 
     if info.get("is_live") or info.get("live_status") in ("is_live", "is_upcoming"):
         return None
@@ -184,10 +205,24 @@ def extract_from_listing(ydl):
         except Exception as exc:
             print(f"Could not parse the {LABEL} catalogue HTML: {exc}")
 
+    if not videos and not FALLBACK_USED:
+        fallback_url = CONFIG[PUBLISHER].get("youtube_url")
+        if fallback_url:
+            print(
+                f"The {LABEL} site catalogue could not be read by the runner. "
+                f"Trying the verified official YouTube channel: {fallback_url}"
+            )
+            global SOURCE_URL, DOMAINS, FALLBACK_USED
+            SOURCE_URL = fallback_url
+            DOMAINS = ("youtube.com",)
+            FALLBACK_USED = True
+            return extract_from_listing(ydl)
+
     if not videos:
         raise RuntimeError(
-            f"No downloadable video metadata was found on the official {LABEL} video page. "
-            "The workflow will stop without creating an Acast episode."
+            f"No downloadable video metadata was found on the official {LABEL} source "
+            "or its verified official YouTube channel. The workflow will stop "
+            "without creating an Acast episode."
         )
 
     # The publisher's page order is newest-first; do not sort away that ordering.
