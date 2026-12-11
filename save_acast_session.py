@@ -4,8 +4,7 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-LOGIN_URL = "https://login.acast.com/login"
-SHOW_URL = "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b0a52871318d7444cd66152/episodes"
+CREATOR_HOME = "https://open.acast.com/"
 OUTPUT_NAME = "ACAST_STORAGE_STATE.json"
 
 
@@ -17,10 +16,10 @@ def main():
 
     print("\nAcast one-time session setup")
     print("----------------------------")
-    print("A real Chromium browser will open.")
-    print("1. Sign in to Acast in that browser.")
-    print("2. Complete any CAPTCHA or verification yourself.")
-    print("3. Wait until sign-in has finished, then return here.")
+    print("A real Chromium browser will open at Acast's creator dashboard.")
+    print("1. Sign in and complete any CAPTCHA or verification yourself.")
+    print("2. In that same browser, open your show and its Episodes page.")
+    print("3. Return here and press Enter only after the Episodes page loads.")
     print("Your password and session data are never printed.\n")
 
     with sync_playwright() as p:
@@ -28,21 +27,36 @@ def main():
         context = browser.new_context()
         page = context.new_page()
         try:
-            page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=60000)
-            input("When you have successfully signed in to Acast, press Enter here...")
-            page.goto(SHOW_URL, wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_timeout(5000)
+            page.goto(CREATOR_HOME, wait_until="domcontentloaded", timeout=60000)
+            input(
+                "After signing in and opening your show's Episodes page in the browser, "
+                "press Enter here..."
+            )
 
             current = urlparse(page.url)
-            if current.hostname not in ("open.acast.com", "app.acast.com", "acast.com") and not (current.hostname or "").endswith(".acast.com"):
+            host = (current.hostname or "").lower()
+            if not (host == "acast.com" or host.endswith(".acast.com")):
                 raise RuntimeError(
-                    "Acast did not open the show dashboard. The browser is still at: "
-                    + page.url
-                    + "\nFinish sign-in in the browser, then run this helper again."
+                    "The current page is not on an Acast domain. Current address: " + page.url
                 )
-            if current.hostname == "login.acast.com" or "login" in (current.path or "").lower():
+            if host == "login.acast.com" or "login" in (current.path or "").lower():
                 raise RuntimeError(
-                    "Acast still shows the login page. Complete sign-in and CAPTCHA, then try again."
+                    "The browser is still on Acast's login page. Finish signing in and open "
+                    "your show's Episodes page, then try again."
+                )
+
+            body = page.locator("body").inner_text(timeout=10000).lower()
+            error_markers = (
+                "oops!, something went wrong",
+                "something went wrong",
+                "invalid captcha value",
+                "please try again",
+            )
+            if any(marker in body for marker in error_markers):
+                raise RuntimeError(
+                    "Acast is displaying an error page, so no session file was saved. "
+                    "Try opening https://open.acast.com/ in your normal browser first. "
+                    "If that also fails, contact Acast support."
                 )
 
             context.storage_state(path=str(output_path))
