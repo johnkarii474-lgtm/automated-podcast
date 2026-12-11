@@ -29,11 +29,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Deno for YouTube challenge solving
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -63,10 +58,8 @@ jobs:
           pip install -r requirements-acast.txt
           python -m playwright install chromium
 
-      - name: Find the newest ABC News video and prepare MP3
+      - name: Find the newest ABC News website video and prepare MP3
         id: discover
-        env:
-          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: python acast_video_publisher.py prepare
 
       - name: Upload MP3 as a test artifact
