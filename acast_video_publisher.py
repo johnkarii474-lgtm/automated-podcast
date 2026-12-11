@@ -808,7 +808,7 @@ def publish_now_and_verify(page, show_url, title, metadata):
     page.wait_for_timeout(2500)
 
     settings_text = page.locator("body").inner_text()
-    if not re.search(r"Publish Date\\s+Now", settings_text, re.I):
+    if not re.search(r"Publish Date\s+Now", settings_text, re.I):
         raise RuntimeError(
             "Acast Publish Settings did not confirm the publish date is Now. "
             "Refusing to schedule the episode instead."
@@ -842,9 +842,9 @@ def publish_now_and_verify(page, show_url, title, metadata):
             );
             return row ? clean(row.innerText) : '';
         }""", title)
-        if re.search(r"\\bPublished\\b", row_text, re.I):
+        if re.search(r"\bPublished\b", row_text, re.I):
             break
-        if re.search(r"\\bScheduled\\b", row_text, re.I):
+        if re.search(r"\bScheduled\b", row_text, re.I):
             raise RuntimeError(
                 f"Acast marked the episode as Scheduled, not Published: {row_text}"
             )
