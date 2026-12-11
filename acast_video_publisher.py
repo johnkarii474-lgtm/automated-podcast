@@ -296,6 +296,136 @@ def capture_acast_failure_diagnostics(page, stage, error):
         print(f"Acast page URL: {report['page']['url']}")
 
 
+
+def inspect_existing_draft():
+    """Read-only inventory of the show's episode list; never creates or edits an episode."""
+    from playwright.sync_api import sync_playwright
+
+    metadata = json.loads((OUT / "episode.json").read_text(encoding="utf-8"))
+    show_url = os.getenv("ACAST_SHOW_URL", "")
+    state = os.getenv("ACAST_STORAGE_STATE", "")
+    if not show_url:
+        raise RuntimeError("Missing ACAST_SHOW_URL GitHub secret.")
+    if not state:
+        raise RuntimeError("Missing ACAST_STORAGE_STATE GitHub secret.")
+
+    inspection_dir = OUT / "inspection"
+    inspection_dir.mkdir(parents=True, exist_ok=True)
+    state_path = inspection_dir / "storage_state.json"
+    state_path.write_text(state, encoding="utf-8")
+    browser = None
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(storage_state=str(state_path))
+            page = context.new_page()
+            page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(6000)
+
+            title = metadata["title"]
+            page_data = page.evaluate("""(targetTitle) => {
+                const visible = el => {
+                    const r = el.getBoundingClientRect();
+                    const s = getComputedStyle(el);
+                    return r.width > 0 && r.height > 0 &&
+                        s.visibility !== 'hidden' && s.display !== 'none';
+                };
+                const clean = value => (value || '').replace(/\\s+/g, ' ').trim().slice(0, 400);
+                const norm = value => clean(value).toLowerCase();
+                const matches = [...document.querySelectorAll('body *')]
+                    .filter(el => visible(el) && el.children.length === 0 &&
+                        norm(el.textContent) === norm(targetTitle))
+                    .slice(0, 10)
+                    .map(el => {
+                        const ancestors = [];
+                        let node = el;
+                        for (let depth = 0; node && depth < 6; depth++, node = node.parentElement) {
+                            const r = node.getBoundingClientRect();
+                            ancestors.push({
+                                tag: node.tagName.toLowerCase(),
+                                role: clean(node.getAttribute('role')),
+                                className: clean(typeof node.className === 'string' ? node.className : ''),
+                                href: node.getAttribute('href') || '',
+                                text: clean(node.innerText || node.textContent),
+                                clickable: !!node.closest('a,button,[role="button"]'),
+                                rect: {width: Math.round(r.width), height: Math.round(r.height)}
+                            });
+                        }
+                        const clickNode = el.closest('a,button,[role="button"]');
+                        return {
+                            text: clean(el.textContent),
+                            clickableTag: clickNode ? clickNode.tagName.toLowerCase() : '',
+                            clickableRole: clickNode ? clean(clickNode.getAttribute('role')) : '',
+                            clickableHref: clickNode ? (clickNode.getAttribute('href') || '') : '',
+                            ancestors
+                        };
+                    });
+
+                const links = [...document.querySelectorAll('a')]
+                    .filter(visible)
+                    .map(a => ({
+                        text: clean(a.innerText || a.textContent),
+                        href: a.getAttribute('href') || ''
+                    }))
+                    .filter(x => x.text || x.href)
+                    .slice(0, 150);
+
+                const rows = [...document.querySelectorAll('tr,[role="row"],article,li')]
+                    .filter(visible)
+                    .map(el => ({
+                        tag: el.tagName.toLowerCase(),
+                        role: clean(el.getAttribute('role')),
+                        text: clean(el.innerText || el.textContent)
+                    }))
+                    .filter(x => x.text)
+                    .slice(0, 100);
+
+                const buttons = [...document.querySelectorAll('button,[role="button"]')]
+                    .filter(visible)
+                    .map(el => clean(el.innerText || el.textContent || el.getAttribute('aria-label')))
+                    .filter(Boolean)
+                    .slice(0, 100);
+
+                return {
+                    title: clean(document.title),
+                    bodyText: clean(document.body ? document.body.innerText : '').slice(0, 10000),
+                    url: location.origin + location.pathname,
+                    exactTitleMatches: matches,
+                    links,
+                    rows,
+                    buttons
+                };
+            }""", title)
+
+            # Keep the report focused on visible UI structure. Never serialize cookies,
+            # local storage, input values, or page HTML.
+            report = {
+                "expected_title": title,
+                "page_title": redact_diagnostic_text(page_data.get("title", ""), 300),
+                "page_url": redact_diagnostic_text(page_data.get("url", ""), 1000),
+                "body_text": redact_diagnostic_text(page_data.get("bodyText", ""), 10000),
+                "exact_title_matches": page_data.get("exactTitleMatches", []),
+                "links": page_data.get("links", []),
+                "rows": page_data.get("rows", []),
+                "buttons": page_data.get("buttons", []),
+            }
+            report_path = inspection_dir / "episode_list_inspection.json"
+            report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            page.screenshot(path=str(inspection_dir / "episode_list.png"), full_page=True, timeout=20000)
+            print("Acast existing-draft inspection complete.")
+            print(f"Page: {report['page_title']} ({report['page_url']})")
+            print(f"Exact title matches: {len(report['exact_title_matches'])}")
+            print(f"Visible episode-like rows: {len(report['rows'])}")
+            context.close()
+    finally:
+        if browser is not None:
+            try:
+                browser.close()
+            except Exception:
+                pass
+        state_path.unlink(missing_ok=True)
+
+
 def publish():
     from playwright.sync_api import sync_playwright
 
