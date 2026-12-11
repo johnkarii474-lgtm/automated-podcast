@@ -29,6 +29,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Deno for YouTube challenge solving
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
