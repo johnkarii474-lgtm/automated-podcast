@@ -301,7 +301,12 @@ def inspect_existing_draft():
     """Read-only inventory of the show's episode list; never creates or edits an episode."""
     from playwright.sync_api import sync_playwright
 
-    metadata = json.loads((OUT / "episode.json").read_text(encoding="utf-8"))
+    metadata_path = OUT / "episode.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8")) if metadata_path.exists() else {}
+    title = os.getenv(
+        "ACAST_INSPECT_TITLE",
+        metadata.get("title", "Not Guilty, Yet Sentenced to Life: Part 2"),
+    )
     show_url = os.getenv("ACAST_SHOW_URL", "")
     state = os.getenv("ACAST_STORAGE_STATE", "")
     if not show_url:
@@ -322,7 +327,6 @@ def inspect_existing_draft():
             page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
             page.wait_for_timeout(6000)
 
-            title = metadata["title"]
             page_data = page.evaluate("""(targetTitle) => {
                 const visible = el => {
                     const r = el.getBoundingClientRect();
@@ -375,7 +379,20 @@ def inspect_existing_draft():
                     .map(el => ({
                         tag: el.tagName.toLowerCase(),
                         role: clean(el.getAttribute('role')),
-                        text: clean(el.innerText || el.textContent)
+                        className: clean(typeof el.className === 'string' ? el.className : ''),
+                        text: clean(el.innerText || el.textContent),
+                        controls: [...el.querySelectorAll('a,button,[role="button"]')]
+                            .filter(visible)
+                            .map(control => ({
+                                tag: control.tagName.toLowerCase(),
+                                role: clean(control.getAttribute('role')),
+                                text: clean(control.innerText || control.textContent),
+                                aria: clean(control.getAttribute('aria-label')),
+                                title: clean(control.getAttribute('title')),
+                                href: control.getAttribute('href') || '',
+                                testId: clean(control.getAttribute('data-testid')),
+                                className: clean(typeof control.className === 'string' ? control.className : '')
+                            }))
                     }))
                     .filter(x => x.text)
                     .slice(0, 100);
