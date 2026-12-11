@@ -801,13 +801,15 @@ def upload_audio_and_wait_until_encoded(page, audio_path):
 
 
 def publish_now_and_verify(page, show_url, title, metadata):
-    next_button = page.get_by_role("button", name=re.compile("Next: Publish Settings", re.I))
-    if not next_button.count() or next_button.first.is_disabled():
-        raise RuntimeError("Acast's Next: Publish Settings button is missing or disabled.")
-    next_button.first.click()
-    page.wait_for_timeout(2500)
-
     settings_text = page.locator("body").inner_text()
+    if not re.search(r"Publish Date\s+Now", settings_text, re.I):
+        next_button = page.get_by_role("button", name=re.compile("Next: Publish Settings", re.I))
+        if not next_button.count() or next_button.first.is_disabled():
+            raise RuntimeError("Acast's Next: Publish Settings button is missing or disabled.")
+        next_button.first.click()
+        page.wait_for_timeout(2500)
+        settings_text = page.locator("body").inner_text()
+
     if not re.search(r"Publish Date\s+Now", settings_text, re.I):
         raise RuntimeError(
             "Acast Publish Settings did not confirm the publish date is Now. "
@@ -851,7 +853,7 @@ def publish_now_and_verify(page, show_url, title, metadata):
         if attempt < 6:
             page.wait_for_timeout(3000)
 
-    if not re.search(r"\\bPublished\\b", row_text, re.I):
+    if not re.search(r"\bPublished\b", row_text, re.I):
         raise RuntimeError(
             "Acast Publish was clicked, but the episode list did not confirm Published. "
             f"Last matching row: {row_text or '[no matching row found]'}"
@@ -895,52 +897,77 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
         state_path.write_text(state, encoding="utf-8")
     browser = None
     page = None
-    stage = "launch browser"
     diagnostics_written = False
+    stage = "launch browser"
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             context_args = {"storage_state": str(state_path)} if state else {}
             context = browser.new_context(**context_args)
             page = context.new_page()
+            try:
+                if existing_episode_url:
+                    stage = "open existing Acast draft"
+                    page.goto(existing_episode_url, wait_until="domcontentloaded", timeout=60000)
+                else:
+                    stage = "open Acast show page"
+                    page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+                    stage = "create new Acast episode"
+                    page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
+                    page.wait_for_timeout(1500)
+                    if len(context.pages) > 1:
+                        page = context.pages[-1]
 
-            if existing_episode_url:
-                stage = "open existing Acast draft"
-                page.goto(existing_episode_url, wait_until="domcontentloaded", timeout=60000)
-            else:
-                stage = "open Acast show page"
-                page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
-                stage = "create new Acast episode"
-                page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
-                page.wait_for_timeout(1500)
-                if len(context.pages) > 1:
-                    page = context.pages[-1]
+                title = str(metadata.get("title", "")).strip()
+                stage = "verify existing episode or new episode form"
+                page.wait_for_timeout(2500)
+                body_text = page.locator("body").inner_text()
+                if existing_episode_url and title not in body_text:
+                    raise RuntimeError(
+                        "The existing Acast episode page did not contain the expected title. "
+                        f"Page URL: {page.url}; page title: {page.title()}; "
+                        f"visible text: {body_text[:1000]}"
+                    )
 
-            stage = "verify episode title"
-            title = str(metadata.get("title", "")).strip()
-            title_field = page.get_by_placeholder("Episode Title")
-            if not title_field.count():
-                raise RuntimeError("Acast's Episode Title field was not found.")
-            current_title = title_field.first.input_value().strip()
-            if existing_episode_url and current_title != title:
-                raise RuntimeError(
-                    "The existing Acast episode URL opened a different title. "
-                    f"Expected {title!r}, found {current_title!r}."
+                title_field = page.get_by_placeholder("Episode Title")
+                already_on_publish_settings = bool(
+                    existing_episode_url
+                    and not title_field.count()
+                    and title in body_text
+                    and re.search(r"Publish Date\s+Now", body_text, re.I)
+                    and page.get_by_role("button", name=re.compile("^Publish$", re.I)).count()
                 )
-            if not existing_episode_url:
-                title_field.first.fill(title)
 
-            stage = "upload and encode complete MP3"
-            upload_audio_and_wait_until_encoded(page, audio_path)
+                if not already_on_publish_settings:
+                    if not title_field.count():
+                        raise RuntimeError(
+                            "Acast's Episode Title field was not found on the Episode Details page. "
+                            f"Page URL: {page.url}; page title: {page.title()}; "
+                            f"visible text: {body_text[:1200]}"
+                        )
+                    current_title = title_field.first.input_value().strip()
+                    if existing_episode_url and current_title != title:
+                        raise RuntimeError(
+                            "The existing Acast episode URL opened a different title. "
+                            f"Expected {title!r}, found {current_title!r}."
+                        )
+                    if not existing_episode_url:
+                        title_field.first.fill(title)
 
-            stage = "publish episode live now and verify status"
-            publish_now_and_verify(page, show_url, title, metadata)
-            context.close()
+                    stage = "upload and encode complete MP3"
+                    upload_audio_and_wait_until_encoded(page, audio_path)
+                else:
+                    print("Existing episode is already on Publish Settings; continuing to Publish.")
 
-    except Exception as exc:
-        capture_acast_failure_diagnostics(page, stage, exc)
-        diagnostics_written = True
-        raise
+                stage = "publish episode live now and verify status"
+                publish_now_and_verify(page, show_url, title, metadata)
+                context.close()
+
+            except Exception as exc:
+                capture_acast_failure_diagnostics(page, stage, exc)
+                diagnostics_written = True
+                raise
+
     finally:
         if browser is not None:
             try:
@@ -951,7 +978,6 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
             state_path.unlink(missing_ok=True)
         except OSError:
             pass
-
 
 def publish_existing_episode():
     base = OUT / "existing"
