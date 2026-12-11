@@ -503,6 +503,165 @@ def inspect_existing_draft():
         state_path.unlink(missing_ok=True)
 
 
+def probe_existing_audio_upload():
+    """Attach the recovered MP3 to the already-created episode, then report the UI state without publishing."""
+    from playwright.sync_api import sync_playwright
+
+    base = OUT / "existing"
+    audio_path = base / "episode.mp3"
+    metadata_path = base / "episode.json"
+    if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
+        raise RuntimeError("Recovered episode audio is missing or unexpectedly small.")
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    title = metadata.get("title", "Not Guilty, Yet Sentenced to Life: Part 2")
+    show_url = os.getenv("ACAST_SHOW_URL", "")
+    state = os.getenv("ACAST_STORAGE_STATE", "")
+    episode_url = os.getenv(
+        "ACAST_EXISTING_EPISODE_URL",
+        "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b0a52871318d7444cd66152/episodes/6b1bd6cf418afd86e0471f05",
+    )
+    if not show_url or not state:
+        raise RuntimeError("Acast show URL or saved browser session secret is missing.")
+
+    inspection_dir = OUT / "inspection"
+    inspection_dir.mkdir(parents=True, exist_ok=True)
+    state_path = inspection_dir / "storage_state.json"
+    state_path.write_text(state, encoding="utf-8")
+    browser = None
+    page = None
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(storage_state=str(state_path))
+            page = context.new_page()
+            page.goto(episode_url, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(3000)
+
+            title_field = page.get_by_placeholder("Episode Title")
+            if title_field.count() and title_field.first.input_value().strip() != title:
+                raise RuntimeError("The target Acast episode URL did not open the expected draft title.")
+
+            file_inputs = page.locator('input[type="file"]')
+            input_info = file_inputs.evaluate_all("""els => els.map((el, index) => {
+                const clean = value => (value || '').replace(/\\s+/g, ' ').trim().slice(0, 500);
+                let node = el.parentElement;
+                let context = '';
+                for (let depth = 0; node && depth < 6; depth++, node = node.parentElement) {
+                    const text = clean(node.innerText || node.textContent);
+                    if (text) { context = text; if (/audio|cover|episode/i.test(text)) break; }
+                }
+                const labels = [...document.querySelectorAll('label')]
+                    .filter(label => label.htmlFor && label.htmlFor === el.id)
+                    .map(label => clean(label.innerText || label.textContent)).join(' ');
+                return {
+                    index,
+                    accept: el.getAttribute('accept') || '',
+                    aria: el.getAttribute('aria-label') || '',
+                    name: el.getAttribute('name') || '',
+                    labels,
+                    context,
+                    visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
+                };
+            })""")
+
+            def is_audio_input(item):
+                evidence = " ".join([
+                    item.get("accept", ""),
+                    item.get("aria", ""),
+                    item.get("name", ""),
+                    item.get("labels", ""),
+                    item.get("context", ""),
+                ]).lower()
+                return (
+                    "audio" in evidence or ".mp3" in evidence
+                    or "mpeg" in evidence or "audio/mpeg" in evidence
+                )
+
+            audio_inputs = [item for item in input_info if is_audio_input(item)]
+            if len(audio_inputs) != 1:
+                raise RuntimeError(
+                    "Could not identify exactly one audio input on the existing draft. "
+                    f"Detected file inputs: {json.dumps(input_info)}"
+                )
+
+            page.locator('input[type="file"]').nth(audio_inputs[0]["index"]).set_input_files(str(audio_path))
+            print(f"Attached recovered MP3 to existing episode: {title} ({audio_path.stat().st_size} bytes)")
+
+            # Do not wait for an invisible HTML audio element. Track Acast's visible processing state.
+            states = []
+            for elapsed in range(0, 46, 5):
+                if elapsed:
+                    page.wait_for_timeout(5000)
+                state_now = page.evaluate("""() => {
+                    const text = (document.body && document.body.innerText || '').replace(/\\s+/g, ' ').trim();
+                    const lower = text.toLowerCase();
+                    const buttons = [...document.querySelectorAll('button,[role="button"]')]
+                        .filter(el => {
+                            const r = el.getBoundingClientRect();
+                            const s = getComputedStyle(el);
+                            return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+                        })
+                        .map(el => ({
+                            text: (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 200),
+                            aria: el.getAttribute('aria-label') || '',
+                            disabled: !!el.disabled
+                        })).slice(-30);
+                    const fileInputs = [...document.querySelectorAll('input[type="file"]')].map(el => ({
+                        accept: el.getAttribute('accept') || '',
+                        files: [...(el.files || [])].map(file => ({name: file.name, size: file.size, type: file.type}))
+                    }));
+                    const audio = [...document.querySelectorAll('audio')].map(el => ({
+                        duration: Number.isFinite(el.duration) ? el.duration : 0,
+                        readyState: el.readyState,
+                        hasSource: !!el.currentSrc
+                    }));
+                    return {
+                        text: text.slice(0, 7000),
+                        encoding: /\\bencoding\\b/i.test(text),
+                        uploadedToast: /file uploaded successfully/i.test(text),
+                        noAudioText: /no audio uploaded/i.test(text),
+                        buttons,
+                        fileInputs,
+                        audio
+                    };
+                }""")
+                state_now["elapsed_seconds"] = elapsed
+                states.append(state_now)
+                if not state_now["encoding"] and (
+                    state_now["uploadedToast"] or not state_now["noAudioText"]
+                ):
+                    break
+
+            final_state = states[-1]
+            (inspection_dir / "existing_audio_upload_probe.json").write_text(
+                json.dumps({
+                    "title": title,
+                    "episode_url": episode_url,
+                    "audio_file": audio_path.name,
+                    "audio_bytes": audio_path.stat().st_size,
+                    "input_detection": input_info,
+                    "states": states,
+                    "final_state": final_state,
+                }, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            page.screenshot(path=str(inspection_dir / "existing_audio_upload_probe.png"), full_page=False, timeout=15000)
+            print(
+                "Existing episode upload probe complete. "
+                f"encoding={final_state.get('encoding')}, "
+                f"uploadedToast={final_state.get('uploadedToast')}, "
+                f"noAudioText={final_state.get('noAudioText')}"
+            )
+            context.close()
+    finally:
+        if browser is not None:
+            try:
+                browser.close()
+            except Exception:
+                pass
+        state_path.unlink(missing_ok=True)
+
+
 def publish():
     from playwright.sync_api import sync_playwright
 
@@ -808,11 +967,13 @@ def publish():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in {"prepare", "publish", "inspect"}:
-        raise SystemExit("Usage: python acast_video_publisher.py prepare|publish|inspect")
+    if len(sys.argv) != 2 or sys.argv[1] not in {"prepare", "publish", "inspect", "probe-existing-audio"}:
+        raise SystemExit("Usage: python acast_video_publisher.py prepare|publish|inspect|probe-existing-audio")
     if sys.argv[1] == "prepare":
         prepare()
     elif sys.argv[1] == "inspect":
         inspect_existing_draft()
+    elif sys.argv[1] == "probe-existing-audio":
+        probe_existing_audio_upload()
     else:
         publish()
