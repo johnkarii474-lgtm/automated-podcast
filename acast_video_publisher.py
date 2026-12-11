@@ -425,13 +425,29 @@ def inspect_existing_draft():
                 "links": page_data.get("links", [])[:100],
                 "visible_text": redact_diagnostic_text(page_data.get("visibleText", ""), 6000),
             }
-            # Open the matching Draft row only to inspect its edit page; do not change fields or save.
+            # Open the exact matching Draft row by visible text; this only navigates to its editor.
             editor_data = {}
-            draft_rows = page.locator("tr.ant-table-row").filter(has_text=title).filter(
-                has_text=re.compile(r"\bDraft\b", re.I)
-            )
-            if draft_rows.count():
-                draft_rows.first.click(timeout=7000)
+            row_found = page.evaluate("""(targetTitle) => {
+                const clean = value => (value || '').replace(/\\s+/g, ' ').trim();
+                const row = [...document.querySelectorAll('tr.ant-table-row')].find(el => {
+                    const text = clean(el.innerText);
+                    return text.includes(targetTitle) && /\\bDraft\\b/i.test(text);
+                });
+                if (!row) return {found: false, rows: [...document.querySelectorAll('tr.ant-table-row')].map(el => clean(el.innerText).slice(0, 300))};
+                const cells = [...row.querySelectorAll('td')].map((td, index) => ({
+                    index,
+                    text: clean(td.innerText),
+                    links: [...td.querySelectorAll('a')].map(a => ({text: clean(a.innerText), href: a.getAttribute('href') || ''})),
+                    buttons: [...td.querySelectorAll('button,[role="button"]')].map(b => ({
+                        text: clean(b.innerText || b.textContent),
+                        aria: b.getAttribute('aria-label') || '',
+                        title: b.getAttribute('title') || ''
+                    }))
+                }));
+                row.click();
+                return {found: true, rowText: clean(row.innerText), cells};
+            }""", title)
+            if row_found.get("found"):
                 page.wait_for_timeout(3500)
                 if len(context.pages) > 1:
                     page = context.pages[-1]
