@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 45
     env:
       PUBLISHER: cbs
+      ACAST_DIRECT_PUBLISH: "true"
       SOURCE_URL: "https://www.cbsnews.com/video/"
       ACAST_SHOW_URL: "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b0a57f3c4211262157f158e"
       HISTORY_FILE: "cbs_video_history.json"
