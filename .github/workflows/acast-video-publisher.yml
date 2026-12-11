@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Prepare audio only (true) or attempt an Acast draft (false)"
+        description: "Prepare audio only (true) or publish live to Acast (false)"
         required: true
         type: boolean
         default: true
