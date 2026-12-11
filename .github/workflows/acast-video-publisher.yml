@@ -64,15 +64,3 @@ jobs:
           ACAST_SHOW_URL: ${{ secrets.ACAST_SHOW_URL }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
         run: python acast_video_publisher.py publish
-
-      - name: Save processed video history
-        if: steps.discover.outputs.new_video == 'true' && github.event_name == 'schedule' && vars.ACAST_AUTOPUBLISH == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add acast_video_history.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Record ABC News video published to Acast [skip ci]"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
