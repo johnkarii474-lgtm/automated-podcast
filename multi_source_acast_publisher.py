@@ -1,0 +1,291 @@
+"""CBS News and Fox News video-to-Acast publisher.
+
+Uses the existing, verified Acast publishing implementation while keeping each
+publisher's source discovery, output files, and history isolated.
+"""
+import json
+import os
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+from urllib.request import Request, urlopen
+
+from yt_dlp import YoutubeDL
+import acast_video_publisher as acast
+
+ROOT = Path(__file__).resolve().parent
+PUBLISHER = os.getenv("PUBLISHER", "").strip().lower()
+SOURCE_URL = os.getenv("SOURCE_URL", "").strip()
+HISTORY_FILE = os.getenv("HISTORY_FILE", "").strip()
+OUTPUT_DIR = os.getenv("OUTPUT_DIR", "").strip()
+
+CONFIG = {
+    "cbs": {
+        "label": "CBS News",
+        "domains": ("cbsnews.com",),
+    },
+    "fox": {
+        "label": "Fox News",
+        "domains": ("foxnews.com",),
+    },
+}
+
+if PUBLISHER not in CONFIG:
+    raise SystemExit("PUBLISHER must be set to 'cbs' or 'fox'.")
+if not SOURCE_URL or not HISTORY_FILE or not OUTPUT_DIR:
+    raise SystemExit("SOURCE_URL, HISTORY_FILE, and OUTPUT_DIR must be set.")
+
+# Redirect the proven Acast publisher to this source's isolated files.
+acast.OUT = ROOT / OUTPUT_DIR
+acast.HISTORY = ROOT / HISTORY_FILE
+LABEL = CONFIG[PUBLISHER]["label"]
+DOMAINS = CONFIG[PUBLISHER]["domains"]
+
+
+class VideoLinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        for key in ("href", "data-href", "data-url"):
+            value = values.get(key, "")
+            if value:
+                self.urls.append(value)
+
+
+def is_official_video_url(url):
+    try:
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower()
+        path = parsed.path.lower().rstrip("/")
+    except Exception:
+        return False
+
+    if parsed.scheme not in ("http", "https"):
+        return False
+
+    domain_ok = any(host == domain or host.endswith("." + domain) for domain in DOMAINS)
+    if PUBLISHER == "fox":
+        domain_ok = domain_ok or host == "video.foxnews.com"
+        return domain_ok and (
+            (host == "video.foxnews.com" and re.search(r"/v/\d+", path))
+            or ("/video/" in path and path.split("/video/", 1)[1])
+        )
+
+    return domain_ok and "/video/" in path and bool(path.split("/video/", 1)[1])
+
+
+def fetch_source_html():
+    request = Request(
+        SOURCE_URL,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; NewsVideoAcastAutomation/1.0)",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Cache-Control": "no-cache",
+        },
+    )
+    with urlopen(request, timeout=30) as response:
+        return response.read().decode("utf-8", errors="replace")
+
+
+def normalize_video_info(info, fallback_url=""):
+    if not isinstance(info, dict) or not info.get("title"):
+        return None
+
+    webpage = (
+        info.get("webpage_url")
+        or info.get("original_url")
+        or info.get("original_link")
+        or ""
+    )
+    if not is_official_video_url(webpage):
+        possible = info.get("url") or fallback_url
+        if is_official_video_url(possible):
+            webpage = possible
+
+    extractor = str(info.get("extractor_key") or info.get("extractor") or "").lower()
+    video_id = str(info.get("id") or "").strip()
+    if not webpage and PUBLISHER == "fox" and video_id and "fox" in extractor:
+        webpage = f"https://video.foxnews.com/v/{video_id}/"
+    if not webpage or not is_official_video_url(webpage):
+        return None
+
+    if info.get("is_live") or info.get("live_status") in ("is_live", "is_upcoming"):
+        return None
+
+    duration = info.get("duration")
+    if duration is not None and duration < 30:
+        return None
+
+    return {
+        "id": video_id or webpage,
+        "title": str(info["title"]).strip(),
+        "url": webpage,
+        "published": info.get("timestamp") or info.get("upload_date") or "",
+    }
+
+
+def extract_from_listing(ydl):
+    videos = []
+    seen_urls = set()
+
+    def add_info(info, fallback_url=""):
+        video = normalize_video_info(info, fallback_url)
+        if video and video["url"] not in seen_urls:
+            seen_urls.add(video["url"])
+            videos.append(video)
+
+    # First try the site's own yt-dlp extractor on the official video catalogue.
+    try:
+        listing = ydl.extract_info(SOURCE_URL, download=False)
+    except Exception as exc:
+        print(f"Direct {LABEL} catalogue extraction did not resolve: {exc}")
+        listing = None
+
+    if isinstance(listing, dict):
+        entries = listing.get("entries")
+        if entries is not None:
+            for entry in entries:
+                if isinstance(entry, dict):
+                    add_info(entry)
+                if len(videos) >= 30:
+                    break
+        else:
+            add_info(listing, SOURCE_URL)
+
+    # If the catalogue extractor exposes only a page, read official video links
+    # from its HTML and resolve each page with yt-dlp's site extractor.
+    if len(videos) < 2:
+        try:
+            html = fetch_source_html()
+            parser = VideoLinkParser()
+            parser.feed(html)
+            links = []
+            for href in parser.urls:
+                absolute = urljoin(SOURCE_URL, href.split("#", 1)[0])
+                if is_official_video_url(absolute) and absolute not in links:
+                    links.append(absolute)
+
+            # Some pages serialize card URLs in script JSON rather than anchors.
+            for match in re.findall(r"""https?://[^"'\\\s<>]+""", html):
+                candidate = match.replace("\\/", "/").rstrip("),;")
+                if is_official_video_url(candidate) and candidate not in links:
+                    links.append(candidate)
+
+            for video_url in links[:30]:
+                try:
+                    item = ydl.extract_info(video_url, download=False)
+                    add_info(item, video_url)
+                except Exception as exc:
+                    print(f"Skipping an unresolved official {LABEL} video page: {exc}")
+        except Exception as exc:
+            print(f"Could not parse the {LABEL} catalogue HTML: {exc}")
+
+    if not videos:
+        raise RuntimeError(
+            f"No downloadable video metadata was found on the official {LABEL} video page. "
+            "The workflow will stop without creating an Acast episode."
+        )
+
+    # The publisher's page order is newest-first; do not sort away that ordering.
+    print(f"Discovered {len(videos)} official {LABEL} video(s).")
+    for video in videos[:5]:
+        print(f"Candidate: {video['title']} [{video['id']}]")
+    return videos
+
+
+def prepare():
+    acast.OUT.mkdir(parents=True, exist_ok=True)
+    history = acast.load_history()
+    options = {
+        "quiet": True,
+        "no_warnings": True,
+        "ignoreerrors": True,
+        "socket_timeout": 30,
+        "retries": 3,
+        "playlistend": 30,
+    }
+    with YoutubeDL(options) as ydl:
+        videos = extract_from_listing(ydl)
+
+    candidate = next(
+        (item for item in videos if item["id"] not in history["video_ids"]),
+        None,
+    )
+    output = os.getenv("GITHUB_OUTPUT")
+    if candidate is None:
+        print(f"No unseen {LABEL} video was found. Nothing to publish.")
+        if output:
+            with open(output, "a", encoding="utf-8") as handle:
+                handle.write("new_video=false\n")
+        return
+
+    audio_path = acast.OUT / "episode.mp3"
+    metadata_path = acast.OUT / "episode.json"
+    options = {
+        "format": "bestaudio/best",
+        "outtmpl": str(acast.OUT / "source.%(ext)s"),
+        "noplaylist": True,
+        "quiet": False,
+        "no_warnings": False,
+        "retries": 5,
+        "fragment_retries": 5,
+        "extractor_retries": 5,
+        "socket_timeout": 30,
+        "postprocessors": [{
+            "key": "FFmpegExtractAudio",
+            "preferredcodec": "mp3",
+            "preferredquality": "192",
+        }],
+    }
+    try:
+        with YoutubeDL(options) as ydl:
+            ydl.download([candidate["url"]])
+    except Exception as exc:
+        raise RuntimeError(
+            f"Could not download the selected official {LABEL} video: {exc}"
+        ) from exc
+
+    generated = acast.OUT / "source.mp3"
+    if generated.exists():
+        generated.replace(audio_path)
+    if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
+        raise RuntimeError("The downloaded MP3 is missing or too small; refusing Acast upload.")
+
+    metadata_path.write_text(
+        json.dumps(candidate, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    print(f"Prepared {LABEL}: {candidate['title']}")
+    print(f"Video ID: {candidate['id']}")
+    print(f"MP3 size: {audio_path.stat().st_size} bytes")
+    if output:
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write("new_video=true\n")
+
+
+def publish():
+    metadata_path = acast.OUT / "episode.json"
+    audio_path = acast.OUT / "episode.mp3"
+    if not metadata_path.is_file():
+        raise RuntimeError("Prepared episode metadata is missing; refusing Acast publication.")
+    if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
+        raise RuntimeError("Prepared MP3 is missing or too small; refusing Acast publication.")
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    # The shared publisher verifies Acast encoding, saves and reloads the same
+    # episode, then checks that the episode list says Published before history is updated.
+    acast._run_live_publish(metadata, audio_path)
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 2 or sys.argv[1] not in ("prepare", "publish"):
+        raise SystemExit("Usage: python multi_source_acast_publisher.py prepare|publish")
+    if sys.argv[1] == "prepare":
+        prepare()
+    else:
+        publish()
