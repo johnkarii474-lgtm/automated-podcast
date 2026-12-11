@@ -40,13 +40,28 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
-      - name: Install FFmpeg and browser
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-1.65.3
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+
+      - name: Install FFmpeg only if missing, plus Python and browser dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            echo "FFmpeg is missing; installing it now."
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          else
+            echo "FFmpeg is already available:"
+            ffmpeg -version | head -n 1
+          fi
+
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
 
       - name: Find the newest ABC News video and prepare MP3
         id: discover
