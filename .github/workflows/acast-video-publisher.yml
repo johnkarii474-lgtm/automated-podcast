@@ -118,40 +118,57 @@ jobs:
           if-no-files-found: warn
 
 
-      - name: Commit published video history
+      - name: Commit published video history (retry-safe)
         if: success() && steps.acast_publish.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[publish-acast-live]') || contains(github.event.head_commit.message, '[publish-existing-episode]'))))
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp acast_video_history.json /tmp/acast_video_history.local.json
+          cp acast_video_history.json "$RUNNER_TEMP/acast_video_history.generated.json"
+
+          # Re-read main and union IDs on every push attempt so concurrent runs cannot
+          # overwrite or lose a previously recorded published video ID.
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
+
             python - <<'PY'
           import json
+          import os
           from pathlib import Path
-          remote_path = Path('acast_video_history.json')
-          local_path = Path('/tmp/acast_video_history.local.json')
-          remote = json.loads(remote_path.read_text(encoding='utf-8')) if remote_path.exists() else {}
-          local = json.loads(local_path.read_text(encoding='utf-8')) if local_path.exists() else {}
-          merged = dict(remote)
-          ids = list(dict.fromkeys([str(x) for x in remote.get('video_ids', [])] + [str(x) for x in local.get('video_ids', [])]))
-          merged['video_ids'] = ids
-          remote_path.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+          remote_path = Path("acast_video_history.json")
+          generated_path = Path(os.environ["RUNNER_TEMP"]) / "acast_video_history.generated.json"
+
+          remote = json.loads(remote_path.read_text(encoding="utf-8")) if remote_path.exists() else {}
+          generated = json.loads(generated_path.read_text(encoding="utf-8"))
+
+          ids = list(dict.fromkeys(
+              str(value)
+              for value in (remote.get("video_ids", []) + generated.get("video_ids", []))
+              if str(value).strip()
+          ))
+          remote["video_ids"] = ids
+          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           PY
+
             git add acast_video_history.json
             if git diff --cached --quiet; then
               echo "Published video history is already up to date."
               exit 0
             fi
+
             git commit -m "Record published ABC News video from run ${{ github.run_number }}"
             if git push origin HEAD:main; then
-              echo "Published video history committed successfully."
+              echo "Published video history pushed successfully."
               exit 0
             fi
-            echo "History push raced with another commit; retrying merge (attempt ${attempt}/5)."
+
+            echo "History push collided with another main-branch update (attempt $attempt/5); retrying."
+            sleep 2
           done
-          echo "Could not commit published video history after five retries."
+
+          echo "Could not push published video history after five attempts."
           exit 1
 
       - name: Upload redacted Acast failure diagnostics
