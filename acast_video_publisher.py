@@ -425,6 +425,54 @@ def inspect_existing_draft():
                 "links": page_data.get("links", [])[:100],
                 "visible_text": redact_diagnostic_text(page_data.get("visibleText", ""), 6000),
             }
+            # Open the matching Draft row only to inspect its edit page; do not change fields or save.
+            editor_data = {}
+            draft_rows = page.locator("tr.ant-table-row").filter(has_text=title).filter(
+                has_text=re.compile(r"\\bDraft\\b", re.I)
+            )
+            if draft_rows.count():
+                draft_rows.first.click(timeout=7000)
+                page.wait_for_timeout(3500)
+                if len(context.pages) > 1:
+                    page = context.pages[-1]
+                editor_data = page.evaluate("""() => {
+                    const visible = el => {
+                        const r = el.getBoundingClientRect();
+                        const s = getComputedStyle(el);
+                        return r.width > 0 && r.height > 0 &&
+                            s.visibility !== 'hidden' && s.display !== 'none';
+                    };
+                    const clean = value => (value || '').replace(/\\\\s+/g, ' ').trim().slice(0, 500);
+                    const controls = [...document.querySelectorAll(
+                        'button,[role="button"],input,textarea,select'
+                    )].filter(visible).slice(0, 80).map(el => ({
+                        tag: el.tagName.toLowerCase(),
+                        type: clean(el.getAttribute('type')),
+                        role: clean(el.getAttribute('role')),
+                        text: clean(el.innerText || el.textContent),
+                        aria: clean(el.getAttribute('aria-label')),
+                        title: clean(el.getAttribute('title')),
+                        placeholder: clean(el.getAttribute('placeholder')),
+                        accept: clean(el.getAttribute('accept')),
+                        disabled: !!el.disabled
+                    }));
+                    const audio = [...document.querySelectorAll('audio')].map(el => ({
+                        duration: Number.isFinite(el.duration) ? el.duration : 0,
+                        readyState: el.readyState,
+                        hasSource: !!el.currentSrc
+                    }));
+                    const bodyText = document.body ? document.body.innerText : '';
+                    return {
+                        title: clean(document.title),
+                        url: location.origin + location.pathname,
+                        visibleText: clean(bodyText).slice(0, 6000),
+                        controls,
+                        audio
+                    };
+                }""")
+            }
+
+            report["draft_editor"] = editor_data
             report_path = inspection_dir / "episode_list_inspection.json"
             report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
             print("Acast existing-draft inspection complete.")
