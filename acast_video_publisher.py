@@ -1088,7 +1088,7 @@ def publish_now_and_verify(page, show_url, title, metadata):
     if not enabled_candidates:
         validation = {"publish_buttons": button_state}
         back_button = page.get_by_role(
-            "button", name=re.compile(r"Back:\\s*Episode details", re.I)
+            "button", name=re.compile(r"Back:\s*Episode details", re.I)
         )
         if back_button.count() and not back_button.first.is_disabled():
             back_button.first.click()
@@ -1111,7 +1111,7 @@ def publish_now_and_verify(page, show_url, title, metadata):
                 next_button.first.click()
                 page.wait_for_timeout(2500)
                 settings_text = page.locator("body").inner_text()
-                if not re.search(r"Publish Date\\s+Now", settings_text, re.I):
+                if not re.search(r"Publish Date\s+Now", settings_text, re.I):
                     raise RuntimeError(
                         "After correcting the episode alias, Acast no longer confirmed "
                         "Publish Date Now. Refusing to publish on a different schedule."
