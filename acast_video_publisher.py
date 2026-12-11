@@ -475,7 +475,7 @@ def publish():
                 title_control.first.fill(metadata["title"])
 
                 stage = "verify audio before saving draft"
-                if not re.search(r"\\bchange audio\\b", page.locator("body").inner_text(timeout=10000), re.I):
+                if not re.search(r"\bchange audio\b", page.locator("body").inner_text(timeout=10000), re.I):
                     raise RuntimeError(
                         "Audio attachment confirmation disappeared before saving; refusing to save the draft."
                     )
