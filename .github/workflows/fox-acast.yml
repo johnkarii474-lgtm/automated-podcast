@@ -1,4 +1,4 @@
-name: Fox News News to Acast
+name: Fox News to Acast
 
 on:
   push:
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   publish:
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cbs-fox-acast]')) }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-publishers-retry]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -67,7 +67,7 @@ jobs:
 
       - name: Publish MP3 to the correct Acast show and verify live status
         id: acast_publish
-        if: steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cbs-fox-acast]')))
+        if: steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-publishers-retry]')))
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
@@ -75,7 +75,7 @@ jobs:
         run: python multi_source_acast_publisher.py publish
 
       - name: Commit only this show's published video history (retry-safe)
-        if: success() && steps.acast_publish.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cbs-fox-acast]')))
+        if: success() && steps.acast_publish.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-publishers-retry]')))
         env:
           HISTORY_FILE: ${{ env.HISTORY_FILE }}
         run: |
