@@ -380,20 +380,16 @@ def inspect_existing_draft():
                     .filter(x => x.text)
                     .slice(0, 100);
 
-                const buttons = [...document.querySelectorAll('button,[role="button"]')]
-                    .filter(visible)
-                    .map(el => clean(el.innerText || el.textContent || el.getAttribute('aria-label')))
-                    .filter(Boolean)
-                    .slice(0, 100);
-
+                const visibleText = document.body ? document.body.innerText : '';
                 return {
                     title: clean(document.title),
-                    bodyText: clean(document.body ? document.body.innerText : '').slice(0, 10000),
                     url: location.origin + location.pathname,
-                    exactTitleMatches: matches,
-                    links,
-                    rows,
-                    buttons
+                    markers: {
+                        login: /log in|sign in/i.test(visibleText),
+                        draft: /draft/i.test(visibleText),
+                        episodes: /episodes/i.test(visibleText)
+                    },
+                    exactTitleMatches: matches
                 };
             }""", title)
 
@@ -403,15 +399,11 @@ def inspect_existing_draft():
                 "expected_title": title,
                 "page_title": redact_diagnostic_text(page_data.get("title", ""), 300),
                 "page_url": redact_diagnostic_text(page_data.get("url", ""), 1000),
-                "body_text": redact_diagnostic_text(page_data.get("bodyText", ""), 10000),
+                "markers": page_data.get("markers", {}),
                 "exact_title_matches": page_data.get("exactTitleMatches", []),
-                "links": page_data.get("links", []),
-                "rows": page_data.get("rows", []),
-                "buttons": page_data.get("buttons", []),
             }
             report_path = inspection_dir / "episode_list_inspection.json"
             report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-            page.screenshot(path=str(inspection_dir / "episode_list.png"), full_page=True, timeout=20000)
             print("Acast existing-draft inspection complete.")
             print(f"Page: {report['page_title']} ({report['page_url']})")
             print(f"Exact title matches: {len(report['exact_title_matches'])}")
