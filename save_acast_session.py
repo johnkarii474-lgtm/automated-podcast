@@ -5,7 +5,6 @@ import sys
 from playwright.sync_api import sync_playwright
 
 CREATOR_HOME = "https://open.acast.com/"
-EXPECTED_SHOW_PATH = "/networks/68d25b71325b3a0ac83f88c4/shows/6b0a52871318d7444cd66152/episodes"
 OUTPUT_NAME = "ACAST_STORAGE_STATE.json"
 
 
@@ -20,28 +19,40 @@ def inspect_candidate(page):
     if not (host == "acast.com" or host.endswith(".acast.com")):
         return False, "not an Acast page"
 
-    path = (parsed.path or "").lower()
-    if host == "login.acast.com" or path.rstrip("/") == "/login":
-        return False, "still on the login route"
-
     try:
         body = page.locator("body").inner_text(timeout=5000).lower()
     except Exception:
         body = ""
 
-    errors = (
+    error_markers = (
         "oops!, something went wrong",
         "invalid captcha value",
         "please try again",
         "something went wrong",
     )
-    if any(marker in body for marker in errors):
-        return False, "Acast error page"
+    if any(marker in body for marker in error_markers):
+        return False, "Acast is showing an error page"
 
-    # The show episodes URL is the strongest confirmation that the user
-    # reached the authenticated area. Other authenticated Acast pages are
-    # also accepted because the session state is shared across the domain.
-    return True, "Acast page"
+    # Do not reject a session just because the URL still contains '/login'.
+    # Some auth redirects keep that route briefly or use it after success.
+    # Reject only when the actual login form is still visible.
+    try:
+        visible_password = page.locator('input[type="password"]:visible').count() > 0
+        visible_email = page.locator(
+            'input[type="email"]:visible, input[autocomplete="username"]:visible'
+        ).count() > 0
+        visible_login_button = page.get_by_role(
+            "button", name="Log in", exact=False
+        ).first.is_visible(timeout=1000)
+    except Exception:
+        visible_password = False
+        visible_email = False
+        visible_login_button = False
+
+    if visible_password and (visible_email or visible_login_button):
+        return False, "login form is still visible"
+
+    return True, "Acast page; no visible login form or error"
 
 
 def main():
@@ -55,8 +66,7 @@ def main():
     print("A real Chromium browser will open at Acast's creator dashboard.")
     print("Complete sign-in and CAPTCHA in THAT browser window.")
     print("Then open your show's Episodes page in the SAME window.")
-    print("If Acast opens another tab, that is okay; leave it open.")
-    print("Return here and press Enter only after the Episodes page is visible.")
+    print("Return here and press Enter only after that page has loaded.")
     print("Your password and session data are never printed.\n")
 
     with sync_playwright() as p:
@@ -72,18 +82,16 @@ def main():
                     "press Enter here..."
                 )
 
-                pages = context.pages
+                context.pages[0].wait_for_timeout(1500)
                 accepted = None
                 statuses = []
-                for candidate in reversed(pages):
+                for candidate in reversed(context.pages):
                     okay, reason = inspect_candidate(candidate)
                     statuses.append(f"  - {safe_page_label(candidate)}: {reason}")
                     if okay and accepted is None:
                         accepted = candidate
 
                 if accepted is not None:
-                    # Ensure the browser state is flushed before exporting.
-                    accepted.wait_for_timeout(1500)
                     context.storage_state(path=str(output_path))
                     print("\nSUCCESS: Acast browser session saved.")
                     print("File: " + str(output_path))
@@ -94,10 +102,10 @@ def main():
                     input("\nPress Enter to close the browser...")
                     return
 
-                print("\nI could not find a signed-in Acast tab. Current tabs:")
+                print("\nI could not confirm a signed-in Acast page. Current tabs:")
                 print("\n".join(statuses) if statuses else "  (no open tabs)")
-                print("\nDo not press Enter yet. In the browser, complete sign-in and open")
-                print("your show's Episodes page. Leave that page open, then try again.")
+                print("\nThe browser remains open. Check that Acast has finished loading")
+                print("and that you can see your show's Episodes page, then press Enter again.")
 
         finally:
             context.close()
