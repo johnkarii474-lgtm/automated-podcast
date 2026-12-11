@@ -470,7 +470,6 @@ def inspect_existing_draft():
                         audio
                     };
                 }""")
-            }
 
             report["draft_editor"] = editor_data
             report_path = inspection_dir / "episode_list_inspection.json"
