@@ -1,0 +1,3 @@
+# Acast authenticated browser session (contains sensitive cookies/tokens)
+ACAST_STORAGE_STATE.json
+acast_storage_state.json
