@@ -315,103 +315,114 @@ def publish():
     browser = None
     page = None
     stage = "launch browser"
+    diagnostics_written = False
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            context_args = {}
-            if state:
-                state_path.write_text(state, encoding="utf-8")
-                context_args["storage_state"] = str(state_path)
-            context = browser.new_context(**context_args)
-            page = context.new_page()
+            try:
+                browser = p.chromium.launch(headless=True)
+                context_args = {}
+                if state:
+                    state_path.write_text(state, encoding="utf-8")
+                    context_args["storage_state"] = str(state_path)
+                context = browser.new_context(**context_args)
+                page = context.new_page()
 
-            stage = "open Acast show page"
-            page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+                stage = "open Acast show page"
+                page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
 
-            # Login is attempted only when Acast presents a recognizable login form.
-            stage = "inspect or complete Acast login"
-            if page.get_by_label(re.compile("email", re.I)).count() and email:
-                page.get_by_label(re.compile("email", re.I)).first.fill(email)
-                if page.get_by_label(re.compile("password", re.I)).count() and password:
-                    page.get_by_label(re.compile("password", re.I)).first.fill(password)
-                    page.get_by_role(
-                        "button",
-                        name=re.compile("log in|sign in|continue", re.I),
-                    ).first.click()
-                    page.wait_for_load_state("domcontentloaded", timeout=60000)
+                # Login is attempted only when Acast presents a recognizable login form.
+                stage = "inspect or complete Acast login"
+                if page.get_by_label(re.compile("email", re.I)).count() and email:
+                    page.get_by_label(re.compile("email", re.I)).first.fill(email)
+                    if page.get_by_label(re.compile("password", re.I)).count() and password:
+                        page.get_by_label(re.compile("password", re.I)).first.fill(password)
+                        page.get_by_role(
+                            "button",
+                            name=re.compile("log in|sign in|continue", re.I),
+                        ).first.click()
+                        page.wait_for_load_state("domcontentloaded", timeout=60000)
 
-            stage = "check for Acast verification challenge"
-            if page.get_by_text(
-                re.compile("verify|two.factor|authentication code|check your email", re.I)
-            ).count():
-                raise RuntimeError(
-                    "Acast requires an interactive verification step. "
-                    "A saved ACAST_STORAGE_STATE session may be needed."
-                )
+                stage = "check for Acast verification challenge"
+                if page.get_by_text(
+                    re.compile("verify|two.factor|authentication code|check your email", re.I)
+                ).count():
+                    raise RuntimeError(
+                        "Acast requires an interactive verification step. "
+                        "A saved ACAST_STORAGE_STATE session may be needed."
+                    )
 
-            stage = "locate and open New Episode"
-            page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
-            page.wait_for_load_state("domcontentloaded")
+                stage = "locate and open New Episode"
+                page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
+                page.wait_for_load_state("domcontentloaded")
 
-            stage = "locate audio upload control"
-            file_inputs = page.locator('input[type="file"]')
-            if file_inputs.count() == 0:
-                page.get_by_text(
-                    re.compile("upload audio|upload audio file", re.I)
-                ).first.click()
+                stage = "locate audio upload control"
                 file_inputs = page.locator('input[type="file"]')
-            if file_inputs.count() == 0:
+                if file_inputs.count() == 0:
+                    page.get_by_text(
+                        re.compile("upload audio|upload audio file", re.I)
+                    ).first.click()
+                    file_inputs = page.locator('input[type="file"]')
+                if file_inputs.count() == 0:
+                    raise RuntimeError(
+                        "Could not find Acast audio upload control; dashboard UI needs inspection."
+                    )
+                file_inputs.first.set_input_files(str(audio_path))
+
+                stage = "locate and fill episode title"
+                title_control = page.get_by_label(re.compile("title", re.I))
+                if title_control.count() == 0:
+                    title_control = page.get_by_placeholder(re.compile("title", re.I))
+                if title_control.count() == 0:
+                    raise RuntimeError("Could not identify the episode title field.")
+                title_control.first.fill(metadata["title"])
+
+                stage = "save Acast episode as draft"
+                save_draft = page.get_by_role(
+                    "button",
+                    name=re.compile("save as draft|save draft", re.I),
+                )
+                if save_draft.count():
+                    save_draft.first.click()
+                    page.wait_for_timeout(5000)
+                    (OUT / "acast_draft_created.json").write_text(
+                        json.dumps(
+                            {
+                                "video_id": metadata["id"],
+                                "title": metadata["title"],
+                                "status": "draft",
+                            },
+                            indent=2,
+                        ),
+                        encoding="utf-8",
+                    )
+                    print("Acast draft created. Publish step intentionally awaits UI verification.")
+                    return
+
                 raise RuntimeError(
-                    "Could not find Acast audio upload control; dashboard UI needs inspection."
+                    "Audio and title were entered, but Acast's Save as draft control was not found. "
+                    "No publish action was taken."
                 )
-            file_inputs.first.set_input_files(str(audio_path))
 
-            stage = "locate and fill episode title"
-            title_control = page.get_by_label(re.compile("title", re.I))
-            if title_control.count() == 0:
-                title_control = page.get_by_placeholder(re.compile("title", re.I))
-            if title_control.count() == 0:
-                raise RuntimeError("Could not identify the episode title field.")
-            title_control.first.fill(metadata["title"])
-
-            stage = "save Acast episode as draft"
-            save_draft = page.get_by_role(
-                "button",
-                name=re.compile("save as draft|save draft", re.I),
-            )
-            if save_draft.count():
-                save_draft.first.click()
-                page.wait_for_timeout(5000)
-                (OUT / "acast_draft_created.json").write_text(
-                    json.dumps(
-                        {
-                            "video_id": metadata["id"],
-                            "title": metadata["title"],
-                            "status": "draft",
-                        },
-                        indent=2,
-                    ),
-                    encoding="utf-8",
-                )
-                print("Acast draft created. Publish step intentionally awaits UI verification.")
-                return
-
-            raise RuntimeError(
-                "Audio and title were entered, but Acast's Save as draft control was not found. "
-                "No publish action was taken."
-            )
+            except Exception as exc:
+                # Capture while Playwright's event loop and browser are still alive.
+                capture_acast_failure_diagnostics(page, stage, exc)
+                diagnostics_written = True
+                raise
+            finally:
+                if browser is not None:
+                    try:
+                        browser.close()
+                    except Exception:
+                        pass
 
     except Exception as exc:
-        capture_acast_failure_diagnostics(page, stage, exc)
+        # Also write a report for failures occurring before the browser context opens.
+        if not diagnostics_written:
+            capture_acast_failure_diagnostics(None, stage, exc)
         raise
     finally:
-        if browser is not None:
-            try:
-                browser.close()
-            except Exception:
-                pass
-        # The storage-state secret is temporary input, not a persistent build artifact.
+        # Session state comes from a secret and must never remain in the artifact folder.
         try:
             state_path.unlink(missing_ok=True)
         except OSError:
