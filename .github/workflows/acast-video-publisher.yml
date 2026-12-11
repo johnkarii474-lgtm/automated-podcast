@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Discover and prepare audio only; do not publish"
+        description: "Prepare audio only (true) or attempt an Acast draft (false)"
         required: true
         type: boolean
         default: true
@@ -20,8 +20,7 @@ concurrency:
 
 jobs:
   publish:
-    # Publishing stays off until the Acast dashboard flow is tested and
-    # the repository variable ACAST_AUTOPUBLISH is explicitly set to true.
+    # Scheduled publishing remains disabled until the dashboard flow is tested.
     if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -56,8 +55,8 @@ jobs:
           path: output/acast/
           retention-days: 2
 
-      - name: Create Acast draft through dashboard (not yet enabled)
-        if: steps.discover.outputs.new_video == 'true' && github.event_name == 'schedule' && vars.ACAST_AUTOPUBLISH == 'true'
+      - name: Attempt Acast draft creation (never publishes live)
+        if: steps.discover.outputs.new_video == 'true' && github.event_name == 'workflow_dispatch' && inputs.dry_run == false
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
