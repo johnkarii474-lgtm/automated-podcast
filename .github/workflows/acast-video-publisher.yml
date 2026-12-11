@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: abc-news-acast
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   publish:
     # Scheduled publishing remains disabled until the dashboard flow is tested.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run-acast-draft-test]') || contains(github.event.head_commit.message, '[inspect-acast-drafts]'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run-acast-draft-test]') || contains(github.event.head_commit.message, '[inspect-acast-drafts]') || contains(github.event.head_commit.message, '[probe-existing-audio]'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -61,9 +62,19 @@ jobs:
           pip install -r requirements-acast.txt
           python -m playwright install chromium
 
+      - name: Download original audio for the existing draft
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[probe-existing-audio]')
+        uses: actions/download-artifact@v4
+        with:
+          name: abc-news-audio-16
+          path: output/acast/existing
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 48768168922
+
       - name: Find the newest ABC News website video and prepare MP3
         id: discover
-        if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[inspect-acast-drafts]')) }}
+        if: ${{ !(github.event_name == 'push' && (contains(github.event.head_commit.message, '[inspect-acast-drafts]') || contains(github.event.head_commit.message, '[probe-existing-audio]'))) }}
         run: python acast_video_publisher.py prepare
 
       - name: Upload MP3 as a test artifact
@@ -76,14 +87,16 @@ jobs:
 
       - name: Attempt Acast draft creation (never publishes live)
         id: acast_publish
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[inspect-acast-drafts]')) || (steps.discover.outputs.new_video == 'true' && ((github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-acast-draft-test]'))))
+        if: (github.event_name == 'push' && (contains(github.event.head_commit.message, '[inspect-acast-drafts]') || contains(github.event.head_commit.message, '[probe-existing-audio]'))) || (steps.discover.outputs.new_video == 'true' && ((github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-acast-draft-test]'))))
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_SHOW_URL: ${{ secrets.ACAST_SHOW_URL }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
         run: |
-          if [[ "${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[inspect-acast-drafts]') }}" == "true" ]]; then
+          if [[ "${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[probe-existing-audio]') }}" == "true" ]]; then
+            python acast_video_publisher.py probe-existing-audio
+          elif [[ "${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[inspect-acast-drafts]') }}" == "true" ]]; then
             python acast_video_publisher.py inspect
           else
             python acast_video_publisher.py publish
