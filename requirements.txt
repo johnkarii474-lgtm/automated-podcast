@@ -4,5 +4,5 @@ soundfile
 requests>=2.31.0
 Pillow
 preshed==3.0.13
-yt-dlp
+yt-dlp[default]
 playwright
