@@ -2,8 +2,10 @@ import json
 import os
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from yt_dlp import YoutubeDL
@@ -22,22 +24,111 @@ def load_history():
     return {"video_ids": list(dict.fromkeys(data.get("video_ids", [])))}
 
 
-def get_latest_video():
-    req = Request(FEED, headers={"User-Agent": "Mozilla/5.0 ABCNewsAcastAutomation/1.0"})
-    with urlopen(req, timeout=30) as response:
-        root = ET.fromstring(response.read())
-    ns = {"yt": "http://www.youtube.com/xml/schemas/2015", "atom": "http://www.w3.org/2005/Atom"}
-    entries = root.findall("atom:entry", ns)
+def parse_feed(xml_data):
+    root = ET.fromstring(xml_data)
+    ns = {
+        "yt": "http://www.youtube.com/xml/schemas/2015",
+        "atom": "http://www.w3.org/2005/Atom",
+    }
     videos = []
-    for entry in entries:
+    for entry in root.findall("atom:entry", ns):
         video_id = entry.findtext("yt:videoId", default="", namespaces=ns)
         title = entry.findtext("atom:title", default="", namespaces=ns)
         link = entry.find("atom:link", ns)
         published = entry.findtext("atom:published", default="", namespaces=ns)
         url = link.attrib.get("href", "") if link is not None else ""
-        if video_id and url and title:
-            videos.append({"id": video_id, "title": title.strip(), "url": url, "published": published})
+        if video_id and title:
+            videos.append({
+                "id": video_id,
+                "title": title.strip(),
+                "url": url or f"https://www.youtube.com/watch?v={video_id}",
+                "published": published,
+            })
     return videos
+
+
+def get_latest_video_from_channel():
+    # Fallback for temporary YouTube RSS outages.
+    options = {
+        "extract_flat": "in_playlist",
+        "playlistend": 15,
+        "quiet": True,
+        "no_warnings": True,
+        "ignoreerrors": True,
+        "retries": 5,
+        "extractor_retries": 5,
+        "socket_timeout": 30,
+    }
+    with YoutubeDL(options) as ydl:
+        info = ydl.extract_info(f"{CHANNEL_URL}/videos", download=False)
+
+    entries = (info or {}).get("entries") or []
+    videos = []
+    for item in entries:
+        if not item or not item.get("id") or not item.get("title"):
+            continue
+        video_id = item["id"]
+        video_url = item.get("webpage_url") or item.get("url") or ""
+        if not video_url.startswith("http"):
+            video_url = f"https://www.youtube.com/watch?v={video_id}"
+        videos.append({
+            "id": video_id,
+            "title": item["title"].strip(),
+            "url": video_url,
+            "published": item.get("release_timestamp") or item.get("upload_date") or "",
+        })
+    return videos
+
+
+def get_latest_video():
+    req = Request(
+        FEED,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; ABCNewsAcastAutomation/1.0)",
+            "Accept": "application/atom+xml,application/xml,text/xml,*/*",
+            "Cache-Control": "no-cache",
+        },
+    )
+    last_error = None
+
+    # YouTube's feed occasionally returns 429/5xx. Retry before using the
+    # channel-page fallback so one temporary outage does not fail the run.
+    for attempt in range(5):
+        try:
+            with urlopen(req, timeout=30) as response:
+                videos = parse_feed(response.read())
+            if videos:
+                return videos
+            last_error = RuntimeError("YouTube RSS feed returned no video entries.")
+            break
+        except HTTPError as exc:
+            last_error = exc
+            if exc.code != 429 and exc.code < 500:
+                raise
+        except (URLError, TimeoutError, ET.ParseError) as exc:
+            last_error = exc
+
+        if attempt < 4:
+            delay = min(5 * (2 ** attempt), 40)
+            print(f"YouTube RSS request failed ({last_error}); retrying in {delay}s.")
+            time.sleep(delay)
+
+    print(f"YouTube RSS unavailable ({last_error}); trying the ABC News channel page.")
+    try:
+        fallback_videos = get_latest_video_from_channel()
+        if fallback_videos:
+            print("Latest video retrieved from the ABC News channel page.")
+            return fallback_videos
+    except Exception as exc:
+        raise RuntimeError(
+            f"Could not retrieve ABC News videos from RSS or channel fallback. "
+            f"RSS error: {last_error}. Channel fallback error: {exc}"
+        ) from exc
+
+    raise RuntimeError(
+        f"Could not retrieve ABC News videos. RSS error: {last_error}. "
+        "The channel-page fallback returned no videos."
+    )
 
 
 def prepare():
@@ -72,8 +163,10 @@ def prepare():
         "noplaylist": True,
         "quiet": False,
         "no_warnings": False,
-        "retries": 3,
-        "fragment_retries": 3,
+        "retries": 5,
+        "fragment_retries": 5,
+        "extractor_retries": 5,
+        "socket_timeout": 30,
         "postprocessors": [{
             "key": "FFmpegExtractAudio",
             "preferredcodec": "mp3",
@@ -101,7 +194,7 @@ def prepare():
 
 
 def publish():
-    from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+    from playwright.sync_api import sync_playwright
 
     metadata = json.loads((OUT / "episode.json").read_text(encoding="utf-8"))
     audio_path = OUT / "episode.mp3"
