@@ -912,7 +912,7 @@ def persist_audio_changes_on_same_episode(page, title):
 def publish_now_and_verify(page, show_url, title, metadata):
     settings_text = page.locator("body").inner_text()
     if not re.search(r"Publish Date\s+Now", settings_text, re.I):
-        next_button = page.get_by_role("button", name=re.compile("Next: Publish Settings", re.I))
+        next_button = page.locator("button").filter(has_text=re.compile("Next: Publish Settings", re.I))
         if not next_button.count() or next_button.first.is_disabled():
             raise RuntimeError("Acast's Next: Publish Settings button is missing or disabled.")
         next_button.first.click()
@@ -1107,6 +1107,14 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
 
                     stage = "upload and encode complete MP3"
                     upload_audio_and_wait_until_encoded(page, audio_path)
+
+                    # Match the original successful creation flow: re-apply the same title
+                    # after the file upload so Acast marks the existing episode form dirty.
+                    title_field = page.locator('input[placeholder="Episode Title"]')
+                    if title_field.count():
+                        title_field.first.fill(title)
+                        page.wait_for_timeout(1000)
+
                     stage = "save audio to existing episode and verify attachment"
                     persist_audio_changes_on_same_episode(page, title)
                 else:
