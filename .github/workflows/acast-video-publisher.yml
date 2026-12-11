@@ -45,6 +45,8 @@ jobs:
 
       - name: Find the newest ABC News video and prepare MP3
         id: discover
+        env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: python acast_video_publisher.py prepare
 
       - name: Upload MP3 as a test artifact
