@@ -814,10 +814,11 @@ def persist_audio_changes_on_same_episode(page, title):
             f"Current state: {json.dumps(state)}"
         )
 
+    direct_publish = os.getenv("ACAST_DIRECT_PUBLISH", "false").strip().lower() in ("1", "true", "yes")
     next_button = page.locator("button").filter(
         has_text=re.compile(r"Next:\s*Publish Settings", re.I)
     )
-    if next_button.count() and not next_button.first.is_disabled():
+    if direct_publish and next_button.count() and not next_button.first.is_disabled():
         print("Acast episode editor: using Next: Publish Settings for direct publication.")
         next_button.first.click()
         page.wait_for_timeout(3000)
@@ -884,7 +885,7 @@ def persist_audio_changes_on_same_episode(page, title):
         next_button = page.locator("button").filter(
             has_text=re.compile(r"Next:\s*Publish Settings", re.I)
         )
-        if next_button.count() and not next_button.first.is_disabled():
+        if direct_publish and next_button.count() and not next_button.first.is_disabled():
             print("Acast disables Save as draft; advancing to Publish Settings for direct publication.")
             next_button.first.click()
             page.wait_for_timeout(3000)
