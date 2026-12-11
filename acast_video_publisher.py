@@ -814,9 +814,9 @@ def persist_audio_changes_on_same_episode(page, title):
             f"Current state: {json.dumps(state)}"
         )
 
-    save_button = page.get_by_role("button", name=re.compile("^Save as draft$", re.I))
-    if not save_button.count():
-        raise RuntimeError("Acast did not expose a Save as draft control on the existing episode.")
+    # Acast renders this footer action as a native button, but its accessibility
+    # tree sometimes omits the button name; target its visible text in the DOM instead.
+    save_button = page.locator("button").filter(has_text=re.compile(r"Save as draft", re.I))
     button_state = page.evaluate("""() => {
         const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 300);
         const matching = [...document.querySelectorAll('button')].filter(el =>
@@ -861,6 +861,11 @@ def persist_audio_changes_on_same_episode(page, title):
     (diagnostics_dir / "save_button_diagnostics.json").write_text(
         json.dumps(button_state, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    if not save_button.count():
+        raise RuntimeError(
+            "Acast's visible Save as draft native button was not found. "
+            f"Button and form diagnostics: {json.dumps(button_state)}"
+        )
     if save_button.last.is_disabled():
         raise RuntimeError(
             "Acast's Save as draft is disabled. "
