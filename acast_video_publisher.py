@@ -1029,7 +1029,11 @@ def repair_unavailable_episode_alias(page, metadata, title):
     unique_alias = title_slug[:60 - len(suffix)].rstrip("-") + suffix
 
     alias_field.first.fill(unique_alias)
-    page.wait_for_timeout(1800)
+    alias_error = page.get_by_text("This alias is not available", exact=True)
+    try:
+        alias_error.wait_for(state="hidden", timeout=12000)
+    except Exception:
+        pass
     body_text = page.locator("body").inner_text()
     if re.search(r"This alias is not available", body_text, re.I):
         raise RuntimeError(
