@@ -814,6 +814,26 @@ def persist_audio_changes_on_same_episode(page, title):
             f"Current state: {json.dumps(state)}"
         )
 
+    next_button = page.locator("button").filter(
+        has_text=re.compile(r"Next:\\s*Publish Settings", re.I)
+    )
+    is_new_episode_form = bool(
+        re.search(r"/episodes/new/?$", urlparse(edit_url).path, re.I)
+    )
+    if next_button.count() and not next_button.first.is_disabled() and is_new_episode_form:
+        print("New Acast episode: using Next: Publish Settings for direct publication.")
+        next_button.first.click()
+        page.wait_for_timeout(3000)
+        settings_text = page.locator("body").inner_text()
+        if re.search(r"Publish Date\\s+Now", settings_text, re.I):
+            print("Acast Publish Settings confirms the publish date is Now.")
+            return page
+        raise RuntimeError(
+            "Acast advanced from Episode Details but did not show Publish Date Now. "
+            "Refusing to publish with an unverified schedule. "
+            f"Page URL: {page.url}; visible text: {settings_text[:1800]}"
+        )
+
     save_button = page.locator("button").filter(has_text=re.compile(r"Save as draft", re.I))
     button_state = page.evaluate("""() => {
         const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -864,25 +884,22 @@ def persist_audio_changes_on_same_episode(page, title):
             f"Button and form diagnostics: {json.dumps(button_state)}"
         )
     if save_button.last.is_disabled():
-        # Acast disables "Save as draft" on some brand-new episode forms.
-        # The enabled "Next: Publish Settings" button is the direct live path.
-        if re.search(r"/episodes/new/?$", urlparse(edit_url).path, re.I):
-            next_button = page.locator("button").filter(
-                has_text=re.compile(r"Next:\s*Publish Settings", re.I)
+        next_button = page.locator("button").filter(
+            has_text=re.compile(r"Next:\\s*Publish Settings", re.I)
+        )
+        if next_button.count() and not next_button.first.is_disabled():
+            print("Acast disables Save as draft; advancing to Publish Settings for direct publication.")
+            next_button.first.click()
+            page.wait_for_timeout(3000)
+            settings_text = page.locator("body").inner_text()
+            if re.search(r"Publish Date\\s+Now", settings_text, re.I):
+                print("Acast Publish Settings confirms the publish date is Now.")
+                return page
+            raise RuntimeError(
+                "Acast advanced to Publish Settings but did not show Publish Date Now. "
+                "Refusing to publish with an unverified schedule. "
+                f"Page URL: {page.url}; visible text: {settings_text[:1800]}"
             )
-            if next_button.count() and not next_button.first.is_disabled():
-                print("Acast disables Save as draft on this new-episode form; advancing to Publish Settings for direct publication.")
-                next_button.first.click()
-                page.wait_for_timeout(3000)
-                settings_text = page.locator("body").inner_text()
-                if re.search(r"Publish Date\s+Now", settings_text, re.I):
-                    print("Acast Publish Settings confirms the episode will publish Now.")
-                    return page
-                raise RuntimeError(
-                    "Acast advanced from Episode Details but did not show Publish Date Now. "
-                    "Refusing to publish with an unverified schedule. "
-                    f"Page URL: {page.url}; visible text: {settings_text[:1800]}"
-                )
         raise RuntimeError(
             "Acast's Save as draft is disabled and the direct Publish Settings path is unavailable. "
             f"Button and form diagnostics: {json.dumps(button_state)}"
@@ -904,8 +921,9 @@ def persist_audio_changes_on_same_episode(page, title):
             page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
             page.wait_for_timeout(2500)
             list_text = page.locator("body").inner_text()
+            title_key = title[:45].strip()
             row = page.locator("tr.ant-table-row").filter(
-                has_text=re.compile(re.escape(title), re.I)
+                has_text=re.compile(re.escape(title_key), re.I)
             ).first
             if row.count():
                 hrefs = row.locator("a[href*='/episodes/']").evaluate_all(
@@ -1041,10 +1059,10 @@ def publish_now_and_verify(page, show_url, title, metadata):
         row_text = page.evaluate("""(targetTitle) => {
             const clean = value => (value || '').replace(/\\s+/g, ' ').trim();
             const row = [...document.querySelectorAll('tr.ant-table-row')].find(el =>
-                clean(el.innerText).includes(targetTitle)
+                clean(el.innerText).toLowerCase().includes(targetTitle.toLowerCase())
             );
             return row ? clean(row.innerText) : '';
-        }""", title)
+        }""", title[:45].strip())
         if re.search(r"\bPublished\b", row_text, re.I):
             break
         if re.search(r"\bScheduled\b", row_text, re.I):
@@ -1143,8 +1161,9 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
 
                     # A previous attempt may have saved the episode but failed during
                     # verification. Reuse that draft rather than creating a duplicate.
+                    title_key = title[:45].strip()
                     matching_row = page.locator("tr.ant-table-row").filter(
-                        has_text=re.compile(re.escape(title), re.I)
+                        has_text=re.compile(re.escape(title_key), re.I)
                     ).first
                     if matching_row.count():
                         existing_row_text = matching_row.inner_text()
