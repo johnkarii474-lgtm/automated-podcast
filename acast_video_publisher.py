@@ -428,7 +428,7 @@ def inspect_existing_draft():
             # Open the matching Draft row only to inspect its edit page; do not change fields or save.
             editor_data = {}
             draft_rows = page.locator("tr.ant-table-row").filter(has_text=title).filter(
-                has_text=re.compile(r"\\bDraft\\b", re.I)
+                has_text=re.compile(r"\bDraft\b", re.I)
             )
             if draft_rows.count():
                 draft_rows.first.click(timeout=7000)
@@ -442,7 +442,7 @@ def inspect_existing_draft():
                         return r.width > 0 && r.height > 0 &&
                             s.visibility !== 'hidden' && s.display !== 'none';
                     };
-                    const clean = value => (value || '').replace(/\\\\s+/g, ' ').trim().slice(0, 500);
+                    const clean = value => (value || '').replace(/\\s+/g, ' ').trim().slice(0, 500);
                     const controls = [...document.querySelectorAll(
                         'button,[role="button"],input,textarea,select'
                     )].filter(visible).slice(0, 80).map(el => ({
