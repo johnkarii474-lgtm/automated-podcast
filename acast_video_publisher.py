@@ -697,318 +697,292 @@ def probe_existing_audio_upload():
         state_path.unlink(missing_ok=True)
 
 
-def publish():
+def record_published_video(metadata):
+    history = load_history()
+    video_id = str(metadata.get("id", "")).strip()
+    if video_id and video_id not in history["video_ids"]:
+        history["video_ids"].append(video_id)
+    HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def read_acast_audio_state(page):
+    return page.evaluate("""() => {
+        const text = (document.body && document.body.innerText || '').replace(/\\s+/g, ' ').trim();
+        const buttons = [...document.querySelectorAll('button,[role="button"]')];
+        return {
+            text: text.slice(0, 7000),
+            encoding: /\\bencoding\\b/i.test(text),
+            encoded: /\\bencoded\\b/i.test(text),
+            hasChangeAudio: buttons.some(el =>
+                (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase() === 'change audio'
+            ),
+            uploadError: /upload failed|failed to upload|unsupported audio|upload error/i.test(text)
+        };
+    }""")
+
+
+def identify_audio_input(page):
+    file_inputs = page.locator('input[type="file"]')
+    input_info = file_inputs.evaluate_all("""els => els.map((el, index) => {
+        const clean = value => (value || '').replace(/\\s+/g, ' ').trim().slice(0, 500);
+        let node = el.parentElement;
+        let context = '';
+        for (let depth = 0; node && depth < 6; depth++, node = node.parentElement) {
+            const text = clean(node.innerText || node.textContent);
+            if (text) { context = text; if (/audio|cover|episode/i.test(text)) break; }
+        }
+        const labels = [...document.querySelectorAll('label')]
+            .filter(label => label.htmlFor && label.htmlFor === el.id)
+            .map(label => clean(label.innerText || label.textContent)).join(' ');
+        return {
+            index,
+            accept: el.getAttribute('accept') || '',
+            aria: el.getAttribute('aria-label') || '',
+            name: el.getAttribute('name') || '',
+            labels,
+            context
+        };
+    })""")
+    matches = []
+    for item in input_info:
+        evidence = " ".join([
+            item.get("accept", ""), item.get("aria", ""),
+            item.get("name", ""), item.get("labels", ""), item.get("context", ""),
+        ]).lower()
+        if "audio" in evidence or ".mp3" in evidence or "mpeg" in evidence:
+            matches.append(item)
+    if len(matches) != 1:
+        raise RuntimeError(
+            "Could not identify exactly one Acast audio input. "
+            f"Detected file inputs: {json.dumps(input_info)}"
+        )
+    return file_inputs.nth(matches[0]["index"])
+
+
+def upload_audio_and_wait_until_encoded(page, audio_path):
+    current = read_acast_audio_state(page)
+    if current.get("encoded") and not current.get("encoding") and current.get("hasChangeAudio"):
+        print("Acast already shows the audio as Encoded; keeping the attached audio.")
+        return current
+
+    upload_trigger = page.get_by_text(re.compile(r"upload audio(?: file)?", re.I))
+    if upload_trigger.count():
+        try:
+            upload_trigger.first.click(timeout=5000)
+            page.wait_for_timeout(500)
+        except Exception:
+            pass
+
+    audio_input = identify_audio_input(page)
+    audio_input.set_input_files(str(audio_path))
+    print(f"Selected MP3 for Acast: {audio_path.name} ({audio_path.stat().st_size} bytes)")
+
+    # Acast exposes the authoritative state as the green 'Encoded' badge.
+    # Its HTML audio player can continue to show 0:00 / 0:00 after encoding.
+    for elapsed in range(0, 181, 5):
+        if elapsed:
+            page.wait_for_timeout(5000)
+        state = read_acast_audio_state(page)
+        if state.get("uploadError"):
+            raise RuntimeError("Acast displayed an audio upload error.")
+        if state.get("encoded") and not state.get("encoding") and state.get("hasChangeAudio"):
+            print(f"Acast audio is Encoded (confirmed after {elapsed} seconds).")
+            return state
+        if elapsed and elapsed % 30 == 0:
+            print(
+                "Acast is still processing audio: "
+                f"encoding={state.get('encoding')}, encoded={state.get('encoded')}"
+            )
+
+    raise RuntimeError(
+        "Acast did not show the audio as Encoded within 3 minutes. "
+        f"Last state: {json.dumps(read_acast_audio_state(page))}"
+    )
+
+
+def publish_now_and_verify(page, show_url, title, metadata):
+    next_button = page.get_by_role("button", name=re.compile("Next: Publish Settings", re.I))
+    if not next_button.count() or next_button.first.is_disabled():
+        raise RuntimeError("Acast's Next: Publish Settings button is missing or disabled.")
+    next_button.first.click()
+    page.wait_for_timeout(2500)
+
+    settings_text = page.locator("body").inner_text()
+    if not re.search(r"Publish Date\\s+Now", settings_text, re.I):
+        raise RuntimeError(
+            "Acast Publish Settings did not confirm the publish date is Now. "
+            "Refusing to schedule the episode instead."
+        )
+
+    publish_button = page.get_by_role("button", name=re.compile("^Publish$", re.I))
+    if not publish_button.count() or publish_button.last.is_disabled():
+        raise RuntimeError("Acast's live Publish button is missing or disabled.")
+    publish_button.last.click()
+    page.wait_for_timeout(2500)
+
+    # Some Acast accounts may show a second confirmation dialog.
+    dialogs = page.get_by_role("dialog")
+    if dialogs.count():
+        confirm = dialogs.last.get_by_role(
+            "button", name=re.compile("^Publish(?: now)?$", re.I)
+        )
+        if confirm.count() and not confirm.last.is_disabled():
+            confirm.last.click()
+            page.wait_for_timeout(2500)
+
+    # Confirm the episode's status in the show's episode list before recording history.
+    row_text = ""
+    for attempt in range(7):
+        page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(2500)
+        row_text = page.evaluate("""(targetTitle) => {
+            const clean = value => (value || '').replace(/\\s+/g, ' ').trim();
+            const row = [...document.querySelectorAll('tr.ant-table-row')].find(el =>
+                clean(el.innerText).includes(targetTitle)
+            );
+            return row ? clean(row.innerText) : '';
+        }""", title)
+        if re.search(r"\\bPublished\\b", row_text, re.I):
+            break
+        if re.search(r"\\bScheduled\\b", row_text, re.I):
+            raise RuntimeError(
+                f"Acast marked the episode as Scheduled, not Published: {row_text}"
+            )
+        if attempt < 6:
+            page.wait_for_timeout(3000)
+
+    if not re.search(r"\\bPublished\\b", row_text, re.I):
+        raise RuntimeError(
+            "Acast Publish was clicked, but the episode list did not confirm Published. "
+            f"Last matching row: {row_text or '[no matching row found]'}"
+        )
+
+    record_published_video(metadata)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "acast_published.json").write_text(
+        json.dumps(
+            {
+                "video_id": str(metadata.get("id", "")),
+                "title": title,
+                "status": "published",
+                "episode_row": row_text,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    print(f"Acast confirmed live publication: {row_text}")
+
+
+def _run_live_publish(metadata, audio_path, existing_episode_url=None):
     from playwright.sync_api import sync_playwright
 
-    metadata = json.loads((OUT / "episode.json").read_text(encoding="utf-8"))
-    audio_path = OUT / "episode.mp3"
     email = os.getenv("ACAST_EMAIL", "")
     password = os.getenv("ACAST_PASSWORD", "")
     show_url = os.getenv("ACAST_SHOW_URL", "")
     state = os.getenv("ACAST_STORAGE_STATE", "")
-
     if not show_url:
         raise RuntimeError("Missing ACAST_SHOW_URL GitHub secret.")
     if not state and (not email or not password):
         raise RuntimeError("Set ACAST_STORAGE_STATE, or ACAST_EMAIL and ACAST_PASSWORD, in GitHub Secrets.")
+    if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
+        raise RuntimeError("The MP3 is missing or unexpectedly small; refusing to publish an incomplete episode.")
 
     OUT.mkdir(parents=True, exist_ok=True)
     state_path = OUT / "storage_state.json"
+    if state:
+        state_path.write_text(state, encoding="utf-8")
     browser = None
     page = None
     stage = "launch browser"
     diagnostics_written = False
-
     try:
         with sync_playwright() as p:
-            try:
-                browser = p.chromium.launch(headless=True)
-                context_args = {}
-                if state:
-                    state_path.write_text(state, encoding="utf-8")
-                    context_args["storage_state"] = str(state_path)
-                context = browser.new_context(**context_args)
-                page = context.new_page()
+            browser = p.chromium.launch(headless=True)
+            context_args = {"storage_state": str(state_path)} if state else {}
+            context = browser.new_context(**context_args)
+            page = context.new_page()
 
+            if existing_episode_url:
+                stage = "open existing Acast draft"
+                page.goto(existing_episode_url, wait_until="domcontentloaded", timeout=60000)
+            else:
                 stage = "open Acast show page"
                 page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
-
-                # Login is attempted only when Acast presents a recognizable login form.
-                stage = "inspect or complete Acast login"
-                if page.get_by_label(re.compile("email", re.I)).count() and email:
-                    page.get_by_label(re.compile("email", re.I)).first.fill(email)
-                    if page.get_by_label(re.compile("password", re.I)).count() and password:
-                        page.get_by_label(re.compile("password", re.I)).first.fill(password)
-                        page.get_by_role(
-                            "button",
-                            name=re.compile("log in|sign in|continue", re.I),
-                        ).first.click()
-                        page.wait_for_load_state("domcontentloaded", timeout=60000)
-
-                stage = "check for Acast verification challenge"
-                if page.get_by_text(
-                    re.compile("verify|two.factor|authentication code|check your email", re.I)
-                ).count():
-                    raise RuntimeError(
-                        "Acast requires an interactive verification step. "
-                        "A saved ACAST_STORAGE_STATE session may be needed."
-                    )
-
-                stage = "locate and open New Episode"
+                stage = "create new Acast episode"
                 page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
-                page.wait_for_load_state("domcontentloaded")
+                page.wait_for_timeout(1500)
+                if len(context.pages) > 1:
+                    page = context.pages[-1]
 
-                stage = "locate audio upload control"
-                if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
-                    raise RuntimeError(
-                        "The prepared MP3 is missing or unexpectedly small; refusing to create an empty draft."
-                    )
-
-                # Trigger the audio-specific chooser where available. Acast can render
-                # other file inputs (for example cover art), so never blindly use input[0].
-                upload_trigger = page.get_by_text(
-                    re.compile(r"upload audio(?: file)?", re.I)
-                )
-                upload_trigger_clicked = False
-                if upload_trigger.count():
-                    try:
-                        upload_trigger.first.click(timeout=5000)
-                        upload_trigger_clicked = True
-                        page.wait_for_timeout(1000)
-                    except Exception:
-                        pass
-
-                file_inputs = page.locator('input[type="file"]')
-                input_info = file_inputs.evaluate_all("""els => els.map((el, index) => {
-                    const labels = [...document.querySelectorAll('label')]
-                        .filter(label => label.htmlFor && label.htmlFor === el.id)
-                        .map(label => (label.innerText || label.textContent || '').trim())
-                        .join(' ');
-                    let node = el.parentElement;
-                    let context = '';
-                    for (let depth = 0; node && depth < 4; depth++, node = node.parentElement) {
-                        const text = (node.innerText || '').trim();
-                        if (text) { context = text.slice(0, 500); break; }
-                    }
-                    return {
-                        index,
-                        accept: el.getAttribute('accept') || '',
-                        aria: el.getAttribute('aria-label') || '',
-                        label: labels,
-                        context,
-                        visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
-                    };
-                })""") if file_inputs.count() else []
-
-                def indicates_audio(item):
-                    evidence = " ".join([
-                        item.get("accept", ""),
-                        item.get("aria", ""),
-                        item.get("label", ""),
-                        item.get("context", ""),
-                    ]).lower()
-                    return (
-                        "audio" in evidence
-                        or ".mp3" in evidence
-                        or "mpeg" in evidence
-                        or "audio/mpeg" in evidence
-                    )
-
-                audio_inputs = [item for item in input_info if indicates_audio(item)]
-                if not audio_inputs and len(input_info) == 1 and upload_trigger_clicked:
-                    # Acast may use a single unlabelled, hidden input behind the
-                    # explicitly clicked "Upload audio" control.
-                    audio_inputs = input_info
-
-                if len(audio_inputs) != 1:
-                    summary = [
-                        {
-                            "index": item["index"],
-                            "accept": item["accept"],
-                            "label": item["label"],
-                            "aria": item["aria"],
-                            "visible": item["visible"],
-                        }
-                        for item in input_info
-                    ]
-                    raise RuntimeError(
-                        "Could not identify exactly one audio upload input. "
-                        f"Detected file inputs: {json.dumps(summary)}. "
-                        "Refusing to save a draft without confirmed audio."
-                    )
-
-                selected_input = file_inputs.nth(audio_inputs[0]["index"])
-                selected_input.set_input_files(str(audio_path))
-
-                # Acast shows "Change Audio" as soon as the file has been selected,
-                # even while server-side encoding is still running. Do not treat that
-                # button as proof that the episode audio is ready.
-                stage = "wait for Acast audio upload and encoding to finish"
-                print(
-                    f"Uploading MP3 ({audio_path.stat().st_size} bytes): "
-                    f"{audio_path.name}"
-                )
-                deadline = time.monotonic() + 900
-                audio_confirmed = False
-                last_progress = 0
-                last_audio_state = {}
-
-                while time.monotonic() < deadline:
-                    last_audio_state = page.evaluate("""() => {
-                        const text = (document.body && document.body.innerText || '').toLowerCase();
-                        const players = [...document.querySelectorAll('audio')].map(el => ({
-                            duration: Number.isFinite(el.duration) ? el.duration : 0,
-                            readyState: el.readyState,
-                            hasSource: !!el.currentSrc,
-                            networkState: el.networkState
-                        }));
-                        const hasChangeAudio = [...document.querySelectorAll('button,[role="button"]')]
-                            .some(el => (el.innerText || el.textContent || '').toLowerCase().includes('change audio'));
-                        const hasUploadError = [
-                            'upload failed',
-                            'failed to upload',
-                            'unsupported audio',
-                            'upload error'
-                        ].some(marker => text.includes(marker));
-                        return {
-                            encoding: text.includes('encoding'),
-                            hasChangeAudio,
-                            hasUploadError,
-                            players
-                        };
-                    }""")
-
-                    if last_audio_state.get("hasUploadError"):
-                        raise RuntimeError(
-                            "Acast displayed an audio upload error; refusing to save a draft."
-                        )
-
-                    duration_ready = any(
-                        player.get("duration", 0) > 1 and player.get("readyState", 0) >= 1
-                        for player in last_audio_state.get("players", [])
-                    )
-                    if (
-                        last_audio_state.get("hasChangeAudio")
-                        and not last_audio_state.get("encoding")
-                        and duration_ready
-                    ):
-                        audio_confirmed = True
-                        break
-
-                    elapsed = int(900 - (deadline - time.monotonic()))
-                    if elapsed - last_progress >= 30:
-                        last_progress = elapsed
-                        print(
-                            "Acast audio is still processing: "
-                            f"encoding={last_audio_state.get('encoding')}, "
-                            f"player={last_audio_state.get('players', [])}"
-                        )
-                    page.wait_for_timeout(3000)
-
-                if not audio_confirmed:
-                    raise RuntimeError(
-                        "Acast did not finish encoding the MP3 within 15 minutes. "
-                        f"Last audio state: {json.dumps(last_audio_state)}. "
-                        "The draft was not saved."
-                    )
-                print(
-                    "Acast audio encoding completed; duration verified: "
-                    f"{last_audio_state.get('players', [])}"
-                )
-
-                stage = "locate and fill episode title"
-                title_control = page.get_by_label(re.compile("title", re.I))
-                if title_control.count() == 0:
-                    title_control = page.get_by_placeholder(re.compile("title", re.I))
-                if title_control.count() == 0:
-                    raise RuntimeError("Could not identify the episode title field.")
-                title_control.first.fill(metadata["title"])
-
-                stage = "verify audio before saving draft"
-                final_audio_state = page.evaluate("""() => {
-                    const text = (document.body && document.body.innerText || '').toLowerCase();
-                    const players = [...document.querySelectorAll('audio')].map(el => ({
-                        duration: Number.isFinite(el.duration) ? el.duration : 0,
-                        readyState: el.readyState,
-                        hasSource: !!el.currentSrc
-                    }));
-                    const hasChangeAudio = [...document.querySelectorAll('button,[role="button"]')]
-                        .some(el => (el.innerText || el.textContent || '').toLowerCase().includes('change audio'));
-                    return {encoding: text.includes('encoding'), hasChangeAudio, players};
-                }""")
-                if (
-                    final_audio_state.get("encoding")
-                    or not final_audio_state.get("hasChangeAudio")
-                    or not any(
-                        player.get("duration", 0) > 1 and player.get("readyState", 0) >= 1
-                        for player in final_audio_state.get("players", [])
-                    )
-                ):
-                    raise RuntimeError(
-                        "Audio was not fully encoded immediately before saving; refusing to save "
-                        f"the draft. Last audio state: {json.dumps(final_audio_state)}"
-                    )
-
-                stage = "save Acast episode as draft"
-                save_draft = page.get_by_role(
-                    "button",
-                    name=re.compile("save as draft|save draft", re.I),
-                )
-                if save_draft.count():
-                    save_draft.first.click()
-                    page.wait_for_timeout(5000)
-                    (OUT / "acast_draft_created.json").write_text(
-                        json.dumps(
-                            {
-                                "video_id": metadata["id"],
-                                "title": metadata["title"],
-                                "status": "draft",
-                            },
-                            indent=2,
-                        ),
-                        encoding="utf-8",
-                    )
-                    print("Acast draft created. Publish step intentionally awaits UI verification.")
-                    return
-
+            stage = "verify episode title"
+            title = str(metadata.get("title", "")).strip()
+            title_field = page.get_by_placeholder("Episode Title")
+            if not title_field.count():
+                raise RuntimeError("Acast's Episode Title field was not found.")
+            current_title = title_field.first.input_value().strip()
+            if existing_episode_url and current_title != title:
                 raise RuntimeError(
-                    "Audio and title were entered, but Acast's Save as draft control was not found. "
-                    "No publish action was taken."
+                    "The existing Acast episode URL opened a different title. "
+                    f"Expected {title!r}, found {current_title!r}."
                 )
+            if not existing_episode_url:
+                title_field.first.fill(title)
 
-            except Exception as exc:
-                # Capture while Playwright's event loop and browser are still alive.
-                capture_acast_failure_diagnostics(page, stage, exc)
-                diagnostics_written = True
-                raise
-            finally:
-                if browser is not None:
-                    try:
-                        browser.close()
-                    except Exception:
-                        pass
+            stage = "upload and encode complete MP3"
+            upload_audio_and_wait_until_encoded(page, audio_path)
+
+            stage = "publish episode live now and verify status"
+            publish_now_and_verify(page, show_url, title, metadata)
+            context.close()
 
     except Exception as exc:
-        # Also write a report for failures occurring before the browser context opens.
-        if not diagnostics_written:
-            capture_acast_failure_diagnostics(None, stage, exc)
+        capture_acast_failure_diagnostics(page, stage, exc)
+        diagnostics_written = True
         raise
     finally:
-        # Session state comes from a secret and must never remain in the artifact folder.
+        if browser is not None:
+            try:
+                browser.close()
+            except Exception:
+                pass
         try:
             state_path.unlink(missing_ok=True)
         except OSError:
             pass
 
 
+def publish_existing_episode():
+    base = OUT / "existing"
+    audio_path = base / "episode.mp3"
+    metadata_path = base / "episode.json"
+    if not metadata_path.is_file():
+        raise RuntimeError("The original episode metadata could not be restored.")
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    episode_url = os.getenv(
+        "ACAST_EXISTING_EPISODE_URL",
+        "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b0a52871318d7444cd66152/episodes/6b1bd6cf418afd86e0471f05",
+    )
+    _run_live_publish(metadata, audio_path, existing_episode_url=episode_url)
+
+
+def publish():
+    metadata = json.loads((OUT / "episode.json").read_text(encoding="utf-8"))
+    _run_live_publish(metadata, OUT / "episode.mp3")
+
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in {"prepare", "publish", "inspect", "probe-existing-audio"}:
-        raise SystemExit("Usage: python acast_video_publisher.py prepare|publish|inspect|probe-existing-audio")
+    if len(sys.argv) != 2 or sys.argv[1] not in {"prepare", "publish", "inspect", "probe-existing-audio", "publish-existing-episode"}:
+        raise SystemExit("Usage: python acast_video_publisher.py prepare|publish|inspect|probe-existing-audio|publish-existing-episode")
     if sys.argv[1] == "prepare":
         prepare()
     elif sys.argv[1] == "inspect":
         inspect_existing_draft()
     elif sys.argv[1] == "probe-existing-audio":
         probe_existing_audio_upload()
+    elif sys.argv[1] == "publish-existing-episode":
+        publish_existing_episode()
     else:
         publish()
