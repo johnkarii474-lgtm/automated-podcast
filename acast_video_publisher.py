@@ -504,7 +504,7 @@ def inspect_existing_draft():
 
 
 def probe_existing_audio_upload():
-    """Attach the recovered MP3 to the already-created episode, then report the UI state without publishing."""
+    """Ensure the recovered MP3 is encoded on the existing episode and inspect Publish Settings."""
     from playwright.sync_api import sync_playwright
 
     base = OUT / "existing"
@@ -538,63 +538,12 @@ def probe_existing_audio_upload():
             page.wait_for_timeout(3000)
 
             title_field = page.get_by_placeholder("Episode Title")
-            if title_field.count() and title_field.first.input_value().strip() != title:
+            if not title_field.count() or title_field.first.input_value().strip() != title:
                 raise RuntimeError("The target Acast episode URL did not open the expected draft title.")
 
-            file_inputs = page.locator('input[type="file"]')
-            input_info = file_inputs.evaluate_all("""els => els.map((el, index) => {
-                const clean = value => (value || '').replace(/\\s+/g, ' ').trim().slice(0, 500);
-                let node = el.parentElement;
-                let context = '';
-                for (let depth = 0; node && depth < 6; depth++, node = node.parentElement) {
-                    const text = clean(node.innerText || node.textContent);
-                    if (text) { context = text; if (/audio|cover|episode/i.test(text)) break; }
-                }
-                const labels = [...document.querySelectorAll('label')]
-                    .filter(label => label.htmlFor && label.htmlFor === el.id)
-                    .map(label => clean(label.innerText || label.textContent)).join(' ');
-                return {
-                    index,
-                    accept: el.getAttribute('accept') || '',
-                    aria: el.getAttribute('aria-label') || '',
-                    name: el.getAttribute('name') || '',
-                    labels,
-                    context,
-                    visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
-                };
-            })""")
-
-            def is_audio_input(item):
-                evidence = " ".join([
-                    item.get("accept", ""),
-                    item.get("aria", ""),
-                    item.get("name", ""),
-                    item.get("labels", ""),
-                    item.get("context", ""),
-                ]).lower()
-                return (
-                    "audio" in evidence or ".mp3" in evidence
-                    or "mpeg" in evidence or "audio/mpeg" in evidence
-                )
-
-            audio_inputs = [item for item in input_info if is_audio_input(item)]
-            if len(audio_inputs) != 1:
-                raise RuntimeError(
-                    "Could not identify exactly one audio input on the existing draft. "
-                    f"Detected file inputs: {json.dumps(input_info)}"
-                )
-
-            page.locator('input[type="file"]').nth(audio_inputs[0]["index"]).set_input_files(str(audio_path))
-            print(f"Attached recovered MP3 to existing episode: {title} ({audio_path.stat().st_size} bytes)")
-
-            # Do not wait for an invisible HTML audio element. Track Acast's visible processing state.
-            states = []
-            for elapsed in range(0, 46, 5):
-                if elapsed:
-                    page.wait_for_timeout(5000)
-                state_now = page.evaluate("""() => {
-                    const text = (document.body && document.body.innerText || '').replace(/\\s+/g, ' ').trim();
-                    const lower = text.toLowerCase();
+            def read_audio_state():
+                return page.evaluate("""() => {
+                    const text = (document.body && document.body.innerText || '').replace(/\s+/g, ' ').trim();
                     const buttons = [...document.querySelectorAll('button,[role="button"]')]
                         .filter(el => {
                             const r = el.getBoundingClientRect();
@@ -602,56 +551,142 @@ def probe_existing_audio_upload():
                             return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
                         })
                         .map(el => ({
-                            text: (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 200),
+                            text: (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 200),
                             aria: el.getAttribute('aria-label') || '',
                             disabled: !!el.disabled
-                        })).slice(-30);
+                        })).slice(-35);
                     const fileInputs = [...document.querySelectorAll('input[type="file"]')].map(el => ({
                         accept: el.getAttribute('accept') || '',
                         files: [...(el.files || [])].map(file => ({name: file.name, size: file.size, type: file.type}))
                     }));
-                    const audio = [...document.querySelectorAll('audio')].map(el => ({
-                        duration: Number.isFinite(el.duration) ? el.duration : 0,
-                        readyState: el.readyState,
-                        hasSource: !!el.currentSrc
-                    }));
                     return {
                         text: text.slice(0, 7000),
-                        encoding: /\\bencoding\\b/i.test(text),
+                        encoding: /\bencoding\b/i.test(text),
+                        encoded: /\bencoded\b/i.test(text),
+                        hasChangeAudio: buttons.some(b => /change audio/i.test(b.text)),
                         uploadedToast: /file uploaded successfully/i.test(text),
-                        noAudioText: /no audio uploaded/i.test(text),
                         buttons,
-                        fileInputs,
-                        audio
+                        fileInputs
                     };
                 }""")
-                state_now["elapsed_seconds"] = elapsed
-                states.append(state_now)
-                if not state_now["encoding"] and (
-                    state_now["uploadedToast"] or not state_now["noAudioText"]
-                ):
-                    break
 
-            final_state = states[-1]
-            (inspection_dir / "existing_audio_upload_probe.json").write_text(
+            initial_state = read_audio_state()
+            states = [{"elapsed_seconds": 0, **initial_state}]
+            input_info = []
+            if not (initial_state["encoded"] and not initial_state["encoding"] and initial_state["hasChangeAudio"]):
+                file_inputs = page.locator('input[type="file"]')
+                input_info = file_inputs.evaluate_all("""els => els.map((el, index) => {
+                    const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+                    let node = el.parentElement;
+                    let context = '';
+                    for (let depth = 0; node && depth < 6; depth++, node = node.parentElement) {
+                        const text = clean(node.innerText || node.textContent);
+                        if (text) { context = text; if (/audio|cover|episode/i.test(text)) break; }
+                    }
+                    const labels = [...document.querySelectorAll('label')]
+                        .filter(label => label.htmlFor && label.htmlFor === el.id)
+                        .map(label => clean(label.innerText || label.textContent)).join(' ');
+                    return {
+                        index,
+                        accept: el.getAttribute('accept') || '',
+                        aria: el.getAttribute('aria-label') || '',
+                        name: el.getAttribute('name') || '',
+                        labels,
+                        context,
+                        visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
+                    };
+                })""")
+
+                def is_audio_input(item):
+                    evidence = " ".join([
+                        item.get("accept", ""), item.get("aria", ""),
+                        item.get("name", ""), item.get("labels", ""), item.get("context", ""),
+                    ]).lower()
+                    return "audio" in evidence or ".mp3" in evidence or "mpeg" in evidence
+
+                audio_inputs = [item for item in input_info if is_audio_input(item)]
+                if len(audio_inputs) != 1:
+                    raise RuntimeError(
+                        "Could not identify exactly one audio input on the existing draft. "
+                        f"Detected file inputs: {json.dumps(input_info)}"
+                    )
+
+                page.locator('input[type="file"]').nth(audio_inputs[0]["index"]).set_input_files(str(audio_path))
+                print(f"Attached recovered MP3 to existing episode: {title} ({audio_path.stat().st_size} bytes)")
+
+                # Acast exposes its actual 'Encoded' state in the Audio panel. The HTML player
+                # element can report duration=0 even after this state has been reached.
+                for elapsed in range(5, 181, 5):
+                    page.wait_for_timeout(5000)
+                    state_now = read_audio_state()
+                    state_now["elapsed_seconds"] = elapsed
+                    states.append(state_now)
+                    if state_now["encoded"] and not state_now["encoding"] and state_now["hasChangeAudio"]:
+                        break
+                final_state = states[-1]
+            else:
+                final_state = initial_state
+
+            if not (
+                final_state.get("encoded")
+                and not final_state.get("encoding")
+                and final_state.get("hasChangeAudio")
+            ):
+                raise RuntimeError(
+                    "Acast did not report the episode audio as fully Encoded. "
+                    f"Last UI state: {json.dumps(final_state)}"
+                )
+
+            print("Acast audio status is Encoded. Opening Publish Settings for inspection.")
+            next_button = page.get_by_role("button", name=re.compile("Next: Publish Settings", re.I))
+            if not next_button.count() or next_button.first.is_disabled():
+                raise RuntimeError("Acast's Next: Publish Settings control is missing or disabled.")
+            next_button.first.click()
+            page.wait_for_timeout(3000)
+
+            settings_data = page.evaluate("""() => {
+                const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+                const visible = el => {
+                    const r = el.getBoundingClientRect();
+                    const s = getComputedStyle(el);
+                    return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+                };
+                const controls = [...document.querySelectorAll('button,[role="button"],input,textarea,select')]
+                    .filter(visible).slice(0, 100).map(el => ({
+                        tag: el.tagName.toLowerCase(),
+                        type: clean(el.getAttribute('type')),
+                        role: clean(el.getAttribute('role')),
+                        text: clean(el.innerText || el.textContent),
+                        aria: clean(el.getAttribute('aria-label')),
+                        title: clean(el.getAttribute('title')),
+                        placeholder: clean(el.getAttribute('placeholder')),
+                        value: el.value ? clean(el.value) : '',
+                        disabled: !!el.disabled
+                    }));
+                return {
+                    title: clean(document.title),
+                    url: location.origin + location.pathname,
+                    visibleText: clean(document.body ? document.body.innerText : '').slice(0, 8000),
+                    controls
+                };
+            }""")
+            (inspection_dir / "publish_settings_inspection.json").write_text(
                 json.dumps({
-                    "title": title,
+                    "episode_title": title,
                     "episode_url": episode_url,
                     "audio_file": audio_path.name,
                     "audio_bytes": audio_path.stat().st_size,
-                    "input_detection": input_info,
-                    "states": states,
-                    "final_state": final_state,
+                    "initial_audio_state": initial_state,
+                    "audio_states": states,
+                    "file_input_detection": input_info,
+                    "final_audio_state": final_state,
+                    "publish_settings": settings_data,
                 }, ensure_ascii=False, indent=2),
                 encoding="utf-8",
             )
-            page.screenshot(path=str(inspection_dir / "existing_audio_upload_probe.png"), full_page=False, timeout=15000)
-            print(
-                "Existing episode upload probe complete. "
-                f"encoding={final_state.get('encoding')}, "
-                f"uploadedToast={final_state.get('uploadedToast')}, "
-                f"noAudioText={final_state.get('noAudioText')}"
-            )
+            page.screenshot(path=str(inspection_dir / "publish_settings_inspection.png"), full_page=False, timeout=15000)
+            print(f"Publish Settings opened. Page: {settings_data.get('url')}")
+            print("Inspection complete; no save or publish button was pressed.")
             context.close()
     finally:
         if browser is not None:
