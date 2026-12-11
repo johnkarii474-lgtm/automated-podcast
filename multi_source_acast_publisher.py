@@ -150,6 +150,7 @@ def normalize_video_info(info, fallback_url=""):
 
 
 def extract_from_listing(ydl):
+    global SOURCE_URL, DOMAINS, FALLBACK_USED
     videos = []
     seen_urls = set()
 
@@ -212,7 +213,6 @@ def extract_from_listing(ydl):
                 f"The {LABEL} site catalogue could not be read by the runner. "
                 f"Trying the verified official YouTube channel: {fallback_url}"
             )
-            global SOURCE_URL, DOMAINS, FALLBACK_USED
             SOURCE_URL = fallback_url
             DOMAINS = ("youtube.com",)
             FALLBACK_USED = True
