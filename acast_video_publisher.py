@@ -800,6 +800,58 @@ def upload_audio_and_wait_until_encoded(page, audio_path):
     )
 
 
+def persist_audio_changes_on_same_episode(page, title):
+    """Commit encoded audio changes to this same editor record, then verify they survived reload."""
+    edit_url = page.url
+    state = read_acast_audio_state(page)
+    if not (
+        state.get("encoded")
+        and not state.get("encoding")
+        and state.get("hasChangeAudio")
+    ):
+        raise RuntimeError(
+            "Acast did not show a fully Encoded audio file before saving. "
+            f"Current state: {json.dumps(state)}"
+        )
+
+    save_button = page.get_by_role("button", name=re.compile("^Save as draft$", re.I))
+    if not save_button.count() or save_button.last.is_disabled():
+        raise RuntimeError("Acast could not save the existing episode's audio changes.")
+    print("Saving audio changes to the same existing episode record before live publication.")
+    save_button.last.click()
+    page.wait_for_timeout(3500)
+
+    # Reopen the same episode URL, never New Episode, to confirm the audio is actually attached.
+    page.goto(edit_url, wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_timeout(4500)
+    body_text = page.locator("body").inner_text()
+    if title not in body_text:
+        raise RuntimeError(
+            "After saving, Acast did not reopen the same episode title. "
+            f"Expected {title!r}; page text: {body_text[:1200]}"
+        )
+    reloaded = read_acast_audio_state(page)
+    if not (
+        reloaded.get("encoded")
+        and not reloaded.get("encoding")
+        and reloaded.get("hasChangeAudio")
+    ):
+        raise RuntimeError(
+            "Acast did not retain the encoded audio after saving the existing episode. "
+            f"Reloaded state: {json.dumps(reloaded)}"
+        )
+    if re.search(
+        r"you can share your episode once it has an audio file",
+        body_text,
+        re.I,
+    ):
+        raise RuntimeError(
+            "Acast still reports no audio attached after saving. "
+            "Refusing to publish an incomplete episode."
+        )
+    print("Verified: the same existing episode retained its encoded audio after reload.")
+
+
 def publish_now_and_verify(page, show_url, title, metadata):
     settings_text = page.locator("body").inner_text()
     if not re.search(r"Publish Date\s+Now", settings_text, re.I):
@@ -969,6 +1021,8 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
 
                     stage = "upload and encode complete MP3"
                     upload_audio_and_wait_until_encoded(page, audio_path)
+                    stage = "save audio to existing episode and verify attachment"
+                    persist_audio_changes_on_same_episode(page, title)
                 else:
                     print("Existing episode is already on Publish Settings; continuing to Publish.")
 
