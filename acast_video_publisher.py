@@ -1030,10 +1030,82 @@ def publish_now_and_verify(page, show_url, title, metadata):
         if not item.get("disabled") and item.get("ariaDisabled", "").lower() != "true"
     ]
     if not enabled_candidates:
+        validation = {"publish_buttons": button_state}
+        back_button = page.get_by_role(
+            "button", name=re.compile(r"Back:\s*Episode details", re.I)
+        )
+        if back_button.count() and not back_button.first.is_disabled():
+            back_button.first.click()
+            page.wait_for_timeout(1200)
+            validation["episode_details"] = page.evaluate("""() => {
+                const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+                const visible = el => {
+                    const r = el.getBoundingClientRect();
+                    const s = getComputedStyle(el);
+                    return r.width > 0 && r.height > 0 &&
+                        s.display !== 'none' && s.visibility !== 'hidden';
+                };
+                const fields = [...document.querySelectorAll('input,textarea,select,[contenteditable="true"]')]
+                    .filter(visible).map((el, index) => {
+                        const parent = el.closest('.ant-form-item,.form-group,[data-field],label') || el.parentElement;
+                        const label = parent ? clean(parent.innerText || parent.textContent) : '';
+                        return {
+                            index,
+                            tag: el.tagName.toLowerCase(),
+                            type: clean(el.getAttribute('type')),
+                            placeholder: clean(el.getAttribute('placeholder')),
+                            name: clean(el.getAttribute('name')),
+                            label: label.slice(0, 240),
+                            ariaInvalid: clean(el.getAttribute('aria-invalid')),
+                            required: !!el.required || el.getAttribute('aria-required') === 'true',
+                            disabled: !!el.disabled,
+                            valueLength: String(el.value || el.innerText || '').length,
+                            nativeValid: typeof el.checkValidity === 'function' ? el.checkValidity() : null,
+                            validationMessage: typeof el.validationMessage === 'string' ? clean(el.validationMessage) : ''
+                        };
+                    });
+                const errors = [...document.querySelectorAll(
+                    '[role="alert"],.ant-form-item-explain-error,.ant-form-item-has-error,.error,.field-error'
+                )].filter(visible).map(el => ({
+                    className: clean(typeof el.className === 'string' ? el.className : ''),
+                    text: clean(el.innerText || el.textContent)
+                })).filter(x => x.text || x.className);
+                const buttons = [...document.querySelectorAll('button')].filter(visible).map(el => ({
+                    text: clean(el.innerText || el.textContent),
+                    disabled: !!el.disabled,
+                    ariaDisabled: clean(el.getAttribute('aria-disabled'))
+                }));
+                const formStates = [...document.querySelectorAll('form')].map(form => ({
+                    valid: form.checkValidity(),
+                    invalid: [...form.querySelectorAll('input,textarea,select')]
+                        .filter(el => typeof el.checkValidity === 'function' && !el.checkValidity())
+                        .map(el => ({
+                            name: clean(el.getAttribute('name')),
+                            placeholder: clean(el.getAttribute('placeholder')),
+                            validationMessage: clean(el.validationMessage)
+                        }))
+                }));
+                return {
+                    pageText: clean(document.body ? document.body.innerText : '').slice(0, 8000),
+                    fields,
+                    errors,
+                    buttons,
+                    formStates
+                };
+            }""")
+            diagnostics_dir = OUT / "diagnostics"
+            diagnostics_dir.mkdir(parents=True, exist_ok=True)
+            (diagnostics_dir / "publish_validation.json").write_text(
+                json.dumps(validation, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            page.screenshot(
+                path=str(diagnostics_dir / "episode_details_validation.png"),
+                full_page=True,
+            )
         raise RuntimeError(
-            "Acast's live Publish button is not enabled after audio persistence. "
-            f"Publish button state: {json.dumps(button_state)}; "
-            f"page warning: {('You can share your episode once it has an audio file' in settings_text)}"
+            "Acast's live Publish button is disabled. Captured the Episode details "
+            "validation state in diagnostics; refusing to bypass the show validation. "
+            f"Validation summary: {json.dumps(validation)[:6000]}"
         )
     page.locator("button").nth(enabled_candidates[-1]["index"]).click()
     page.wait_for_timeout(2500)
