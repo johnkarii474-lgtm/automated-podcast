@@ -149,7 +149,7 @@ jobs:
               if str(value).strip()
           ))
           remote["video_ids"] = ids
-          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
 
             git add acast_video_history.json
