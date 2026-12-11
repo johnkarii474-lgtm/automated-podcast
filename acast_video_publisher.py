@@ -241,26 +241,27 @@ def capture_acast_failure_diagnostics(page, stage, error):
                         s.visibility !== 'hidden' && s.display !== 'none';
                 };
                 const clean = s => (s || '').replace(/\\s+/g, ' ').trim().slice(0, 240);
+                const visibleText = document.body ? document.body.innerText : '';
                 const controls = [...document.querySelectorAll(
-                    'button, a, input, textarea, select, [role="button"]'
-                )].filter(visible).slice(0, 60).map(el => {
-                    const tag = el.tagName.toLowerCase();
-                    const href = tag === 'a' ? (() => {
-                        try { return new URL(el.href).pathname; } catch (_) { return ''; }
-                    })() : '';
-                    return {
-                        tag,
-                        role: clean(el.getAttribute('role')),
-                        type: clean(el.getAttribute('type')),
-                        label: clean(el.getAttribute('aria-label')),
-                        placeholder: clean(el.getAttribute('placeholder')),
-                        text: clean(el.innerText || el.textContent),
-                        href_path: href
-                    };
-                });
+                    'button, input, textarea, select, [role="button"]'
+                )].filter(visible).slice(0, 60).map(el => ({
+                    tag: el.tagName.toLowerCase(),
+                    role: clean(el.getAttribute('role')),
+                    type: clean(el.getAttribute('type')),
+                    label: clean(el.getAttribute('aria-label')),
+                    placeholder: clean(el.getAttribute('placeholder')),
+                    text: clean(el.innerText || el.textContent)
+                }));
                 return {
                     title: clean(document.title),
-                    body_text: clean(document.body ? document.body.innerText : '').slice(0, 6000),
+                    page_markers: {
+                        login: /log in|sign in|sign up/i.test(visibleText),
+                        verification: /verify|two.factor|authentication code|check your email/i.test(visibleText),
+                        captcha: /captcha|robot|unusual traffic|not a bot/i.test(visibleText),
+                        new_episode: /new episode/i.test(visibleText),
+                        upload_audio: /upload audio|upload audio file/i.test(visibleText),
+                        save_draft: /save as draft|save draft/i.test(visibleText)
+                    },
                     controls
                 };
             }""")
@@ -269,7 +270,7 @@ def capture_acast_failure_diagnostics(page, stage, error):
             report["page"] = {
                 "url": f"{parsed.scheme}://{parsed.netloc}{parsed.path}",
                 "title": redact_diagnostic_text(page_info.get("title", ""), 300),
-                "body_text": redact_diagnostic_text(page_info.get("body_text", ""), 6000),
+                "markers": page_info.get("page_markers", {}),
             }
             report["controls"] = [
                 {
