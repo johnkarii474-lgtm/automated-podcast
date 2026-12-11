@@ -801,7 +801,7 @@ def upload_audio_and_wait_until_encoded(page, audio_path):
 
 
 def persist_audio_changes_on_same_episode(page, title):
-    """Commit encoded audio changes to this same editor record, then verify they survived reload."""
+    """Save audio, reopen the actual episode record, and verify the encoded file survived."""
     edit_url = page.url
     state = read_acast_audio_state(page)
     if not (
@@ -814,8 +814,6 @@ def persist_audio_changes_on_same_episode(page, title):
             f"Current state: {json.dumps(state)}"
         )
 
-    # Acast renders this footer action as a native button, but its accessibility
-    # tree sometimes omits the button name; target its visible text in the DOM instead.
     save_button = page.locator("button").filter(has_text=re.compile(r"Save as draft", re.I))
     button_state = page.evaluate("""() => {
         const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -847,8 +845,7 @@ def persist_audio_changes_on_same_episode(page, title):
             saveButtons: matching.map(el => ({
                 disabled: !!el.disabled,
                 ariaDisabled: el.getAttribute('aria-disabled') || '',
-                className: typeof el.className === 'string' ? el.className : '',
-                outerHTML: el.outerHTML.slice(0, 1200)
+                className: typeof el.className === 'string' ? el.className : ''
             })),
             fields,
             forms,
@@ -871,12 +868,63 @@ def persist_audio_changes_on_same_episode(page, title):
             "Acast's Save as draft is disabled. "
             f"Button and form diagnostics: {json.dumps(button_state)}"
         )
-    print("Saving audio changes to the same existing episode record before live publication.")
+
+    print("Saving encoded audio in Acast before live publication.")
     save_button.last.click()
     page.wait_for_timeout(3500)
 
-    # Reopen the same episode URL, never New Episode, to confirm the audio is actually attached.
-    page.goto(edit_url, wait_until="domcontentloaded", timeout=60000)
+    # /episodes/new is a temporary form route, not the saved episode record.
+    # Resolve the new draft from this show's episode list before verifying audio.
+    if re.search(r"/episodes/new/?$", urlparse(edit_url).path, re.I):
+        show_url = os.getenv("ACAST_SHOW_URL", "")
+        if not show_url:
+            raise RuntimeError("Missing ACAST_SHOW_URL while locating the newly saved episode.")
+        found = False
+        list_text = ""
+        for attempt in range(12):
+            page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(2500)
+            list_text = page.locator("body").inner_text()
+            row = page.locator("tr.ant-table-row").filter(
+                has_text=re.compile(re.escape(title), re.I)
+            ).first
+            if row.count():
+                hrefs = row.locator("a[href*='/episodes/']").evaluate_all(
+                    "els => els.map(a => a.href)"
+                )
+                candidate_url = next(
+                    (
+                        href for href in hrefs
+                        if not re.search(r"/episodes/new/?$", urlparse(href).path, re.I)
+                    ),
+                    None,
+                )
+                if candidate_url:
+                    page.goto(candidate_url, wait_until="domcontentloaded", timeout=60000)
+                else:
+                    before_pages = len(page.context.pages)
+                    row.click()
+                    page.wait_for_timeout(3500)
+                    if len(page.context.pages) > before_pages:
+                        page = page.context.pages[-1]
+                found = True
+                break
+        if not found:
+            raise RuntimeError(
+                "Acast saved the New Episode form, but the matching episode row did not appear "
+                f"on the show's episode list. Expected title: {title!r}; "
+                f"last visible list text: {list_text[:1800]}"
+            )
+        if re.search(r"/episodes/new/?$", urlparse(page.url).path, re.I):
+            raise RuntimeError(
+                "Acast's matching saved episode row did not open a permanent episode URL. "
+                f"Current URL: {page.url}; list text: {list_text[:1200]}"
+            )
+        edit_url = page.url
+        print(f"Located saved Acast episode record: {edit_url}")
+    else:
+        page.goto(edit_url, wait_until="domcontentloaded", timeout=60000)
+
     try:
         page.get_by_text(title, exact=True).wait_for(state="visible", timeout=30000)
     except Exception:
@@ -884,8 +932,8 @@ def persist_audio_changes_on_same_episode(page, title):
     body_text = page.locator("body").inner_text()
     if title not in body_text:
         raise RuntimeError(
-            "After saving, Acast did not reopen the same episode title. "
-            f"Expected {title!r}; page text: {body_text[:1200]}"
+            "After saving, Acast did not reopen the expected episode title. "
+            f"Expected {title!r}; current URL: {page.url}; page text: {body_text[:1200]}"
         )
     reloaded = read_acast_audio_state(page)
     if not (
@@ -894,7 +942,7 @@ def persist_audio_changes_on_same_episode(page, title):
         and reloaded.get("hasChangeAudio")
     ):
         raise RuntimeError(
-            "Acast did not retain the encoded audio after saving the existing episode. "
+            "Acast did not retain the encoded audio after saving the episode. "
             f"Reloaded state: {json.dumps(reloaded)}"
         )
     if re.search(
@@ -906,7 +954,9 @@ def persist_audio_changes_on_same_episode(page, title):
             "Acast still reports no audio attached after saving. "
             "Refusing to publish an incomplete episode."
         )
-    print("Verified: the same existing episode retained its encoded audio after reload.")
+    print("Verified: the saved Acast episode retained its encoded audio after reload.")
+    return page
+
 
 
 def publish_now_and_verify(page, show_url, title, metadata):
@@ -1070,11 +1120,61 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                 else:
                     stage = "open Acast show page"
                     page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
-                    stage = "create new Acast episode"
-                    page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
-                    page.wait_for_timeout(1500)
-                    if len(context.pages) > 1:
-                        page = context.pages[-1]
+                    page.wait_for_timeout(2500)
+
+                    # A previous attempt may have saved the episode but failed during
+                    # verification. Reuse that draft rather than creating a duplicate.
+                    matching_row = page.locator("tr.ant-table-row").filter(
+                        has_text=re.compile(re.escape(title), re.I)
+                    ).first
+                    if matching_row.count():
+                        existing_row_text = matching_row.inner_text()
+                        if re.search(r"\bPublished\b", existing_row_text, re.I):
+                            record_published_video(metadata)
+                            (OUT / "acast_published.json").write_text(
+                                json.dumps(
+                                    {
+                                        "video_id": str(metadata.get("id", "")),
+                                        "title": title,
+                                        "status": "published",
+                                        "already_published": True,
+                                        "episode_row": existing_row_text,
+                                    },
+                                    ensure_ascii=False,
+                                    indent=2,
+                                ),
+                                encoding="utf-8",
+                            )
+                            print(f"Acast already has this episode Published; no duplicate created: {title}")
+                            context.close()
+                            return
+
+                        hrefs = matching_row.locator("a[href*='/episodes/']").evaluate_all(
+                            "els => els.map(a => a.href)"
+                        )
+                        existing_url = next(
+                            (
+                                href for href in hrefs
+                                if not re.search(r"/episodes/new/?$", urlparse(href).path, re.I)
+                            ),
+                            None,
+                        )
+                        if existing_url:
+                            page.goto(existing_url, wait_until="domcontentloaded", timeout=60000)
+                        else:
+                            before_pages = len(context.pages)
+                            matching_row.click()
+                            page.wait_for_timeout(3500)
+                            if len(context.pages) > before_pages:
+                                page = context.pages[-1]
+                        existing_episode_url = page.url
+                        print(f"Reusing matching saved Acast episode instead of creating a duplicate: {existing_episode_url}")
+                    else:
+                        stage = "create new Acast episode"
+                        page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
+                        page.wait_for_timeout(1500)
+                        if len(context.pages) > 1:
+                            page = context.pages[-1]
 
                 stage = "verify existing episode or new episode form"
                 page.wait_for_timeout(2500)
@@ -1156,7 +1256,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                         page.wait_for_timeout(1000)
 
                     stage = "save audio to existing episode and verify attachment"
-                    persist_audio_changes_on_same_episode(page, title)
+                    page = persist_audio_changes_on_same_episode(page, title)
                 else:
                     print("Existing episode is already on Publish Settings; continuing to Publish.")
 
