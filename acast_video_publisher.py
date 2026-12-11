@@ -37,7 +37,7 @@ class ABCVideoPageParser(HTMLParser):
         if not href:
             return
         path = urlparse(urljoin(ABC_NEWS_VIDEOS_PAGE, href)).path
-        match = re.search(r"/video/(?:[^/?#]+-)?(\\d+)(?:/|$)", path, re.I)
+        match = re.search(r"/video/(?:[^/?#]+-)?(\d+)(?:/|$)", path, re.I)
         if match:
             video_id = match.group(1)
             if video_id not in self.video_ids:
