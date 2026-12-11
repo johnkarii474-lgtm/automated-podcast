@@ -1,7 +1,9 @@
+import atexit
 import json
 import os
 import re
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -15,6 +17,34 @@ OUT = ROOT / "output" / "acast"
 HISTORY = ROOT / "acast_video_history.json"
 FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UCBi2mrWuNuyYy4gbM6fU18Q"
 CHANNEL_URL = "https://www.youtube.com/@ABCNews"
+
+
+def create_youtube_cookie_file():
+    """Write the optional GitHub secret to a private temporary Netscape cookie file."""
+    cookies = os.getenv("YOUTUBE_COOKIES", "").strip()
+    if not cookies:
+        print("YOUTUBE_COOKIES secret is not set; YouTube may reject cloud-runner requests.")
+        return None
+
+    fd, path = tempfile.mkstemp(prefix="youtube-cookies-", suffix=".txt")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as cookie_file:
+            cookie_file.write(cookies + "\n")
+        os.chmod(path, 0o600)
+    except Exception:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        raise
+
+    atexit.register(lambda: os.path.exists(path) and os.remove(path))
+    print("YouTube cookie secret detected; authenticated requests are enabled.")
+    return path
 
 
 def load_history():
@@ -47,7 +77,7 @@ def parse_feed(xml_data):
     return videos
 
 
-def get_latest_video_from_channel():
+def get_latest_video_from_channel(cookie_file=None):
     # Fallback for temporary YouTube RSS outages.
     options = {
         "extract_flat": "in_playlist",
@@ -59,6 +89,8 @@ def get_latest_video_from_channel():
         "extractor_retries": 5,
         "socket_timeout": 30,
     }
+    if cookie_file:
+        options["cookiefile"] = cookie_file
     with YoutubeDL(options) as ydl:
         info = ydl.extract_info(f"{CHANNEL_URL}/videos", download=False)
 
@@ -80,7 +112,7 @@ def get_latest_video_from_channel():
     return videos
 
 
-def get_latest_video():
+def get_latest_video(cookie_file=None):
     req = Request(
         FEED,
         headers={
@@ -115,7 +147,7 @@ def get_latest_video():
 
     print(f"YouTube RSS unavailable ({last_error}); trying the ABC News channel page.")
     try:
-        fallback_videos = get_latest_video_from_channel()
+        fallback_videos = get_latest_video_from_channel(cookie_file)
         if fallback_videos:
             print("Latest video retrieved from the ABC News channel page.")
             return fallback_videos
@@ -134,7 +166,8 @@ def get_latest_video():
 def prepare():
     OUT.mkdir(parents=True, exist_ok=True)
     history = load_history()
-    videos = get_latest_video()
+    cookie_file = create_youtube_cookie_file()
+    videos = get_latest_video(cookie_file)
     if not videos:
         print("No videos found in the ABC News feed.")
         print("new_video=false")
@@ -173,8 +206,19 @@ def prepare():
             "preferredquality": "192",
         }],
     }
-    with YoutubeDL(options) as ydl:
-        ydl.download([candidate["url"]])
+    if cookie_file:
+        options["cookiefile"] = cookie_file
+    try:
+        with YoutubeDL(options) as ydl:
+            ydl.download([candidate["url"]])
+    except Exception as exc:
+        message = str(exc)
+        if "Sign in to confirm" in message or "not a bot" in message.lower():
+            raise RuntimeError(
+                "YouTube blocked this cloud runner. Export YouTube cookies in Netscape format "
+                "and save the contents as the YOUTUBE_COOKIES GitHub Actions secret, then retry."
+            ) from exc
+        raise
 
     generated = OUT / "source.mp3"
     if generated.exists():
