@@ -1,0 +1,2 @@
+yt-dlp[default]
+playwright==1.65.3
