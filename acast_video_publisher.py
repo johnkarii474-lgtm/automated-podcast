@@ -638,7 +638,7 @@ def probe_existing_audio_upload():
                 )
 
             print("Acast audio status is Encoded. Opening Publish Settings for inspection.")
-            next_button = page.get_by_role("button", name=re.compile("Next: Publish Settings", re.I))
+            next_button = page.locator("button").filter(has_text=re.compile("Next: Publish Settings", re.I))
             if not next_button.count() or next_button.first.is_disabled():
                 raise RuntimeError("Acast's Next: Publish Settings control is missing or disabled.")
             next_button.first.click()
