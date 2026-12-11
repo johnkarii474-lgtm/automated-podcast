@@ -50,13 +50,17 @@ def prepare():
         output = os.getenv("GITHUB_OUTPUT")
         if output:
             with open(output, "a", encoding="utf-8") as f:
-                f.write("new_video=false\\n")
+                f.write("new_video=false\n")
         return
 
     candidate = next((v for v in videos if v["id"] not in history["video_ids"]), None)
     if candidate is None:
         print("No new ABC News video. Nothing to publish.")
         print("new_video=false")
+        output = os.getenv("GITHUB_OUTPUT")
+        if output:
+            with open(output, "a", encoding="utf-8") as f:
+                f.write("new_video=false\n")
         return
 
     # Only the newest unseen item is handled in each run.
@@ -93,7 +97,7 @@ def prepare():
     output = os.getenv("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as f:
-            f.write("new_video=true\\n")
+            f.write("new_video=true\n")
 
 
 def publish():
