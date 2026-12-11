@@ -24,7 +24,7 @@ concurrency:
 jobs:
   publish:
     # Scheduled publishing remains disabled until the dashboard flow is tested.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-acast-draft-test]')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run-acast-draft-test]') || contains(github.event.head_commit.message, '[inspect-acast-drafts]'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -75,13 +75,27 @@ jobs:
 
       - name: Attempt Acast draft creation (never publishes live)
         id: acast_publish
-        if: steps.discover.outputs.new_video == 'true' && ((github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-acast-draft-test]')))
+        if: steps.discover.outputs.new_video == 'true' && ((github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run-acast-draft-test]') || contains(github.event.head_commit.message, '[inspect-acast-drafts]'))))
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_SHOW_URL: ${{ secrets.ACAST_SHOW_URL }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
-        run: python acast_video_publisher.py publish
+        run: |
+          if [[ "${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[inspect-acast-drafts]') }}" == "true" ]]; then
+            python acast_video_publisher.py inspect
+          else
+            python acast_video_publisher.py publish
+          fi
+
+      - name: Upload Acast episode list inspection
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[inspect-acast-drafts]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: acast-episode-list-inspection-${{ github.run_number }}
+          path: output/acast/inspection/
+          retention-days: 2
+          if-no-files-found: warn
 
       - name: Upload redacted Acast failure diagnostics
         if: failure() && steps.acast_publish.outcome == 'failure'
