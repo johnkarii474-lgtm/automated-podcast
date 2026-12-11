@@ -33,7 +33,6 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-          cache: true
 
       - uses: actions/setup-python@v5
         with:
