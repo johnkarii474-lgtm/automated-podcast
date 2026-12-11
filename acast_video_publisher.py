@@ -817,11 +817,8 @@ def persist_audio_changes_on_same_episode(page, title):
     next_button = page.locator("button").filter(
         has_text=re.compile(r"Next:\s*Publish Settings", re.I)
     )
-    is_new_episode_form = bool(
-        re.search(r"/episodes/new/?$", urlparse(edit_url).path, re.I)
-    )
-    if next_button.count() and not next_button.first.is_disabled() and is_new_episode_form:
-        print("New Acast episode: using Next: Publish Settings for direct publication.")
+    if next_button.count() and not next_button.first.is_disabled():
+        print("Acast episode editor: using Next: Publish Settings for direct publication.")
         next_button.first.click()
         page.wait_for_timeout(3000)
         settings_text = page.locator("body").inner_text()
