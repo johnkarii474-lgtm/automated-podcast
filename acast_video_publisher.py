@@ -864,8 +864,27 @@ def persist_audio_changes_on_same_episode(page, title):
             f"Button and form diagnostics: {json.dumps(button_state)}"
         )
     if save_button.last.is_disabled():
+        # Acast disables "Save as draft" on some brand-new episode forms.
+        # The enabled "Next: Publish Settings" button is the direct live path.
+        if re.search(r"/episodes/new/?$", urlparse(edit_url).path, re.I):
+            next_button = page.locator("button").filter(
+                has_text=re.compile(r"Next:\s*Publish Settings", re.I)
+            )
+            if next_button.count() and not next_button.first.is_disabled():
+                print("Acast disables Save as draft on this new-episode form; advancing to Publish Settings for direct publication.")
+                next_button.first.click()
+                page.wait_for_timeout(3000)
+                settings_text = page.locator("body").inner_text()
+                if re.search(r"Publish Date\s+Now", settings_text, re.I):
+                    print("Acast Publish Settings confirms the episode will publish Now.")
+                    return page
+                raise RuntimeError(
+                    "Acast advanced from Episode Details but did not show Publish Date Now. "
+                    "Refusing to publish with an unverified schedule. "
+                    f"Page URL: {page.url}; visible text: {settings_text[:1800]}"
+                )
         raise RuntimeError(
-            "Acast's Save as draft is disabled. "
+            "Acast's Save as draft is disabled and the direct Publish Settings path is unavailable. "
             f"Button and form diagnostics: {json.dumps(button_state)}"
         )
 
