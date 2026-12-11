@@ -1,13 +1,10 @@
-import atexit
 import json
 import os
 import re
 import sys
-import tempfile
-import time
-import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 from yt_dlp import YoutubeDL
@@ -15,36 +12,8 @@ from yt_dlp import YoutubeDL
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output" / "acast"
 HISTORY = ROOT / "acast_video_history.json"
-FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UCBi2mrWuNuyYy4gbM6fU18Q"
-CHANNEL_URL = "https://www.youtube.com/@ABCNews"
-
-
-def create_youtube_cookie_file():
-    """Write the optional GitHub secret to a private temporary Netscape cookie file."""
-    cookies = os.getenv("YOUTUBE_COOKIES", "").strip()
-    if not cookies:
-        print("YOUTUBE_COOKIES secret is not set; YouTube may reject cloud-runner requests.")
-        return None
-
-    fd, path = tempfile.mkstemp(prefix="youtube-cookies-", suffix=".txt")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as cookie_file:
-            cookie_file.write(cookies + "\n")
-        os.chmod(path, 0o600)
-    except Exception:
-        try:
-            os.close(fd)
-        except OSError:
-            pass
-        try:
-            os.remove(path)
-        except OSError:
-            pass
-        raise
-
-    atexit.register(lambda: os.path.exists(path) and os.remove(path))
-    print("YouTube cookie secret detected; authenticated requests are enabled.")
-    return path
+ABC_NEWS_VIDEOS_PAGE = "https://abcnews.com/Video"
+ABC_NEWS_VIDEO_FEED = "https://abcnews.go.com/video/itemfeed?id={video_id}"
 
 
 def load_history():
@@ -54,120 +23,90 @@ def load_history():
     return {"video_ids": list(dict.fromkeys(data.get("video_ids", [])))}
 
 
-def parse_feed(xml_data):
-    root = ET.fromstring(xml_data)
-    ns = {
-        "yt": "http://www.youtube.com/xml/schemas/2015",
-        "atom": "http://www.w3.org/2005/Atom",
-    }
-    videos = []
-    for entry in root.findall("atom:entry", ns):
-        video_id = entry.findtext("yt:videoId", default="", namespaces=ns)
-        title = entry.findtext("atom:title", default="", namespaces=ns)
-        link = entry.find("atom:link", ns)
-        published = entry.findtext("atom:published", default="", namespaces=ns)
-        url = link.attrib.get("href", "") if link is not None else ""
-        if video_id and title:
-            videos.append({
-                "id": video_id,
-                "title": title.strip(),
-                "url": url or f"https://www.youtube.com/watch?v={video_id}",
-                "published": published,
-            })
-    return videos
+class ABCVideoPageParser(HTMLParser):
+    """Collect public video IDs linked from ABC News' official video catalogue."""
+
+    def __init__(self):
+        super().__init__()
+        self.video_ids = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "a":
+            return
+        href = dict(attrs).get("href", "")
+        if not href:
+            return
+        path = urlparse(urljoin(ABC_NEWS_VIDEOS_PAGE, href)).path
+        match = re.search(r"/video/(?:[^/?#]+-)?(\\d+)(?:/|$)", path, re.I)
+        if match:
+            video_id = match.group(1)
+            if video_id not in self.video_ids:
+                self.video_ids.append(video_id)
 
 
-def get_latest_video_from_channel(cookie_file=None):
-    # Fallback for temporary YouTube RSS outages.
-    options = {
-        "extract_flat": "in_playlist",
-        "playlistend": 15,
-        "quiet": True,
-        "no_warnings": True,
-        "ignoreerrors": True,
-        "retries": 5,
-        "extractor_retries": 5,
-        "socket_timeout": 30,
-    }
-    if cookie_file:
-        options["cookiefile"] = cookie_file
-    with YoutubeDL(options) as ydl:
-        info = ydl.extract_info(f"{CHANNEL_URL}/videos", download=False)
-
-    entries = (info or {}).get("entries") or []
-    videos = []
-    for item in entries:
-        if not item or not item.get("id") or not item.get("title"):
-            continue
-        video_id = item["id"]
-        video_url = item.get("webpage_url") or item.get("url") or ""
-        if not video_url.startswith("http"):
-            video_url = f"https://www.youtube.com/watch?v={video_id}"
-        videos.append({
-            "id": video_id,
-            "title": item["title"].strip(),
-            "url": video_url,
-            "published": item.get("release_timestamp") or item.get("upload_date") or "",
-        })
-    return videos
-
-
-def get_latest_video(cookie_file=None):
+def get_latest_video():
+    """Read the official ABC News video catalogue, then resolve its video feed IDs."""
     req = Request(
-        FEED,
+        ABC_NEWS_VIDEOS_PAGE,
         headers={
             "User-Agent": "Mozilla/5.0 (compatible; ABCNewsAcastAutomation/1.0)",
-            "Accept": "application/atom+xml,application/xml,text/xml,*/*",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Cache-Control": "no-cache",
         },
     )
-    last_error = None
-
-    # YouTube's feed occasionally returns 429/5xx. Retry before using the
-    # channel-page fallback so one temporary outage does not fail the run.
-    for attempt in range(5):
-        try:
-            with urlopen(req, timeout=30) as response:
-                videos = parse_feed(response.read())
-            if videos:
-                return videos
-            last_error = RuntimeError("YouTube RSS feed returned no video entries.")
-            break
-        except HTTPError as exc:
-            last_error = exc
-            if exc.code != 429 and exc.code < 500:
-                raise
-        except (URLError, TimeoutError, ET.ParseError) as exc:
-            last_error = exc
-
-        if attempt < 4:
-            delay = min(5 * (2 ** attempt), 40)
-            print(f"YouTube RSS request failed ({last_error}); retrying in {delay}s.")
-            time.sleep(delay)
-
-    print(f"YouTube RSS unavailable ({last_error}); trying the ABC News channel page.")
     try:
-        fallback_videos = get_latest_video_from_channel(cookie_file)
-        if fallback_videos:
-            print("Latest video retrieved from the ABC News channel page.")
-            return fallback_videos
+        with urlopen(req, timeout=30) as response:
+            html = response.read().decode("utf-8", errors="replace")
     except Exception as exc:
-        raise RuntimeError(
-            f"Could not retrieve ABC News videos from RSS or channel fallback. "
-            f"RSS error: {last_error}. Channel fallback error: {exc}"
-        ) from exc
+        raise RuntimeError(f"Could not read the official ABC News video catalogue: {exc}") from exc
 
-    raise RuntimeError(
-        f"Could not retrieve ABC News videos. RSS error: {last_error}. "
-        "The channel-page fallback returned no videos."
-    )
+    parser = ABCVideoPageParser()
+    parser.feed(html)
+    if not parser.video_ids:
+        raise RuntimeError(
+            "The ABC News video catalogue loaded, but no video IDs were found. "
+            "The page layout may have changed."
+        )
+
+    videos = []
+    options = {
+        "quiet": True,
+        "no_warnings": True,
+        "ignoreerrors": True,
+        "socket_timeout": 30,
+        "retries": 3,
+    }
+    # The official ABC News item-feed endpoint resolves the media and metadata
+    # without relying on the YouTube channel or its browser cookies.
+    with YoutubeDL(options) as ydl:
+        for video_id in parser.video_ids[:25]:
+            feed_url = ABC_NEWS_VIDEO_FEED.format(video_id=video_id)
+            try:
+                info = ydl.extract_info(feed_url, download=False)
+            except Exception as exc:
+                print(f"Skipping ABC News video {video_id}: {exc}")
+                continue
+            if not info or not info.get("title"):
+                continue
+            videos.append({
+                "id": str(info.get("id") or video_id),
+                "title": info["title"].strip(),
+                "url": feed_url,
+                "published": info.get("timestamp") or info.get("upload_date") or "",
+            })
+
+    if not videos:
+        raise RuntimeError(
+            "ABC News video IDs were found, but the official item-feed endpoint "
+            "did not return downloadable video metadata."
+        )
+    return videos
 
 
 def prepare():
     OUT.mkdir(parents=True, exist_ok=True)
     history = load_history()
-    cookie_file = create_youtube_cookie_file()
-    videos = get_latest_video(cookie_file)
+    videos = get_latest_video()
     if not videos:
         print("No videos found in the ABC News feed.")
         print("new_video=false")
@@ -206,19 +145,13 @@ def prepare():
             "preferredquality": "192",
         }],
     }
-    if cookie_file:
-        options["cookiefile"] = cookie_file
     try:
         with YoutubeDL(options) as ydl:
             ydl.download([candidate["url"]])
     except Exception as exc:
-        message = str(exc)
-        if "Sign in to confirm" in message or "not a bot" in message.lower():
-            raise RuntimeError(
-                "YouTube blocked this cloud runner. Export YouTube cookies in Netscape format "
-                "and save the contents as the YOUTUBE_COOKIES GitHub Actions secret, then retry."
-            ) from exc
-        raise
+        raise RuntimeError(
+            f"Could not download the selected ABC News video from its official media feed: {exc}"
+        ) from exc
 
     generated = OUT / "source.mp3"
     if generated.exists():
