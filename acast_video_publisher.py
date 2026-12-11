@@ -815,8 +815,55 @@ def persist_audio_changes_on_same_episode(page, title):
         )
 
     save_button = page.get_by_role("button", name=re.compile("^Save as draft$", re.I))
-    if not save_button.count() or save_button.last.is_disabled():
-        raise RuntimeError("Acast could not save the existing episode's audio changes.")
+    if not save_button.count():
+        raise RuntimeError("Acast did not expose a Save as draft control on the existing episode.")
+    button_state = page.evaluate("""() => {
+        const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+        const matching = [...document.querySelectorAll('button')].filter(el =>
+            clean(el.innerText || el.textContent).toLowerCase() === 'save as draft'
+        );
+        const fields = [...document.querySelectorAll('input:not([type="hidden"]),textarea,select')].map(el => ({
+            tag: el.tagName.toLowerCase(),
+            type: el.getAttribute('type') || '',
+            placeholder: el.getAttribute('placeholder') || '',
+            required: !!el.required,
+            disabled: !!el.disabled,
+            valueLength: String(el.value || '').length,
+            valid: typeof el.checkValidity === 'function' ? el.checkValidity() : true
+        }));
+        const forms = [...document.querySelectorAll('form')].map(form => ({
+            valid: form.checkValidity(),
+            noValidate: !!form.noValidate,
+            invalidFields: [...form.querySelectorAll('input,textarea,select')]
+                .filter(el => typeof el.checkValidity === 'function' && !el.checkValidity())
+                .map(el => ({
+                    placeholder: el.getAttribute('placeholder') || '',
+                    type: el.getAttribute('type') || '',
+                    required: !!el.required,
+                    message: clean(el.validationMessage)
+                }))
+        }));
+        return {
+            saveButtons: matching.map(el => ({
+                disabled: !!el.disabled,
+                ariaDisabled: el.getAttribute('aria-disabled') || '',
+                className: typeof el.className === 'string' ? el.className : '',
+                outerHTML: el.outerHTML.slice(0, 1200)
+            })),
+            fields,
+            forms,
+            shareWarning: /you can share your episode once it has an audio file/i.test(document.body ? document.body.innerText : ''),
+            visibleText: clean(document.body ? document.body.innerText : '').slice(0, 2500)
+        };
+    }""")
+    (OUT / "save_button_diagnostics.json").write_text(
+        json.dumps(button_state, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    if save_button.last.is_disabled():
+        raise RuntimeError(
+            "Acast's Save as draft is disabled. "
+            f"Button and form diagnostics: {json.dumps(button_state)}"
+        )
     print("Saving audio changes to the same existing episode record before live publication.")
     save_button.last.click()
     page.wait_for_timeout(3500)
