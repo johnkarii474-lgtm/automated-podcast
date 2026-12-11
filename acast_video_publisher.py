@@ -663,9 +663,11 @@ def publish():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in {"prepare", "publish"}:
-        raise SystemExit("Usage: python acast_video_publisher.py prepare|publish")
+    if len(sys.argv) != 2 or sys.argv[1] not in {"prepare", "publish", "inspect"}:
+        raise SystemExit("Usage: python acast_video_publisher.py prepare|publish|inspect")
     if sys.argv[1] == "prepare":
         prepare()
+    elif sys.argv[1] == "inspect":
+        inspect_existing_draft()
     else:
         publish()
