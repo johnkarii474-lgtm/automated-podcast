@@ -2,6 +2,7 @@ import json
 import os
 import re
 import sys
+import time
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -357,17 +358,113 @@ def publish():
                 page.wait_for_load_state("domcontentloaded")
 
                 stage = "locate audio upload control"
-                file_inputs = page.locator('input[type="file"]')
-                if file_inputs.count() == 0:
-                    page.get_by_text(
-                        re.compile("upload audio|upload audio file", re.I)
-                    ).first.click()
-                    file_inputs = page.locator('input[type="file"]')
-                if file_inputs.count() == 0:
+                if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
                     raise RuntimeError(
-                        "Could not find Acast audio upload control; dashboard UI needs inspection."
+                        "The prepared MP3 is missing or unexpectedly small; refusing to create an empty draft."
                     )
-                file_inputs.first.set_input_files(str(audio_path))
+
+                # Trigger the audio-specific chooser where available. Acast can render
+                # other file inputs (for example cover art), so never blindly use input[0].
+                upload_trigger = page.get_by_text(
+                    re.compile(r"upload audio(?: file)?", re.I)
+                )
+                upload_trigger_clicked = False
+                if upload_trigger.count():
+                    try:
+                        upload_trigger.first.click(timeout=5000)
+                        upload_trigger_clicked = True
+                        page.wait_for_timeout(1000)
+                    except Exception:
+                        pass
+
+                file_inputs = page.locator('input[type="file"]')
+                input_info = file_inputs.evaluate_all("""els => els.map((el, index) => {
+                    const labels = [...document.querySelectorAll('label')]
+                        .filter(label => label.htmlFor && label.htmlFor === el.id)
+                        .map(label => (label.innerText || label.textContent || '').trim())
+                        .join(' ');
+                    let node = el.parentElement;
+                    let context = '';
+                    for (let depth = 0; node && depth < 4; depth++, node = node.parentElement) {
+                        const text = (node.innerText || '').trim();
+                        if (text) { context = text.slice(0, 500); break; }
+                    }
+                    return {
+                        index,
+                        accept: el.getAttribute('accept') || '',
+                        aria: el.getAttribute('aria-label') || '',
+                        label: labels,
+                        context,
+                        visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
+                    };
+                })""") if file_inputs.count() else []
+
+                def indicates_audio(item):
+                    evidence = " ".join([
+                        item.get("accept", ""),
+                        item.get("aria", ""),
+                        item.get("label", ""),
+                        item.get("context", ""),
+                    ]).lower()
+                    return (
+                        "audio" in evidence
+                        or ".mp3" in evidence
+                        or "mpeg" in evidence
+                        or "audio/mpeg" in evidence
+                    )
+
+                audio_inputs = [item for item in input_info if indicates_audio(item)]
+                if not audio_inputs and len(input_info) == 1 and upload_trigger_clicked:
+                    # Acast may use a single unlabelled, hidden input behind the
+                    # explicitly clicked "Upload audio" control.
+                    audio_inputs = input_info
+
+                if len(audio_inputs) != 1:
+                    summary = [
+                        {
+                            "index": item["index"],
+                            "accept": item["accept"],
+                            "label": item["label"],
+                            "aria": item["aria"],
+                            "visible": item["visible"],
+                        }
+                        for item in input_info
+                    ]
+                    raise RuntimeError(
+                        "Could not identify exactly one audio upload input. "
+                        f"Detected file inputs: {json.dumps(summary)}. "
+                        "Refusing to save a draft without confirmed audio."
+                    )
+
+                selected_input = file_inputs.nth(audio_inputs[0]["index"])
+                selected_input.set_input_files(str(audio_path))
+
+                # Acast's own editor displays Download / Change Audio when the
+                # upload has completed. Wait for that confirmation before saving.
+                stage = "wait for Acast to finish processing uploaded audio"
+                print(
+                    f"Uploading MP3 ({audio_path.stat().st_size} bytes): "
+                    f"{audio_path.name}"
+                )
+                deadline = time.monotonic() + 240
+                audio_confirmed = False
+                while time.monotonic() < deadline:
+                    body_text = page.locator("body").inner_text(timeout=10000).lower()
+                    if re.search(r"\bchange audio\b", body_text):
+                        audio_confirmed = True
+                        break
+                    if re.search(r"upload failed|failed to upload|unsupported audio|upload error", body_text):
+                        raise RuntimeError(
+                            "Acast displayed an audio upload error; refusing to save an empty draft."
+                        )
+                    page.wait_for_timeout(2000)
+
+                if not audio_confirmed:
+                    raise RuntimeError(
+                        "Acast did not show its Change Audio control after upload. "
+                        "The audio upload is not confirmed, so the draft was not saved."
+                    )
+                print("Acast confirmed the audio file is attached (Change Audio control is visible).")
 
                 stage = "locate and fill episode title"
                 title_control = page.get_by_label(re.compile("title", re.I))
@@ -376,6 +473,12 @@ def publish():
                 if title_control.count() == 0:
                     raise RuntimeError("Could not identify the episode title field.")
                 title_control.first.fill(metadata["title"])
+
+                stage = "verify audio before saving draft"
+                if not re.search(r"\\bchange audio\\b", page.locator("body").inner_text(timeout=10000), re.I):
+                    raise RuntimeError(
+                        "Audio attachment confirmation disappeared before saving; refusing to save the draft."
+                    )
 
                 stage = "save Acast episode as draft"
                 save_draft = page.get_by_role(
