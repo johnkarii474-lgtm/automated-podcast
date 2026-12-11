@@ -561,32 +561,81 @@ def publish():
                 selected_input = file_inputs.nth(audio_inputs[0]["index"])
                 selected_input.set_input_files(str(audio_path))
 
-                # Acast's own editor displays Download / Change Audio when the
-                # upload has completed. Wait for that confirmation before saving.
-                stage = "wait for Acast to finish processing uploaded audio"
+                # Acast shows "Change Audio" as soon as the file has been selected,
+                # even while server-side encoding is still running. Do not treat that
+                # button as proof that the episode audio is ready.
+                stage = "wait for Acast audio upload and encoding to finish"
                 print(
                     f"Uploading MP3 ({audio_path.stat().st_size} bytes): "
                     f"{audio_path.name}"
                 )
-                deadline = time.monotonic() + 240
+                deadline = time.monotonic() + 900
                 audio_confirmed = False
+                last_progress = 0
+                last_audio_state = {}
+
                 while time.monotonic() < deadline:
-                    body_text = page.locator("body").inner_text(timeout=10000).lower()
-                    if re.search(r"\bchange audio\b", body_text):
+                    last_audio_state = page.evaluate("""() => {
+                        const text = (document.body && document.body.innerText || '').toLowerCase();
+                        const players = [...document.querySelectorAll('audio')].map(el => ({
+                            duration: Number.isFinite(el.duration) ? el.duration : 0,
+                            readyState: el.readyState,
+                            hasSource: !!el.currentSrc,
+                            networkState: el.networkState
+                        }));
+                        const hasChangeAudio = [...document.querySelectorAll('button,[role="button"]')]
+                            .some(el => (el.innerText || el.textContent || '').toLowerCase().includes('change audio'));
+                        const hasUploadError = [
+                            'upload failed',
+                            'failed to upload',
+                            'unsupported audio',
+                            'upload error'
+                        ].some(marker => text.includes(marker));
+                        return {
+                            encoding: text.includes('encoding'),
+                            hasChangeAudio,
+                            hasUploadError,
+                            players
+                        };
+                    }""")
+
+                    if last_audio_state.get("hasUploadError"):
+                        raise RuntimeError(
+                            "Acast displayed an audio upload error; refusing to save a draft."
+                        )
+
+                    duration_ready = any(
+                        player.get("duration", 0) > 1 and player.get("readyState", 0) >= 1
+                        for player in last_audio_state.get("players", [])
+                    )
+                    if (
+                        last_audio_state.get("hasChangeAudio")
+                        and not last_audio_state.get("encoding")
+                        and duration_ready
+                    ):
                         audio_confirmed = True
                         break
-                    if re.search(r"upload failed|failed to upload|unsupported audio|upload error", body_text):
-                        raise RuntimeError(
-                            "Acast displayed an audio upload error; refusing to save an empty draft."
+
+                    elapsed = int(900 - (deadline - time.monotonic()))
+                    if elapsed - last_progress >= 30:
+                        last_progress = elapsed
+                        print(
+                            "Acast audio is still processing: "
+                            f"encoding={last_audio_state.get('encoding')}, "
+                            f"player={last_audio_state.get('players', [])}"
                         )
-                    page.wait_for_timeout(2000)
+                    page.wait_for_timeout(3000)
 
                 if not audio_confirmed:
                     raise RuntimeError(
-                        "Acast did not show its Change Audio control after upload. "
-                        "The audio upload is not confirmed, so the draft was not saved."
+                        "Acast did not finish encoding the MP3 within 15 minutes. "
+                        f"Last audio state: {json.dumps(last_audio_state)}. "
+                        "The draft was not saved."
                     )
-                print("Acast confirmed the audio file is attached (Change Audio control is visible).")
+                print(
+                    "Acast audio encoding completed; duration verified: "
+                    f"{last_audio_state.get('players', [])}"
+                )
 
                 stage = "locate and fill episode title"
                 title_control = page.get_by_label(re.compile("title", re.I))
@@ -597,9 +646,28 @@ def publish():
                 title_control.first.fill(metadata["title"])
 
                 stage = "verify audio before saving draft"
-                if not re.search(r"\bchange audio\b", page.locator("body").inner_text(timeout=10000), re.I):
+                final_audio_state = page.evaluate("""() => {
+                    const text = (document.body && document.body.innerText || '').toLowerCase();
+                    const players = [...document.querySelectorAll('audio')].map(el => ({
+                        duration: Number.isFinite(el.duration) ? el.duration : 0,
+                        readyState: el.readyState,
+                        hasSource: !!el.currentSrc
+                    }));
+                    const hasChangeAudio = [...document.querySelectorAll('button,[role="button"]')]
+                        .some(el => (el.innerText || el.textContent || '').toLowerCase().includes('change audio'));
+                    return {encoding: text.includes('encoding'), hasChangeAudio, players};
+                }""")
+                if (
+                    final_audio_state.get("encoding")
+                    or not final_audio_state.get("hasChangeAudio")
+                    or not any(
+                        player.get("duration", 0) > 1 and player.get("readyState", 0) >= 1
+                        for player in final_audio_state.get("players", [])
+                    )
+                ):
                     raise RuntimeError(
-                        "Audio attachment confirmation disappeared before saving; refusing to save the draft."
+                        "Audio was not fully encoded immediately before saving; refusing to save "
+                        f"the draft. Last audio state: {json.dumps(final_audio_state)}"
                     )
 
                 stage = "save Acast episode as draft"
