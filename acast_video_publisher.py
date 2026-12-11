@@ -1086,6 +1086,27 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                         f"visible text: {body_text[:1000]}"
                     )
 
+                # If this exact episode was already published by an earlier successful run,
+                # do not re-upload or try to save/publish it again. Just repair history.
+                if existing_episode_url and re.search(r"\\bPublished\\b", body_text, re.I):
+                    record_published_video(metadata)
+                    (OUT / "acast_published.json").write_text(
+                        json.dumps(
+                            {
+                                "video_id": str(metadata.get("id", "")),
+                                "title": title,
+                                "status": "published",
+                                "already_published": True,
+                            },
+                            ensure_ascii=False,
+                            indent=2,
+                        ),
+                        encoding="utf-8",
+                    )
+                    print(f"Acast already shows this episode as Published; leaving it unchanged: {title}")
+                    context.close()
+                    return
+
                 title_field = page.locator('input[placeholder="Episode Title"]')
                 already_on_publish_settings = bool(
                     existing_episode_url
