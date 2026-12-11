@@ -823,7 +823,10 @@ def persist_audio_changes_on_same_episode(page, title):
 
     # Reopen the same episode URL, never New Episode, to confirm the audio is actually attached.
     page.goto(edit_url, wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_timeout(4500)
+    try:
+        page.get_by_text(title, exact=True).wait_for(state="visible", timeout=30000)
+    except Exception:
+        page.wait_for_timeout(5000)
     body_text = page.locator("body").inner_text()
     if title not in body_text:
         raise RuntimeError(
@@ -984,6 +987,12 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                 if existing_episode_url:
                     stage = "open existing Acast draft"
                     page.goto(existing_episode_url, wait_until="domcontentloaded", timeout=60000)
+                    # Acast's CMS is a client-rendered SPA; wait for the episode record,
+                    # not merely the outer application shell.
+                    try:
+                        page.get_by_text(title, exact=True).wait_for(state="visible", timeout=30000)
+                    except Exception:
+                        page.wait_for_timeout(5000)
                 else:
                     stage = "open Acast show page"
                     page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
