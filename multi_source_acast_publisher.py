@@ -6,6 +6,7 @@ publisher's source discovery, output files, and history isolated.
 import json
 import os
 import re
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlparse
@@ -26,6 +27,16 @@ CONFIG = {
         "domains": ("cbsnews.com",),
         "youtube_url": "https://www.youtube.com/@CBSNews/videos",
         "youtube_channel_id": "UC8p1vwvWtl6T73JiExfWs1g",
+        "rss_urls": [
+            "https://www.cbsnews.com/latest/rss/evening-news",
+            "https://www.cbsnews.com/latest/rss/cbs-mornings-clips",
+            "https://www.cbsnews.com/latest/rss/cbs-news-mornings-clips",
+            "https://www.cbsnews.com/latest/rss/cbs-mornings-saturday-clips",
+            "https://www.cbsnews.com/latest/rss/daily-report-clips",
+            "https://www.cbsnews.com/latest/rss/48-hours",
+            "https://www.cbsnews.com/latest/rss/60-minutes",
+            "https://www.cbsnews.com/latest/rss/sunday-morning",
+        ],
     },
     "fox": {
         "label": "Fox News",
@@ -149,6 +160,87 @@ def normalize_video_info(info, fallback_url=""):
     }
 
 
+
+def extract_from_cbs_rss(ydl):
+    """Read official CBS News video-clips RSS feeds and resolve their video pages."""
+    videos = []
+    seen = set()
+    feeds = CONFIG["cbs"].get("rss_urls", [])
+    for feed_url in feeds:
+        request = Request(
+            feed_url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (compatible; CBSNewsRSSVideoAutomation/1.0)",
+                "Accept": "application/rss+xml,application/xml,text/xml;q=0.9,*/*;q=0.8",
+                "Cache-Control": "no-cache",
+            },
+        )
+        try:
+            with urlopen(request, timeout=30) as response:
+                payload = response.read()
+            root = ET.fromstring(payload)
+        except Exception as exc:
+            print(f"CBS video RSS feed unavailable ({feed_url}): {exc}")
+            continue
+
+        items = root.findall(".//item")
+        for item in items[:25]:
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            guid = (item.findtext("guid") or link).strip()
+            published = (item.findtext("pubDate") or "").strip()
+            if not title or not link or not is_official_video_url(link) or link in seen:
+                continue
+            seen.add(link)
+
+            try:
+                info = ydl.extract_info(link, download=False)
+                video = normalize_video_info(info, link)
+            except Exception as exc:
+                print(f"Could not resolve CBS RSS video '{title}': {exc}")
+                video = None
+
+            if video:
+                if published and not video.get("published"):
+                    video["published"] = published
+                videos.append(video)
+                continue
+
+            # Some feed versions include a direct video enclosure. Accept it only
+            # when it is explicitly attached to an item in CBS's official RSS feed.
+            media_urls = []
+            for element in item.iter():
+                tag = element.tag.rsplit("}", 1)[-1].lower()
+                media_type = (element.attrib.get("type") or "").lower()
+                candidate = element.attrib.get("url") or ""
+                if candidate and (
+                    tag == "enclosure"
+                    or (tag == "content" and media_type.startswith("video/"))
+                ):
+                    media_urls.append(candidate)
+            if media_urls:
+                media_url = media_urls[0]
+                media_id = re.search(r"(\d{6,})", guid or link)
+                videos.append({
+                    "id": media_id.group(1) if media_id else guid or link,
+                    "title": title,
+                    "url": media_url,
+                    "published": published,
+                    "official_rss_media": True,
+                })
+
+    if videos:
+        unique = []
+        ids = set()
+        for video in videos:
+            if video["id"] not in ids:
+                ids.add(video["id"])
+                unique.append(video)
+        print(f"Resolved {len(unique)} CBS official video item(s) from CBS RSS feeds.")
+        return unique
+    return []
+
+
 def extract_from_listing(ydl):
     global SOURCE_URL, DOMAINS, FALLBACK_USED
     videos = []
@@ -205,6 +297,11 @@ def extract_from_listing(ydl):
                     print(f"Skipping an unresolved official {LABEL} video page: {exc}")
         except Exception as exc:
             print(f"Could not parse the {LABEL} catalogue HTML: {exc}")
+
+    if not videos and PUBLISHER == "cbs" and not FALLBACK_USED:
+        rss_videos = extract_from_cbs_rss(ydl)
+        if rss_videos:
+            videos.extend(rss_videos)
 
     if not videos and not FALLBACK_USED:
         fallback_url = CONFIG[PUBLISHER].get("youtube_url")
