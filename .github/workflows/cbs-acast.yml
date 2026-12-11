@@ -1,0 +1,131 @@
+name: CBS News News to Acast
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Prepare MP3 only (true) or publish live to Acast (false)"
+        required: true
+        type: boolean
+        default: true
+  schedule:
+    - cron: "11,41 * * * *"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: cbs-news-news-acast
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cbs-fox-acast]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PUBLISHER: cbs
+      SOURCE_URL: "https://www.cbsnews.com/video/"
+      ACAST_SHOW_URL: "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b0a57f3c4211262157f158e"
+      HISTORY_FILE: "cbs_video_history.json"
+      OUTPUT_DIR: "output/cbs-acast"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements-acast.txt
+          python -m playwright install chromium
+          python -m py_compile multi_source_acast_publisher.py acast_video_publisher.py
+
+      - name: Discover latest official CBS News video and prepare MP3
+        id: discover
+        run: python multi_source_acast_publisher.py prepare
+
+      - name: Upload prepared MP3 artifact
+        if: steps.discover.outputs.new_video == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cbs-acast-audio-${{ github.run_number }}
+          path: output/cbs-acast/
+          retention-days: 2
+
+      - name: Publish MP3 to the correct Acast show and verify live status
+        id: acast_publish
+        if: steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cbs-fox-acast]')))
+        env:
+          ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+        run: python multi_source_acast_publisher.py publish
+
+      - name: Commit only this show's published video history (retry-safe)
+        if: success() && steps.acast_publish.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cbs-fox-acast]')))
+        env:
+          HISTORY_FILE: ${{ env.HISTORY_FILE }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$HISTORY_FILE" "$RUNNER_TEMP/published-history.json"
+
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          target = Path(os.environ["HISTORY_FILE"])
+          generated = Path(os.environ["RUNNER_TEMP"]) / "published-history.json"
+          remote = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
+          saved = json.loads(generated.read_text(encoding="utf-8"))
+          remote_ids = remote.get("video_ids", [])
+          saved_ids = saved.get("video_ids", [])
+          remote["video_ids"] = list(dict.fromkeys(
+              str(value) for value in remote_ids + saved_ids if str(value).strip()
+          ))
+          target.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+            git add "$HISTORY_FILE"
+            if git diff --cached --quiet; then
+              echo "History already up to date."
+              exit 0
+            fi
+            git commit -m "Record published CBS News video from run ${{ github.run_number }}"
+            if git push origin HEAD:main; then
+              echo "Published history saved."
+              exit 0
+            fi
+            echo "Concurrent history update; retrying attempt $attempt/5."
+            sleep 2
+          done
+          echo "Could not save published history after five attempts."
+          exit 1
+
+      - name: Upload redacted Acast failure diagnostics
+        if: failure() && steps.acast_publish.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cbs-acast-acast-failure-${{ github.run_number }}
+          path: output/cbs-acast/diagnostics/
+          retention-days: 2
+          if-no-files-found: warn
