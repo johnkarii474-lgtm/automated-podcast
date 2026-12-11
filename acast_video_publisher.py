@@ -407,7 +407,6 @@ def inspect_existing_draft():
             print("Acast existing-draft inspection complete.")
             print(f"Page: {report['page_title']} ({report['page_url']})")
             print(f"Exact title matches: {len(report['exact_title_matches'])}")
-            print(f"Visible episode-like rows: {len(report['rows'])}")
             context.close()
     finally:
         if browser is not None:
