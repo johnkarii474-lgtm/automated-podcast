@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 45
     env:
       PUBLISHER: fox
+      ACAST_DIRECT_PUBLISH: "true"
       SOURCE_URL: "https://www.foxnews.com/video"
       ACAST_SHOW_URL: "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b01653ca94212ad7c869c1b"
       HISTORY_FILE: "fox_video_history.json"
