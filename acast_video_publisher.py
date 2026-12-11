@@ -929,29 +929,42 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                         f"visible text: {body_text[:1000]}"
                     )
 
-                title_field = page.get_by_placeholder("Episode Title")
+                title_field = page.locator('input[placeholder="Episode Title"]')
                 already_on_publish_settings = bool(
                     existing_episode_url
-                    and not title_field.count()
-                    and title in body_text
                     and re.search(r"Publish Date\s+Now", body_text, re.I)
                     and page.get_by_role("button", name=re.compile("^Publish$", re.I)).count()
                 )
 
                 if not already_on_publish_settings:
-                    if not title_field.count():
-                        raise RuntimeError(
-                            "Acast's Episode Title field was not found on the Episode Details page. "
-                            f"Page URL: {page.url}; page title: {page.title()}; "
-                            f"visible text: {body_text[:1200]}"
-                        )
-                    current_title = title_field.first.input_value().strip()
-                    if existing_episode_url and current_title != title:
-                        raise RuntimeError(
-                            "The existing Acast episode URL opened a different title. "
-                            f"Expected {title!r}, found {current_title!r}."
-                        )
-                    if not existing_episode_url:
+                    if existing_episode_url:
+                        # Acast can briefly render the heading before the title editor mounts.
+                        try:
+                            title_field.wait_for(state="attached", timeout=10000)
+                        except Exception:
+                            pass
+                        if title_field.count():
+                            current_title = title_field.first.input_value().strip()
+                            if current_title and current_title != title:
+                                raise RuntimeError(
+                                    "The existing Acast episode editor opened a different title. "
+                                    f"Expected {title!r}, found {current_title!r}."
+                                )
+                            if not current_title:
+                                title_field.first.fill(title)
+                        elif title not in body_text:
+                            raise RuntimeError(
+                                "The existing Acast episode title could not be verified. "
+                                f"Page URL: {page.url}; visible text: {body_text[:1200]}"
+                            )
+                    else:
+                        try:
+                            title_field.wait_for(state="visible", timeout=10000)
+                        except Exception as exc:
+                            raise RuntimeError(
+                                "Acast's Episode Title field was not found for the new episode. "
+                                f"Page URL: {page.url}; visible text: {body_text[:1200]}"
+                            ) from exc
                         title_field.first.fill(title)
 
                     stage = "upload and encode complete MP3"
