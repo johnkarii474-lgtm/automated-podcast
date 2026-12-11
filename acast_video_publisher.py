@@ -47,6 +47,10 @@ def prepare():
     if not videos:
         print("No videos found in the ABC News feed.")
         print("new_video=false")
+        output = os.getenv("GITHUB_OUTPUT")
+        if output:
+            with open(output, "a", encoding="utf-8") as f:
+                f.write("new_video=false\\n")
         return
 
     candidate = next((v for v in videos if v["id"] not in history["video_ids"]), None)
@@ -86,6 +90,10 @@ def prepare():
     print(f"Video ID: {candidate['id']}")
     print(f"Audio: {audio_path}")
     print("new_video=true")
+    output = os.getenv("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as f:
+            f.write("new_video=true\\n")
 
 
 def publish():
