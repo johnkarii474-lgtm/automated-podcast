@@ -389,18 +389,24 @@ def inspect_existing_draft():
                         draft: /draft/i.test(visibleText),
                         episodes: /episodes/i.test(visibleText)
                     },
-                    exactTitleMatches: matches
+                    exactTitleMatches: matches,
+                    rows,
+                    links,
+                    visibleText: clean(visibleText).slice(0, 6000)
                 };
             }""", title)
 
-            # Keep the report focused on visible UI structure. Never serialize cookies,
-            # local storage, input values, or page HTML.
+            # Keep only visible episode-list metadata needed to locate the existing draft.
+            # Never serialize cookies, local storage, input values, or page HTML.
             report = {
                 "expected_title": title,
                 "page_title": redact_diagnostic_text(page_data.get("title", ""), 300),
                 "page_url": redact_diagnostic_text(page_data.get("url", ""), 1000),
                 "markers": page_data.get("markers", {}),
                 "exact_title_matches": page_data.get("exactTitleMatches", []),
+                "rows": page_data.get("rows", [])[:60],
+                "links": page_data.get("links", [])[:100],
+                "visible_text": redact_diagnostic_text(page_data.get("visibleText", ""), 6000),
             }
             report_path = inspection_dir / "episode_list_inspection.json"
             report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
