@@ -1,7 +1,7 @@
 """FRONTLINE PBS to Acast.
 
-Reads PBS's public FRONTLINE season/episode catalogue, chooses the two oldest
-available full-length episodes not already published, and uses yt-dlp's normal
+Reads PBS's public FRONTLINE season/episode catalogue, chooses the single oldest
+available full-length episode not already published, and uses yt-dlp's normal
 PBS extractor. It does not use YouTube, cookies, CAPTCHA workarounds, or DRM
 circumvention. Episodes that PBS does not expose for ordinary playback are
 skipped.
@@ -26,6 +26,7 @@ SHOW_URL = "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b0a4
 SEASONS_URL = "https://www.pbs.org/show/frontline/seasons-list/"
 EPISODES_URL = "https://www.pbs.org/show/frontline/seasons/{season_id}/episodes/"
 MAX_DISCOVERY_CANDIDATES = 120
+MAX_EPISODES_PER_RUN = 1
 MIN_DOCUMENTARY_SECONDS = 30 * 60
 
 
@@ -268,7 +269,7 @@ def verify_standard_pbs_playback(candidates):
             candidate["thumbnail"] = str(info.get("thumbnail") or candidate.get("thumbnail") or "").strip()
             selected.append(candidate)
             print(f"Standard PBS playback verified: {candidate['title']} ({candidate['published'][:10]}).")
-            if len(selected) == 2:
+            if len(selected) >= MAX_EPISODES_PER_RUN:
                 break
     return selected
 
@@ -318,17 +319,17 @@ def prepare():
         stale.unlink()
 
     catalogue = discover_catalogue()
-    selected = verify_standard_pbs_playback(catalogue)
+    selected = verify_standard_pbs_playback(catalogue)[:MAX_EPISODES_PER_RUN]
     if not selected:
         print("No unpublished FRONTLINE documentary is currently available through standard PBS playback.")
         write_output({"new_videos": "false", "episode_count": "0"})
         return
 
     manifest = []
-    for candidate in selected:
-        audio_path = download_episode(candidate)
-        manifest.append({**candidate, "audio_path": str(audio_path.relative_to(ROOT))})
-        print(f"Prepared MP3: {candidate['title']} ({audio_path.stat().st_size} bytes)")
+    candidate = selected[0]
+    audio_path = download_episode(candidate)
+    manifest.append({**candidate, "audio_path": str(audio_path.relative_to(ROOT))})
+    print(f"Prepared MP3: {candidate['title']} ({audio_path.stat().st_size} bytes)")
 
     (OUT / "episodes.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -342,21 +343,32 @@ def publish():
     if not manifest_path.is_file():
         raise RuntimeError("No prepared FRONTLINE episode manifest was found.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if not isinstance(manifest, list) or not manifest:
-        raise RuntimeError("The prepared FRONTLINE episode manifest is empty.")
+    if not isinstance(manifest, list) or len(manifest) != MAX_EPISODES_PER_RUN:
+        raise RuntimeError(
+            "Safety stop: the prepared FRONTLINE manifest must contain exactly "
+            f"{MAX_EPISODES_PER_RUN} episode per run."
+        )
 
     os.environ["ACAST_SHOW_URL"] = SHOW_URL
-    for index, item in enumerate(manifest, start=1):
-        audio_path = ROOT / item["audio_path"]
-        print(f"Publishing FRONTLINE {index}/{len(manifest)}: {item['title']}")
-        acast._run_live_publish(item, audio_path)
-        saved = set(str(value) for value in acast.load_history().get("video_ids", []))
-        if item["id"] not in saved:
-            raise RuntimeError(
-                f"Acast did not confirm and record publication of '{item['title']}'. "
-                "Stopping before the next documentary to avoid duplicate attempts."
-            )
-        print(f"Confirmed published and recorded: {item['title']}")
+    item = manifest[0]
+    saved = set(str(value) for value in acast.load_history().get("video_ids", []))
+    if str(item.get("id", "")) in saved:
+        print(f"Already recorded as published; refusing to upload again: {item['title']}")
+        return
+
+    audio_path = ROOT / item["audio_path"]
+    print(f"Publishing the single FRONTLINE episode: {item['title']}")
+    acast._run_live_publish(item, audio_path)
+
+    # Acast's publisher records the source ID only after it verifies Published,
+    # or when it finds the same title already Published. Re-check before exit.
+    saved = set(str(value) for value in acast.load_history().get("video_ids", []))
+    if str(item.get("id", "")) not in saved:
+        raise RuntimeError(
+            f"Acast did not confirm and record publication of '{item['title']}'. "
+            "The episode will not be treated as completed."
+        )
+    print(f"Confirmed published and recorded: {item['title']}")
 
 
 def main():
