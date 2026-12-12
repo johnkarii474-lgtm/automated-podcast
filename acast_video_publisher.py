@@ -781,7 +781,7 @@ def upload_audio_and_wait_until_encoded(page, audio_path):
     # Acast exposes the authoritative state as the 'Encoded' badge.
     # Large MP3 uploads can take longer than the default used by the other shows.
     try:
-        timeout_seconds = int(os.getenv("ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS", "180"))
+        timeout_seconds = int(os.getenv("ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS", "1800"))
     except (TypeError, ValueError):
         timeout_seconds = 180
     timeout_seconds = min(max(timeout_seconds, 60), 3600)
