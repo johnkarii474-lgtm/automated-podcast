@@ -1,0 +1,121 @@
+name: FRONTLINE PBS to Acast
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Prepare the two oldest unpublished documentaries only (true) or publish them to Acast (false)"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: frontline-pbs-acast
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements-acast.txt
+          python -m playwright install chromium
+          python -m py_compile frontline_pbs_acast.py acast_video_publisher.py
+
+      - name: Discover the two oldest unpublished FRONTLINE documentaries and prepare MP3s
+        id: prepare
+        run: python frontline_pbs_acast.py prepare
+
+      - name: Upload prepared FRONTLINE audio and metadata
+        if: steps.prepare.outputs.new_videos == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontline-pbs-acast-${{ github.run_number }}
+          path: output/frontline-acast/
+          retention-days: 3
+
+      - name: Publish each prepared documentary to FRONTLINE's Acast show and verify live status
+        id: acast_publish
+        if: steps.prepare.outputs.new_videos == 'true' && inputs.dry_run == false
+        env:
+          ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+        run: python frontline_pbs_acast.py publish
+
+      - name: Commit only FRONTLINE's confirmed published-video history
+        if: success() && steps.acast_publish.outcome == 'success'
+        env:
+          HISTORY_FILE: frontline_video_history.json
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$HISTORY_FILE" "$RUNNER_TEMP/frontline-published-history.json"
+
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          target = Path(os.environ["HISTORY_FILE"])
+          generated = Path(os.environ["RUNNER_TEMP"]) / "frontline-published-history.json"
+          remote = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
+          saved = json.loads(generated.read_text(encoding="utf-8"))
+          remote_ids = remote.get("video_ids", [])
+          saved_ids = saved.get("video_ids", [])
+          remote["video_ids"] = list(dict.fromkeys(
+              str(value) for value in remote_ids + saved_ids if str(value).strip()
+          ))
+          target.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+            git add "$HISTORY_FILE"
+            if git diff --cached --quiet; then
+              echo "FRONTLINE publication history is already up to date."
+              exit 0
+            fi
+            git commit -m "Record confirmed FRONTLINE Acast publications from run ${{ github.run_number }}"
+            if git push origin HEAD:main; then
+              echo "FRONTLINE publication history saved."
+              exit 0
+            fi
+            echo "Concurrent history update; retrying attempt $attempt/5."
+            sleep 2
+          done
+          echo "Could not save FRONTLINE publication history after five attempts."
+          exit 1
+
+      - name: Upload redacted Acast failure diagnostics
+        if: failure() && steps.acast_publish.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontline-acast-failure-${{ github.run_number }}
+          path: output/frontline-acast/diagnostics/
+          retention-days: 3
+          if-no-files-found: warn
