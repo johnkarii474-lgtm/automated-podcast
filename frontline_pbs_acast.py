@@ -1,33 +1,38 @@
-"""FRONTLINE PBS to Acast.
+"""FRONTLINE PBS audio-feed to Acast.
 
-Reads PBS's public FRONTLINE season/episode catalogue, chooses the single oldest
-available full-length episode not already published, and uses yt-dlp's normal
-PBS extractor. It does not use YouTube, cookies, CAPTCHA workarounds, or DRM
-circumvention. Episodes that PBS does not expose for ordinary playback are
-skipped.
+Reads FRONTLINE's official PBS Film Audio Track RSS feed, selects the single
+oldest unpublished full-length documentary audio track, downloads its public
+enclosure, converts it to MP3, and publishes it to Acast.
+
+This uses PBS's own podcast feed rather than YouTube or the retired PBS
+season-list endpoint. It does not use cookies, CAPTCHA workarounds, or DRM
+circumvention.
 """
+import email.utils
+import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlencode, urlparse, urlunparse, parse_qs
 from urllib.request import Request, urlopen
 
-from yt_dlp import YoutubeDL
 import acast_video_publisher as acast
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output" / "frontline-acast"
 HISTORY = ROOT / "frontline_video_history.json"
 SHOW_URL = "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b0a4f7702fe9422bfcd0bad"
-SEASONS_URL = "https://www.pbs.org/show/frontline/seasons-list/"
-EPISODES_URL = "https://www.pbs.org/show/frontline/seasons/{season_id}/episodes/"
-MAX_DISCOVERY_CANDIDATES = 120
+PBS_FEED_URL = "https://feeds.feedburner.com/FrontlineAudiocastPbs"
+MAX_DISCOVERY_CANDIDATES = 250
 MAX_EPISODES_PER_RUN = 1
 MIN_DOCUMENTARY_SECONDS = 30 * 60
+MAX_AUDIO_BYTES = 1024 * 1024 * 1024
 
 
 def setup_acast_paths():
@@ -44,297 +49,249 @@ def write_output(values):
             handle.write(f"{key}={value}\n")
 
 
-def get_json(url):
-    request = Request(
-        url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; FrontlinePBSAcastAutomation/1.0)",
-            "Accept": "application/json,text/plain;q=0.9,*/*;q=0.8",
-            "Cache-Control": "no-cache",
-        },
-    )
-    last_error = None
-    for attempt in range(3):
-        try:
-            with urlopen(request, timeout=45) as response:
-                payload = response.read()
-            return json.loads(payload.decode("utf-8", errors="replace"))
-        except Exception as exc:
-            last_error = exc
-            if attempt < 2:
-                time.sleep(2 * (attempt + 1))
-    raise RuntimeError(f"PBS catalogue request failed for {url}: {last_error}")
-
-
-def next_url(payload, current_url):
-    if not isinstance(payload, dict):
-        return None
-    candidates = [
-        payload.get("next"), payload.get("next_url"), payload.get("next_batch"),
-        payload.get("next-batch"),
-    ]
-    links = payload.get("_links") or payload.get("links") or {}
-    if isinstance(links, dict):
-        nxt = links.get("next")
-        if isinstance(nxt, dict):
-            candidates.append(nxt.get("href") or nxt.get("url"))
-        elif isinstance(nxt, str):
-            candidates.append(nxt)
-    for value in candidates:
-        if isinstance(value, str) and value.strip():
-            if value.startswith("/"):
-                return "https://www.pbs.org" + value
-            return value
-
-    meta = payload.get("meta") or payload.get("pagination") or {}
-    if isinstance(meta, dict):
-        total = meta.get("totalPages") or meta.get("total_pages")
-        current = meta.get("pageNumber")
-        if current is None:
-            current = meta.get("page")
-        try:
-            if total is not None and current is not None and int(current) + 1 < int(total):
-                parsed = urlparse(current_url)
-                query = parse_qs(parsed.query)
-                query["page"] = [str(int(current) + 1)]
-                return urlunparse(parsed._replace(query=urlencode(query, doseq=True)))
-        except (TypeError, ValueError):
-            pass
-    return None
-
-
-def fetch_collection(start_url):
-    items = []
-    url = start_url
-    seen = set()
-    while url and url not in seen:
-        seen.add(url)
-        payload = get_json(url)
-        if isinstance(payload, list):
-            items.extend(item for item in payload if isinstance(item, dict))
-            break
-        if not isinstance(payload, dict):
-            break
-        content = payload.get("content") or payload.get("results") or payload.get("items") or []
-        if isinstance(content, list):
-            items.extend(item for item in content if isinstance(item, dict))
-        url = next_url(payload, url)
-        if url:
-            time.sleep(0.15)
-    return items
-
-
 def parse_date(value):
     if not value:
         return None
     text = str(value).strip()
     try:
-        normalized = text.replace("Z", "+00:00")
-        parsed = datetime.fromisoformat(normalized)
+        parsed = email.utils.parsedate_to_datetime(text)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        pass
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=timezone.utc)
         return parsed.astimezone(timezone.utc)
     except ValueError:
-        for fmt in ("%Y-%m-%d", "%Y%m%d", "%m/%d/%Y"):
-            try:
-                return datetime.strptime(text[:10], fmt).replace(tzinfo=timezone.utc)
-            except ValueError:
-                continue
-    return None
-
-
-def normalise_episode(item):
-    if not isinstance(item, dict):
-        return None
-    if item.get("item_type") not in (None, "video"):
-        return None
-    if item.get("availability") not in (None, "available", "active"):
         return None
 
-    video_type = str(item.get("video_type") or "").strip().lower()
-    if video_type and video_type not in {"episode", "full_length", "full-length", "documentary"}:
-        return None
 
+def parse_duration(value):
+    if value is None:
+        return 0
+    text = str(value).strip()
+    if not text:
+        return 0
     try:
-        duration = int(item.get("duration") or 0)
+        if ":" in text:
+            parts = [int(part) for part in text.split(":")]
+            seconds = 0
+            for part in parts:
+                seconds = seconds * 60 + part
+            return seconds
+        return int(float(text))
     except (TypeError, ValueError):
-        duration = 0
-    if duration < MIN_DOCUMENTARY_SECONDS:
-        return None
+        return 0
 
-    premiere = (
-        item.get("premiere_date") or item.get("original_air_date")
-        or item.get("air_date") or item.get("publish_date")
-        or item.get("encore_date")
-    )
-    published_at = parse_date(premiere)
-    if not published_at:
-        return None
 
-    slug = str(item.get("slug") or "").strip().strip("/")
-    raw_url = str(item.get("url") or "").strip()
-    if raw_url.startswith("https://www.pbs.org/video/"):
-        video_url = raw_url
-    elif slug:
-        video_url = f"https://www.pbs.org/video/{slug}/"
-    else:
-        return None
+def clean_description(value):
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"<[^>]*>", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
-    stable_id = str(item.get("cid") or item.get("legacy_tp_media_id") or slug).strip()
-    title = str(item.get("title") or "").strip()
-    if not stable_id or not title or not slug:
-        return None
 
-    return {
-        "id": stable_id,
-        "title": title,
-        "url": video_url,
-        "published": published_at.isoformat(),
-        "duration": duration,
-        "description": str(item.get("description_long") or item.get("description_short") or "").strip(),
-        "thumbnail": str(item.get("image") or "").strip(),
-    }
+def child_text(item, local_name):
+    for child in item.iter():
+        if child.tag.rsplit("}", 1)[-1].lower() == local_name.lower():
+            return (child.text or "").strip()
+    return ""
+
+
+def find_enclosure(item):
+    for child in item.iter():
+        local_name = child.tag.rsplit("}", 1)[-1].lower()
+        if local_name in {"enclosure", "content"}:
+            media_url = child.attrib.get("url") or child.attrib.get("href")
+            media_type = child.attrib.get("type", "").lower()
+            medium = child.attrib.get("medium", "").lower()
+            if media_url and (not media_type or media_type.startswith("audio/") or medium == "audio"):
+                return media_url.strip()
+    return ""
 
 
 def discover_catalogue():
-    seasons = fetch_collection(SEASONS_URL)
-    if not seasons:
-        raise RuntimeError("PBS returned no FRONTLINE seasons from its public catalogue.")
+    request = Request(
+        PBS_FEED_URL,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; FrontlinePBSAudioAcast/1.0)",
+            "Accept": "application/rss+xml,application/xml,text/xml,*/*;q=0.8",
+            "Cache-Control": "no-cache",
+        },
+    )
+    last_error = None
+    payload = None
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=60) as response:
+                payload = response.read()
+            break
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(2 * (attempt + 1))
+    if payload is None:
+        raise RuntimeError(f"Could not read the official PBS FRONTLINE audio feed: {last_error}")
 
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError as exc:
+        raise RuntimeError(f"PBS FRONTLINE audio feed was not valid RSS/XML: {exc}") from exc
+
+    entries = root.findall(".//item")
+    if not entries:
+        entries = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1].lower() == "entry"]
     episodes = []
     seen_ids = set()
-    season_count = 0
-    for season in seasons:
-        season_id = str(season.get("cid") or "").strip()
-        flags = season.get("flags") or {}
-        if not season_id or flags.get("has_episodes") is False:
+
+    for item in entries:
+        title = child_text(item, "title")
+        guid = child_text(item, "guid") or child_text(item, "id")
+        published = parse_date(child_text(item, "pubDate") or child_text(item, "published") or child_text(item, "updated"))
+        audio_url = find_enclosure(item)
+        duration = parse_duration(child_text(item, "duration"))
+        if not title or not published or not audio_url:
             continue
-        season_count += 1
-        season_items = fetch_collection(EPISODES_URL.format(season_id=season_id))
-        for raw in season_items:
-            episode = normalise_episode(raw)
-            if not episode or episode["id"] in seen_ids:
-                continue
-            seen_ids.add(episode["id"])
-            episodes.append(episode)
-        time.sleep(0.2)
+        if duration and duration < MIN_DOCUMENTARY_SECONDS:
+            continue
+
+        link = child_text(item, "link")
+        stable_id = guid or audio_url
+        if stable_id in seen_ids:
+            continue
+        seen_ids.add(stable_id)
+
+        description = clean_description(
+            child_text(item, "encoded") or child_text(item, "description") or child_text(item, "summary")
+        )
+        thumbnail = ""
+        for node in item.iter():
+            local_name = node.tag.rsplit("}", 1)[-1].lower()
+            if local_name in {"image", "thumbnail"}:
+                thumbnail = node.attrib.get("href") or node.attrib.get("url") or ""
+                if thumbnail:
+                    break
+
+        episodes.append({
+            "id": stable_id,
+            "title": title,
+            "url": link or audio_url,
+            "audio_url": audio_url,
+            "published": published.isoformat(),
+            "duration": duration,
+            "description": description or "Official FRONTLINE documentary audio track from PBS.",
+            "thumbnail": thumbnail,
+        })
 
     if not episodes:
         raise RuntimeError(
-            f"PBS returned {season_count} FRONTLINE season(s), but no available "
-            "full-length episodes with premiere dates were found."
+            "PBS's FRONTLINE audio feed returned no full-length episodes with dates and audio enclosures."
         )
+
     episodes.sort(key=lambda item: (item["published"], item["title"].casefold()))
-    print(f"PBS catalogue: {season_count} season(s), {len(episodes)} full-length episode(s).")
-    print("Oldest candidates:")
+    print(f"Official PBS FRONTLINE audio feed: {len(episodes)} full-length episode(s).")
+    print("Oldest available candidates:")
     for item in episodes[:10]:
         print(f"  {item['published'][:10]} | {item['title']} | {item['url']}")
     return episodes
 
 
-def verify_standard_pbs_playback(candidates):
-    history = acast.load_history()
-    already_published = set(str(value) for value in history.get("video_ids", []))
-    options = {
-        "quiet": True,
-        "no_warnings": True,
-        "ignoreerrors": True,
-        "socket_timeout": 40,
-        "retries": 2,
-    }
-    selected = []
-    attempts = 0
-    with YoutubeDL(options) as ydl:
-        for candidate in candidates:
-            if candidate["id"] in already_published:
-                continue
-            attempts += 1
-            if attempts > MAX_DISCOVERY_CANDIDATES:
-                break
-            try:
-                info = ydl.extract_info(candidate["url"], download=False)
-            except Exception as exc:
-                print(f"Skipping PBS item not available through standard extraction: {candidate['title']}: {exc}")
-                continue
-            if not info or not info.get("title"):
-                print(f"Skipping PBS item: no playback metadata for {candidate['title']}.")
-                continue
-            if info.get("is_live") or info.get("live_status") in {"is_live", "is_upcoming"}:
-                continue
-            duration = info.get("duration")
-            if duration is not None and int(duration) < MIN_DOCUMENTARY_SECONDS:
-                continue
-            candidate["title"] = str(info.get("title") or candidate["title"]).strip()
-            candidate["description"] = str(info.get("description") or candidate.get("description") or "").strip()
-            candidate["thumbnail"] = str(info.get("thumbnail") or candidate.get("thumbnail") or "").strip()
-            selected.append(candidate)
-            print(f"Standard PBS playback verified: {candidate['title']} ({candidate['published'][:10]}).")
-            if len(selected) >= MAX_EPISODES_PER_RUN:
-                break
-    return selected
-
-
 def download_episode(candidate):
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("FFmpeg is not installed on this runner.")
+
     OUT.mkdir(parents=True, exist_ok=True)
-    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", candidate["id"])[:80]
+    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", candidate["id"])[:80].strip("._")
+    if not safe_id:
+        safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", candidate["title"])[:60]
+    source_path = OUT / f"{safe_id}.source"
     audio_path = OUT / f"{safe_id}.mp3"
-    for stale in OUT.glob(f"{safe_id}.*"):
-        if stale.is_file():
-            stale.unlink()
+    source_path.unlink(missing_ok=True)
+    audio_path.unlink(missing_ok=True)
 
-    options = {
-        "format": "bestaudio/best",
-        "outtmpl": str(OUT / f"{safe_id}.%(ext)s"),
-        "noplaylist": True,
-        "quiet": False,
-        "no_warnings": False,
-        "retries": 4,
-        "fragment_retries": 4,
-        "extractor_retries": 3,
-        "socket_timeout": 40,
-        "postprocessors": [{
-            "key": "FFmpegExtractAudio",
-            "preferredcodec": "mp3",
-            "preferredquality": "192",
-        }],
-    }
+    request = Request(
+        candidate["audio_url"],
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; FrontlinePBSAudioAcast/1.0)",
+            "Accept": "audio/*,application/octet-stream,*/*;q=0.8",
+        },
+    )
     try:
-        with YoutubeDL(options) as ydl:
-            ydl.download([candidate["url"]])
-    except Exception as exc:
-        raise RuntimeError(
-            f"PBS did not provide a downloadable media stream through standard extraction "
-            f"for '{candidate['title']}': {exc}"
-        ) from exc
+        total = 0
+        with urlopen(request, timeout=90) as response, source_path.open("wb") as output:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > MAX_AUDIO_BYTES:
+                    raise RuntimeError("PBS audio enclosure exceeded the 1 GB safety limit.")
+                output.write(chunk)
+        if total < 100_000:
+            raise RuntimeError(f"PBS audio enclosure was unexpectedly small ({total} bytes).")
 
-    if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
-        raise RuntimeError(f"Expected MP3 was not created or was too small: {audio_path}")
-    return audio_path
+        result = subprocess.run(
+            [
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-i", str(source_path), "-vn",
+                "-codec:a", "libmp3lame", "-b:a", "192k",
+                str(audio_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=60 * 60,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(f"FFmpeg could not convert the PBS audio: {result.stderr[-1200:]}")
+        if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
+            raise RuntimeError("Expected MP3 was not created or was too small.")
+        return audio_path
+    except Exception:
+        source_path.unlink(missing_ok=True)
+        audio_path.unlink(missing_ok=True)
+        raise
+    finally:
+        source_path.unlink(missing_ok=True)
 
 
 def prepare():
     setup_acast_paths()
     OUT.mkdir(parents=True, exist_ok=True)
-    for stale in OUT.glob("*.mp3"):
-        stale.unlink()
+    for stale in OUT.iterdir():
+        if stale.is_file():
+            stale.unlink()
 
     catalogue = discover_catalogue()
-    selected = verify_standard_pbs_playback(catalogue)[:MAX_EPISODES_PER_RUN]
-    if not selected:
-        print("No unpublished FRONTLINE documentary is currently available through standard PBS playback.")
-        write_output({"new_videos": "false", "episode_count": "0"})
+    history = acast.load_history()
+    already_published = set(str(value) for value in history.get("video_ids", []))
+
+    attempts = 0
+    for candidate in catalogue:
+        if candidate["id"] in already_published:
+            continue
+        attempts += 1
+        if attempts > MAX_DISCOVERY_CANDIDATES:
+            break
+        try:
+            audio_path = download_episode(candidate)
+        except Exception as exc:
+            print(f"Skipping unavailable PBS audio item: {candidate['title']}: {exc}")
+            continue
+
+        manifest = [{**candidate, "audio_path": str(audio_path.relative_to(ROOT))}]
+        (OUT / "episodes.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(f"Prepared the single oldest unpublished episode: {candidate['title']}")
+        print(f"Published date: {candidate['published'][:10]}")
+        print(f"Prepared MP3: {audio_path} ({audio_path.stat().st_size} bytes)")
+        write_output({"new_videos": "true", "episode_count": "1"})
         return
 
-    manifest = []
-    candidate = selected[0]
-    audio_path = download_episode(candidate)
-    manifest.append({**candidate, "audio_path": str(audio_path.relative_to(ROOT))})
-    print(f"Prepared MP3: {candidate['title']} ({audio_path.stat().st_size} bytes)")
-
-    (OUT / "episodes.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    write_output({"new_videos": "true", "episode_count": str(len(manifest))})
+    print("No unpublished full-length FRONTLINE audio track was successfully available in the PBS feed.")
+    write_output({"new_videos": "false", "episode_count": "0"})
 
 
 def publish():
@@ -360,8 +317,6 @@ def publish():
     print(f"Publishing the single FRONTLINE episode: {item['title']}")
     acast._run_live_publish(item, audio_path)
 
-    # Acast's publisher records the source ID only after it verifies Published,
-    # or when it finds the same title already Published. Re-check before exit.
     saved = set(str(value) for value in acast.load_history().get("video_ids", []))
     if str(item.get("id", "")) not in saved:
         raise RuntimeError(
