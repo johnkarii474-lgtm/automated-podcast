@@ -778,9 +778,15 @@ def upload_audio_and_wait_until_encoded(page, audio_path):
     audio_input.set_input_files(str(audio_path))
     print(f"Selected MP3 for Acast: {audio_path.name} ({audio_path.stat().st_size} bytes)")
 
-    # Acast exposes the authoritative state as the green 'Encoded' badge.
-    # Its HTML audio player can continue to show 0:00 / 0:00 after encoding.
-    for elapsed in range(0, 181, 5):
+    # Acast exposes the authoritative state as the 'Encoded' badge.
+    # Large MP3 uploads can take longer than the default used by the other shows.
+    try:
+        timeout_seconds = int(os.getenv("ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS", "180"))
+    except (TypeError, ValueError):
+        timeout_seconds = 180
+    timeout_seconds = min(max(timeout_seconds, 60), 3600)
+
+    for elapsed in range(0, timeout_seconds + 1, 5):
         if elapsed:
             page.wait_for_timeout(5000)
         state = read_acast_audio_state(page)
@@ -792,11 +798,12 @@ def upload_audio_and_wait_until_encoded(page, audio_path):
         if elapsed and elapsed % 30 == 0:
             print(
                 "Acast is still processing audio: "
-                f"encoding={state.get('encoding')}, encoded={state.get('encoded')}"
+                f"encoding={state.get('encoding')}, encoded={state.get('encoded')}; "
+                f"elapsed={elapsed}s/{timeout_seconds}s"
             )
 
     raise RuntimeError(
-        "Acast did not show the audio as Encoded within 3 minutes. "
+        f"Acast did not show the audio as Encoded within {timeout_seconds} seconds. "
         f"Last state: {json.dumps(read_acast_audio_state(page))}"
     )
 
