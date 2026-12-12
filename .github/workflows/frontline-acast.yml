@@ -1,6 +1,11 @@
 name: FRONTLINE PBS to Acast
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "frontline_pbs_acast.py"
+      - ".github/workflows/frontline-acast.yml"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -57,7 +62,7 @@ jobs:
 
       - name: Publish the single prepared documentary to FRONTLINE's Acast show and verify live status
         id: acast_publish
-        if: steps.prepare.outputs.new_videos == 'true' && inputs.dry_run == false
+        if: github.event_name == 'workflow_dispatch' && steps.prepare.outputs.new_videos == 'true' && inputs.dry_run == false
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
