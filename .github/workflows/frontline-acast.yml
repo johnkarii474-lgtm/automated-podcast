@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Prepare the two oldest unpublished documentaries only (true) or publish them to Acast (false)"
+        description: "Prepare the single oldest unpublished documentary only (true) or publish it to Acast (false)"
         required: true
         type: boolean
         default: true
@@ -43,7 +43,7 @@ jobs:
           python -m playwright install chromium
           python -m py_compile frontline_pbs_acast.py acast_video_publisher.py
 
-      - name: Discover the two oldest unpublished FRONTLINE documentaries and prepare MP3s
+      - name: Discover the single oldest unpublished FRONTLINE documentary and prepare its MP3
         id: prepare
         run: python frontline_pbs_acast.py prepare
 
@@ -55,7 +55,7 @@ jobs:
           path: output/frontline-acast/
           retention-days: 3
 
-      - name: Publish each prepared documentary to FRONTLINE's Acast show and verify live status
+      - name: Publish the single prepared documentary to FRONTLINE's Acast show and verify live status
         id: acast_publish
         if: steps.prepare.outputs.new_videos == 'true' && inputs.dry_run == false
         env:
