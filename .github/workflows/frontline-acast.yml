@@ -67,7 +67,7 @@ jobs:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
-          ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS: "1200"
+          ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS: "1800"
         run: python frontline_pbs_acast.py publish
 
       - name: Commit only FRONTLINE's confirmed published-video history
