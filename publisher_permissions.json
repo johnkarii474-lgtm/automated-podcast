@@ -202,11 +202,15 @@
       "last_show_attempt_at": "2026-12-13T06:07:27.178355+00:00",
       "acast_created_at": "2026-12-13T06:10:11.590041+00:00",
       "acast_category": "news",
-      "cron_job_status": "WAITING_FOR_REQUIRED_GITHUB_SECRETS",
-      "cron_job_missing_secrets": [
-        "ACTIONS_DISPATCH_TOKEN"
-      ],
-      "last_show_settings_verified_at": "2026-12-13T06:33:46.121054+00:00"
+      "cron_job_status": "ACTIVE",
+      "last_show_settings_verified_at": "2026-12-13T06:33:46.121054+00:00",
+      "cron_job_id": 9069344,
+      "cron_job_provider": "cron-job.org",
+      "cron_job_title": "Acast 30m - The New York Times [the-new-york-times]",
+      "cron_job_minute_offset": 0,
+      "cron_job_timezone": "Africa/Nairobi",
+      "cron_job_interval_minutes": 30,
+      "cron_job_created_at": "2026-12-13T07:06:34.360298+00:00"
     },
     {
       "publisher": "Politico",
