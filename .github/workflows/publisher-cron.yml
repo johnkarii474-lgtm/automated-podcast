@@ -83,7 +83,10 @@ jobs:
           target.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
             fi
-            git add publisher_permissions.json "$HISTORY"
+            git add publisher_permissions.json
+            if [[ -f "$HISTORY" ]]; then
+              git add "$HISTORY"
+            fi
             if git diff --cached --quiet; then
               echo "No publisher feed or history changes to commit."
               exit 0
