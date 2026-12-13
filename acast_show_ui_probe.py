@@ -214,6 +214,19 @@ def main():
                       dialogs: [...document.querySelectorAll('[role="dialog"]')].map(d => (d.innerText || '').slice(0, 1000))
                     })""")
                     print("ACAST_SHOW_USER_MANAGEMENT_CONTROLS:", json.dumps(controls, ensure_ascii=False)[:10000])
+                    page.get_by_role("button", name="options for briankuriah237@gmail.com").click()
+                    page.wait_for_timeout(500)
+                    menu = page.evaluate("""() => ({
+                      body: (document.body?.innerText || '').replace(/\\s+/g, ' ').trim().slice(-1200),
+                      menuItems: [...document.querySelectorAll('[role="menuitem"],[role="menu"] button,button')].map((b, i) => ({
+                        i,
+                        text: (b.innerText || b.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
+                        aria: b.getAttribute('aria-label'),
+                        role: b.getAttribute('role'),
+                        disabled: !!b.disabled
+                      })).filter(x => x.text || x.aria).slice(-30)
+                    })""")
+                    print("ACAST_SHOW_USER_ACTIONS_MENU:", json.dumps(menu, ensure_ascii=False)[:5000])
                 except Exception as exc:
                     print("ACAST_SHOW_USER_MANAGEMENT_CONTROLS_ERROR:", type(exc).__name__)
 
