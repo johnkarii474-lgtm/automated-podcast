@@ -1,0 +1,77 @@
+name: New York Times Show Rename and First Publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "LIVE_NYT_FIRST_PUBLISH.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nyt-show-rename-first-publish
+  cancel-in-progress: false
+
+jobs:
+  rename-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+
+      - name: Install FFmpeg and publishing dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements-acast.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Validate automation
+        run: |
+          python -m py_compile publisher_acast_agent.py acast_video_publisher.py acast_show_update_publish.py
+          echo "NYT_UPDATE_SCRIPT_SYNTAX_OK"
+
+      - name: Rename existing show and publish one official audio episode
+        env:
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+          ACAST_DRY_RUN: "false"
+        run: python acast_show_update_publish.py
+
+      - name: Commit verified publisher state and published-episode history
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publisher_permissions.json
+          HISTORY="publisher_data/the-new-york-times/history.json"
+          if [[ -f "$HISTORY" ]]; then
+            git add "$HISTORY"
+          fi
+          if git diff --cached --quiet; then
+            echo "No publisher metadata or episode history changes to commit."
+            exit 0
+          fi
+          git commit -m "Record New York Times show rename and published episode"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "NYT publishing state and history saved."
+              exit 0
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not commit the verified New York Times publishing state after five attempts."
+          exit 1
