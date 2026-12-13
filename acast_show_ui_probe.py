@@ -60,7 +60,33 @@ def main():
                 print("TARGET_SHOW_REDIRECTED_TO_LOGIN:", bool(re.search(r"sign in|log in|enter your email", body, re.I)))
                 print("TARGET_SHOW_NOT_FOUND:", bool(re.search(r"not found|doesn't exist|no access|permission denied", body, re.I)))
                 print("TARGET_SHOW_TEXT_MATCH:", "The New York Times" in body)
-                print("TARGET_SHOW_ACCESS_CHECK_COMPLETE")
+
+                # Read-only inspection of the show's settings form.
+                settings_link = page.get_by_text("Settings", exact=True).last
+                if settings_link.count() and settings_link.is_visible():
+                    settings_link.click()
+                    page.wait_for_timeout(2500)
+                    print("SETTINGS_PAGE_URL:", page.url)
+                    controls = page.locator("input, textarea, [contenteditable='true'], [role='textbox']").evaluate_all(
+                        """els => els.filter(el => {
+                            const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+                            return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+                        }).map(el => ({
+                            tag: el.tagName.toLowerCase(),
+                            type: el.getAttribute('type') || '',
+                            id: el.id || '',
+                            name: el.getAttribute('name') || '',
+                            placeholder: el.getAttribute('placeholder') || el.getAttribute('data-placeholder') || '',
+                            aria: el.getAttribute('aria-label') || '',
+                            value: el.value || el.innerText || '',
+                            label: (el.labels ? [...el.labels].map(x => x.innerText).join(' ') : '')
+                        }))"""
+                    )
+                    print("SETTINGS_FORM_FIELDS:", json.dumps(controls, ensure_ascii=False)[:6000])
+                    print("SETTINGS_PAGE_HEADING:", clean(page.locator("h1,h2").all_inner_texts().__str__(), 500))
+                else:
+                    print("SETTINGS_LINK_NOT_FOUND")
+                print("TARGET_ACCESS_CHECK_COMPLETE")
                 context.close()
             finally:
                 browser.close()
