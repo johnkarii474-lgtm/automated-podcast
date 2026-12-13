@@ -98,18 +98,20 @@ def rename_existing_show(row):
                 if current_summary != NEW_SUMMARY:
                     summary.first.fill(NEW_SUMMARY)
 
-                # Select the button by its exact visible text; the Acast page's
-                # accessible-role lookup does not expose this control consistently.
-                button_labels = page.locator("button:visible").evaluate_all(
-                    "els => els.map(b => (b.innerText || b.getAttribute('aria-label') || '').trim())"
-                )
-                save_matches = [
-                    index for index, label in enumerate(button_labels)
-                    if label.strip().lower() == "save"
-                ]
-                if not save_matches:
-                    raise RuntimeError("Acast settings Save button was not found. Visible button labels: " + json.dumps(button_labels[:60]))
-                page.locator("button:visible").nth(save_matches[-1]).click()
+                # Find and click Acast's visible Save control in one browser-side
+                # operation so no locator index can drift between inspection/click.
+                clicked_save = page.locator("button:visible").evaluate_all("""els => {
+                    const clean = el => (el.innerText || el.getAttribute('aria-label') || '')
+                        .replace(/\\s+/g, ' ').trim().toLowerCase();
+                    const matches = els.filter(el => clean(el) === 'save');
+                    if (!matches.length) {
+                        return {clicked: false, labels: els.map(clean).filter(Boolean).slice(-40)};
+                    }
+                    matches[matches.length - 1].click();
+                    return {clicked: true, count: matches.length};
+                }""")
+                if not clicked_save.get("clicked"):
+                    raise RuntimeError("Acast settings Save button could not be clicked. Visible labels: " + json.dumps(clicked_save.get("labels", [])))
                 page.wait_for_timeout(2500)
                 page.reload(wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(3500)
