@@ -1,12 +1,17 @@
 name: US Niche News Discovery Agent
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - news_discovery_agent.py
+      - .github/workflows/news-discovery-agent.yml
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * *" # 06:00 Africa/Nairobi
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   discover:
@@ -21,6 +26,32 @@ jobs:
         run: |
           python -m py_compile news_discovery_agent.py
           python news_discovery_agent.py
+      - name: Commit latest discovery report for Acast onboarding
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$RUNNER_TEMP/discovery-report"
+          cp output/news-discovery/discovery_report.json "$RUNNER_TEMP/discovery-report/"
+          cp output/news-discovery/discovery_report.md "$RUNNER_TEMP/discovery-report/"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p output/news-discovery
+            cp "$RUNNER_TEMP/discovery-report/"* output/news-discovery/
+            git add output/news-discovery/discovery_report.json output/news-discovery/discovery_report.md
+            if git diff --cached --quiet; then
+              echo "Discovery report is already current."
+              exit 0
+            fi
+            git commit -m "Update daily US niche publisher discovery report"
+            if git push origin HEAD:main; then
+              echo "Discovery report saved for Acast onboarding."
+              exit 0
+            fi
+          done
+          echo "Could not commit the discovery report after five attempts."
+          exit 1
       - name: Upload discovery report
         uses: actions/upload-artifact@v4
         with:
