@@ -1,0 +1,28 @@
+name: Public Publisher Media Source Probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "auto_source_probe.py"
+      - ".github/workflows/auto-source-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+      - name: Install normal public media extractors
+        run: pip install -r requirements-acast.txt
+      - name: Check official public channel metadata (no download)
+        run: python auto_source_probe.py
