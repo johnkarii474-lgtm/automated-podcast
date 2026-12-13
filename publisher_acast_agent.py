@@ -115,7 +115,7 @@ def find_discovery_candidate(row, report):
     return None
 
 
-def parse_feed_document(raw):
+def parse_feed_document(raw, base_url=""):
     root = ET.fromstring(raw)
     def lname(tag):
         return tag.rsplit("}", 1)[-1].split(":")[-1].lower()
@@ -153,8 +153,8 @@ def parse_feed_document(raw):
         result.append({
             "id": clean(guid),
             "title": title,
-            "url": urllib.parse.urljoin("", source_url),
-            "link": urllib.parse.urljoin("", item_link) if item_link else "",
+            "url": urllib.parse.urljoin(base_url, source_url),
+            "link": urllib.parse.urljoin(base_url, item_link) if item_link else "",
             "published_raw": published_raw,
             "description": clean(fields.get("description") or fields.get("summary"))[:3500],
         })
@@ -184,7 +184,7 @@ def parse_date(value):
 def is_feed(url):
     try:
         raw = fetch(url, timeout=15)
-        entries = parse_feed_document(raw)
+        entries = parse_feed_document(raw, url)
         return bool(entries), entries
     except Exception:
         return False, []
@@ -488,6 +488,10 @@ def publish_one(row):
         return
     valid.sort(key=lambda x: parse_date(x["published_raw"]), reverse=True)
     item = valid[0]
+    source_host = host(item["url"])
+    if source_host == "youtu.be" or source_host.endswith(".youtube.com") or source_host == "youtube.com":
+        print("SKIP: YouTube media is not used; select a publisher-hosted public media URL:", item["url"])
+        return
     if os.getenv("ACAST_DRY_RUN", "false").lower() in ("1", "true", "yes"):
         print("DRY RUN: newest eligible item:", row.get("publisher"), "|", item["title"], "|", item["url"])
         return
@@ -536,6 +540,7 @@ def publish_one(row):
     env["ACAST_SHOW_URL"] = show_url
     env["ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS"] = ENCODING_TIMEOUT
     env["ACAST_HISTORY_PATH"] = str(history_path)
+    (OUT / "acast_published.json").unlink(missing_ok=True)
     result = subprocess.run(
         [sys.executable, str(ROOT / "acast_video_publisher.py"), "publish"],
         cwd=ROOT,
