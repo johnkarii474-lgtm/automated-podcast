@@ -1,7 +1,9 @@
-name: US News Discovery Report (Legacy Manual)
+name: US Niche News Discovery Agent
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *" # 06:00 Africa/Nairobi
 
 permissions:
   contents: read
@@ -15,13 +17,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run discovery report only
+      - name: Discover trending and low-podcast-presence US publishers
         run: |
           python -m py_compile news_discovery_agent.py
           python news_discovery_agent.py
       - name: Upload discovery report
         uses: actions/upload-artifact@v4
         with:
-          name: us-news-discovery-legacy-${{ github.run_number }}
+          name: us-news-discovery-${{ github.run_number }}
           path: output/news-discovery/
           retention-days: 14
