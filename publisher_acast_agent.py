@@ -276,26 +276,43 @@ def create_cover(page, path, title, category):
 
 
 def field_attributes(locator):
-    return locator.evaluate("""el => ({
-      tag: el.tagName.toLowerCase(),
-      type: (el.getAttribute('type') || '').toLowerCase(),
-      name: (el.getAttribute('name') || '').toLowerCase(),
-      id: (el.getAttribute('id') || '').toLowerCase(),
-      placeholder: (el.getAttribute('placeholder') || '').toLowerCase(),
-      aria: (el.getAttribute('aria-label') || '').toLowerCase()
-    })""")
+    return locator.evaluate("""el => {
+      const ids = (el.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean);
+      const labelled = ids.map(id => document.getElementById(id)?.innerText || '').join(' ');
+      const labels = Array.from(el.labels || []).map(label => label.innerText || '').join(' ');
+      const parentLabel = el.closest('label')?.innerText || '';
+      const wrapper = el.closest('[class*="field"],[class*="Field"],[class*="form"],[class*="Form"]')?.innerText || '';
+      return {
+        tag: el.tagName.toLowerCase(),
+        type: (el.getAttribute('type') || '').toLowerCase(),
+        name: (el.getAttribute('name') || '').toLowerCase(),
+        id: (el.getAttribute('id') || '').toLowerCase(),
+        placeholder: (el.getAttribute('placeholder') || el.getAttribute('data-placeholder') || '').toLowerCase(),
+        aria: (el.getAttribute('aria-label') || '').toLowerCase(),
+        label: (labels + ' ' + parentLabel + ' ' + labelled).toLowerCase(),
+        wrapper: wrapper.toLowerCase().slice(0, 300),
+        contenteditable: (el.getAttribute('contenteditable') || '').toLowerCase()
+      };
+    }""")
 
 
 def fill_matching_field(page, patterns, value, exclude=()):
-    fields = page.locator("input:not([type=file]), textarea").all()
+    fields = page.locator(
+        "input:not([type=file]), textarea, [contenteditable='true'], [role='textbox']"
+    ).all()
     for field in fields:
-        attrs = field_attributes(field)
-        combined = " ".join(attrs.values())
-        if any(x in combined for x in exclude):
+        try:
+            if not field.is_visible() or not field.is_enabled():
+                continue
+            attrs = field_attributes(field)
+            combined = " ".join(str(v) for v in attrs.values())
+            if any(x in combined for x in exclude):
+                continue
+            if any(re.search(pattern, combined, re.I) for pattern in patterns):
+                field.fill(value)
+                return True
+        except Exception:
             continue
-        if any(re.search(pattern, combined, re.I) for pattern in patterns):
-            field.fill(value)
-            return True
     return False
 
 
@@ -365,9 +382,12 @@ def create_acast_show(row, category):
             fill_matching_field(page, [r"copyright"], "Copyright remains with the respective rights holders. Independent show; no affiliation or endorsement implied.")
             fill_matching_field(page, [r"author"], "Independent audio publisher")
             if not title_filled:
-                raise RuntimeError("Acast show form did not expose a recognisable title field; refusing to submit an incomplete show.")
+                controls = page.locator("input:not([type=file]), textarea, [contenteditable='true'], [role='textbox']").all()
+                details = [field_attributes(field) for field in controls[:30] if field.is_visible()]
+                raise RuntimeError("Acast show form title field was not recognised. Safe field metadata: " + json.dumps(details, ensure_ascii=False)[:2500])
             if not summary_filled:
-                raise RuntimeError("Acast show form did not expose a recognisable summary/description field; refusing to submit an incomplete show.")
+                print("Acast did not expose a recognisable show-summary field; continuing with the independent show title and required fields.")
+
 
             # Category selection is attempted through visible options; fail closed if the form marks it required.
             try:
