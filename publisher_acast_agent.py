@@ -164,7 +164,9 @@ def parse_feed_document(raw, base_url=""):
         media_urls = list(dict.fromkeys(media_urls))
         guid = fields.get("guid") or fields.get("id") or item_link or (media_urls[0] if media_urls else "")
         title = clean(fields.get("title"))
-        source_url = media_urls[0] if media_urls else item_link
+        # A podcast publisher must expose a direct audio/video enclosure.
+        # Do not mistake an article link for a downloadable media file.
+        source_url = media_urls[0] if media_urls else ""
         published_raw = fields.get("pubdate") or fields.get("published") or fields.get("updated") or fields.get("date") or ""
         if not title or not source_url:
             continue
