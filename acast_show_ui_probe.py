@@ -98,27 +98,20 @@ def main():
                 news_option.last.click()
             page.wait_for_timeout(350)
             language = page.locator("#lang")
-            language.click()
-            language.fill("English")
-            page.wait_for_timeout(800)
-            print("LANGUAGE_OPTIONS_ALL:", json.dumps(page.locator('[role="option"]').all_inner_texts(), ensure_ascii=False))
+            language.locator("xpath=../..").click()
+            page.wait_for_timeout(700)
+            print("LANG_ARIA_EXPANDED_AFTER_CLICK:", language.get_attribute("aria-expanded"))
             visible_language_options = page.locator('[role="option"]:visible')
-            print("LANGUAGE_OPTIONS_VISIBLE:", json.dumps(visible_language_options.all_inner_texts(), ensure_ascii=False))
-            english_option = visible_language_options.filter(has_text=__import__("re").compile(r"^en$", __import__("re").I))
-            if english_option.count():
-                english_option.first.click()
-            else:
-                english_text = visible_language_options.filter(has_text=__import__("re").compile(r"^English$", __import__("re").I))
-                if english_text.count():
-                    english_text.first.click()
-                else:
-                    language.press("ArrowDown")
-                    page.wait_for_timeout(350)
-                    visible_language_options = page.locator('[role="option"]:visible')
-                    print("LANGUAGE_OPTIONS_AFTER_ARROW:", json.dumps(visible_language_options.all_inner_texts(), ensure_ascii=False))
-                    english_option = visible_language_options.filter(has_text=__import__("re").compile(r"^en$", __import__("re").I))
-                    if english_option.count():
-                        english_option.first.click()
+            print("LANGUAGE_OPTIONS_VISIBLE_AFTER_CLICK:", json.dumps(visible_language_options.all_inner_texts(), ensure_ascii=False))
+            if not visible_language_options.count():
+                language.press("ArrowDown")
+                page.wait_for_timeout(500)
+                visible_language_options = page.locator('[role="option"]:visible')
+                print("LANGUAGE_OPTIONS_VISIBLE_AFTER_ARROW:", json.dumps(visible_language_options.all_inner_texts(), ensure_ascii=False))
+            en_option = visible_language_options.filter(has_text=__import__("re").compile(r"^en$", __import__("re").I))
+            if en_option.count():
+                en_option.first.click()
+            print("LANGUAGE_SELECTED_TEXT:", page.locator("#lang").locator("xpath=../..").inner_text())
             page.wait_for_timeout(1000)
             create = page.locator("button").filter(has_text=__import__("re").compile("Create my new show", __import__("re").I)).last
             print("FORM_CREATE_BUTTON_COUNT:", create.count())
