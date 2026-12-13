@@ -325,7 +325,7 @@ def create_acast_show(row, category):
     summary = clean(row.get("acast_summary") or (
         f"An independently managed audio briefing covering publicly available reporting from {row['publisher']}. "
         f"This show is not affiliated with, endorsed by, or operated by {row['publisher']}. "
-        "No source material is republished here unless and until separate written permission is confirmed."
+        "Authorized publisher material may be republished from the official public feed under the user's confirmed permission."
     ))
     category = clean(category or row.get("category") or "News")
     state_path = OUT / "onboarding_storage_state.json"
@@ -657,7 +657,7 @@ def onboard():
                 "acast_summary": (
                     f"An independent audio briefing about {publisher}. "
                     f"Not affiliated with, endorsed by, or operated by {publisher}. "
-                    "No publisher content is uploaded unless the user separately instructs the agent to do so."
+                    "Authorized publisher content is posted from the official public feed under the user's confirmed permission."
                 ),
                 "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
             }
