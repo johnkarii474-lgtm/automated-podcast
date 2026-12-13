@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Permission-gated automatic Acast onboarding and per-publisher audio publishing.
+"""Automatic Acast onboarding and 30-minute publishing for user-approved publishers.
 
-A publisher is eligible only when the registry explicitly records written
-permission for downloading, converting, and republishing its media to Acast.
-Only public official RSS/Atom feeds or public media linked by those feeds are
-used. This tool does not bypass paywalls, DRM, logins, CAPTCHAs, or other access
-controls.
+The roster records the user's confirmation of permission for every supplied
+publisher. A show enters the scheduled publishing matrix only after its Acast
+show URL and official public RSS/Atom feed are saved. The tool uses public
+publisher feeds and does not bypass paywalls, DRM, logins, CAPTCHAs, or other
+access controls.
 """
 import argparse
 import email.utils
@@ -89,7 +89,7 @@ def write_registry(data):
 
 def permitted(row):
     # No confidential permission documents, references, or terms are stored here.
-    # The user flips this single boolean only after confirming permission.
+    # The roster boolean records the user's confirmation for supplied publishers.
     return (
         row.get("upload_approved_by_user") is True
         and row.get("us_based_confirmed") is True
@@ -626,8 +626,8 @@ def onboard():
             if registered:
                 by_domain[registered] = row
 
-    # Process the owner-named publisher roster first. These records request
-    # empty independent show creation only; their upload switches stay off.
+    # Process the owner-supplied roster first. Its per-publisher approval flags
+    # are copied into the registry so created shows can enter the 30-minute matrix.
     candidates = []
     requested_domains = set()
     try:
@@ -649,7 +649,7 @@ def onboard():
                 "us_based_confirmed": True,
                 "enabled": True,
                 "show_requested_by_user": True,
-                "upload_approved_by_user": False,
+                "upload_approved_by_user": item.get("upload_approved_by_user") is True,
                 "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
                 "official_feed_url": "",
                 "acast_show_url": "",
@@ -666,21 +666,20 @@ def onboard():
             changed = True
         else:
             row["show_requested_by_user"] = True
-            row.setdefault("upload_approved_by_user", False)
+            row["upload_approved_by_user"] = item.get("upload_approved_by_user") is True
             row["us_based_confirmed"] = True
             row["enabled"] = True
             if not row.get("acast_show_url"):
                 row["onboarding_status"] = "QUEUED_FOR_EMPTY_SHOW_CREATION"
             changed = True
-        if not row.get("acast_show_url"):
-            candidates.append({
-                "publisher": publisher,
-                "domain": domain,
-                "niches": [item.get("category", "News")],
-                "us_origin_status": "USER_NAMED_US_PUBLISHER",
-                "podcast_presence": "LOW",
-                "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
-            })
+        candidates.append({
+            "publisher": publisher,
+            "domain": domain,
+            "niches": [item.get("category", "News")],
+            "us_origin_status": "USER_NAMED_US_PUBLISHER",
+            "podcast_presence": "LOW",
+            "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+        })
 
     for candidate in report.get("candidates", []):
         if candidate.get("podcast_presence") != "LOW":
@@ -754,9 +753,19 @@ def onboard():
             row["us_hq_evidence"] = us_evidence
 
         if row.get("acast_show_url"):
-            if not permitted(row):
-                row["onboarding_status"] = "SHOW_CREATED_EMPTY_AWAITING_USER_APPROVAL"
-                print("Existing empty independent show awaiting user approval:", publisher, row["acast_show_url"])
+            if permitted(row) and row.get("official_feed_url"):
+                row["onboarding_status"] = "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE"
+                print("Existing Acast show is approved and eligible for the 30-minute publishing schedule:",
+                      publisher, row["acast_show_url"])
+            elif permitted(row):
+                row["onboarding_status"] = "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED"
+                print("Acast show is approved but waiting for a readable official feed:",
+                      publisher, row["acast_show_url"])
+            else:
+                row["onboarding_status"] = "SHOW_CREATED_PUBLISHING_DISABLED"
+                print("Acast show exists, but publishing is not enabled for this publisher:",
+                      publisher, row["acast_show_url"])
+            changed = True
             continue
 
         try:
@@ -794,11 +803,17 @@ def onboard():
         row["acast_title"] = clean(row.get("acast_title") or f"Independent {publisher} Audio Briefing")
         row["acast_category"] = category
         row["onboarding_status"] = (
-            "SHOW_CREATED_EMPTY_AWAITING_USER_APPROVAL" if row.get("official_feed_url")
-            else "SHOW_CREATED_EMPTY_AWAITING_USER_APPROVAL_AND_FEED"
+            "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE"
+            if row.get("official_feed_url") and permitted(row)
+            else "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED"
         )
         changed = True
-        print("EMPTY INDEPENDENT SHOW CREATED; no content uploaded; waiting for the user's separate approval:", publisher)
+        if row.get("official_feed_url") and permitted(row):
+            print("EMPTY INDEPENDENT SHOW CREATED; approved publisher is eligible for the 30-minute publishing schedule:",
+                  publisher, show_url)
+        else:
+            print("EMPTY INDEPENDENT SHOW CREATED; approved publisher is waiting for a readable official feed:",
+                  publisher, show_url)
 
     if changed:
         write_registry(data)
@@ -814,7 +829,7 @@ def load_feed_items(feed_url):
 
 def publish_one(row):
     if not permitted(row) or row.get("enabled", True) is not True:
-        print("SKIP: user has not enabled uploads for this publisher:", row.get("publisher"))
+        print("SKIP: publisher is not marked as user-approved and enabled:", row.get("publisher"))
         return
     show_url = clean(row.get("acast_show_url"))
     if not show_url:
@@ -947,7 +962,7 @@ def publish_slug(slug):
     _, rows = read_registry()
     matches = [row for row in rows if publisher_slug(row) == slug]
     if slug == "__none__":
-        print("No user-approved publishers are registered; nothing to publish.")
+        print("No user-approved publishers with a saved Acast show and official feed are registered; nothing to publish.")
         return
     if not matches:
         raise RuntimeError("Publisher slug is not present in publisher_permissions.json.")
