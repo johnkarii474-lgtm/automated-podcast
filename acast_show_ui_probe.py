@@ -28,6 +28,26 @@ def walk(obj, path="$"):
             yield from walk(value, path + f"[{index}]")
 
 
+def safe_access_payload(value, key=""):
+    """Emit access metadata while masking user-identifying and credential fields."""
+    sensitive = ("token", "secret", "password", "cookie", "authorization", "session")
+    if any(x in key.lower() for x in sensitive):
+        return "[REDACTED]"
+    if isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            if str(k).lower() in ("email", "useremail", "user_email") and isinstance(v, str):
+                out[k] = mask_email(v)
+            else:
+                out[k] = safe_access_payload(v, str(k))
+        return out
+    if isinstance(value, list):
+        return [safe_access_payload(v, key) for v in value[:30]]
+    if isinstance(value, str):
+        return value[:240]
+    return value
+
+
 def summarize_endpoint(label, status, obj):
     matches = []
     roles = []
@@ -113,6 +133,12 @@ def main():
                         summarize_endpoint(label, response.status, payload)
                     except Exception as exc:
                         print("ACAST_API_AUDIT_ERROR:", label, type(exc).__name__)
+
+                for label in ("expected_network_access", "expected_show_access"):
+                    payload = api_payloads.get(label)
+                    print("ACAST_ACCESS_DETAILS:", label, json.dumps(
+                        safe_access_payload(payload), ensure_ascii=False
+                    )[:12000])
 
                 me = api_payloads.get("current_user", {}) if isinstance(api_payloads.get("current_user"), dict) else {}
                 show = api_payloads.get("expected_show", {}) if isinstance(api_payloads.get("expected_show"), dict) else {}
