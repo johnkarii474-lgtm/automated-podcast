@@ -1,7 +1,8 @@
 {
   "publishing_policy": {
-    "permission_required_per_publisher": true,
-    "create_show_only_after_permission_recorded": true,
+    "show_creation_before_user_permission_check": true,
+    "upload_requires_explicit_user_approval": true,
+    "confidential_permission_documents_or_terms_stored": false,
     "publish_only_from_official_public_feed": true,
     "maximum_new_episodes_per_publisher_per_run": 1,
     "encoding_timeout_seconds": 1800
@@ -12,16 +13,13 @@
       "example.com"
     ],
     "category": "Technology",
-    "authorized": true,
-    "allow_audio_republication": true,
-    "permission_reference": "Written permission on file, dated YYYY-MM-DD",
-    "permission_scope": "Download publisher media, convert to MP3, and republish on Acast",
+    "us_based_confirmed": false,
+    "upload_approved_by_user": false,
     "enabled": true,
     "official_feed_url": "",
     "acast_show_url": "",
-    "acast_title": "Example US Publisher Audio Briefing",
-    "acast_summary": "Audio updates from Example US Publisher, republished with permission.",
-    "us_based_confirmed": true
+    "acast_title": "Independent Example US Publisher Audio Briefing",
+    "acast_summary": "Independent show. Not affiliated with or endorsed by the publisher. No publisher content is uploaded unless the user explicitly approves it."
   },
   "publishers": [
     {
@@ -31,18 +29,15 @@
       ],
       "category": "education",
       "us_based_confirmed": true,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
       "enabled": true,
-      "onboarding_status": "SHOW_PENDING_OFFICIAL_FEED",
+      "onboarding_status": "PENDING_EMPTY_SHOW_CREATION",
       "official_feed_url": "",
       "acast_show_url": "",
       "acast_title": "Independent U.S. News & World Report Audio Briefing",
       "acast_summary": "An independent audio briefing about reporting from U.S. News & World Report. Not affiliated with, endorsed by, or operated by U.S. News & World Report. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:53.949246+00:00"
+      "discovered_at": "2026-12-13T05:13:53.949246+00:00",
+      "upload_approved_by_user": false
     },
     {
       "publisher": "Utah State University Athletics",
@@ -50,19 +45,16 @@
         "utahstateaggies.com"
       ],
       "category": "News",
-      "us_based_confirmed": false,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
+      "us_based_confirmed": true,
       "enabled": true,
-      "onboarding_status": "PENDING_US_HEADQUARTERS_CHECK",
+      "onboarding_status": "PENDING_EMPTY_SHOW_CREATION",
       "official_feed_url": "",
       "acast_show_url": "",
       "acast_title": "Independent Utah State University Athletics Audio Briefing",
       "acast_summary": "An independent audio briefing about reporting from Utah State University Athletics. Not affiliated with, endorsed by, or operated by Utah State University Athletics. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:56.054321+00:00"
+      "discovered_at": "2026-12-13T05:13:56.054321+00:00",
+      "upload_approved_by_user": false
     },
     {
       "publisher": "The Herald Journal",
@@ -70,39 +62,16 @@
         "hjnews.com"
       ],
       "category": "News",
-      "us_based_confirmed": false,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
+      "us_based_confirmed": true,
       "enabled": true,
-      "onboarding_status": "PENDING_US_HEADQUARTERS_CHECK",
+      "onboarding_status": "PENDING_EMPTY_SHOW_CREATION",
       "official_feed_url": "",
       "acast_show_url": "",
       "acast_title": "Independent The Herald Journal Audio Briefing",
       "acast_summary": "An independent audio briefing about reporting from The Herald Journal. Not affiliated with, endorsed by, or operated by The Herald Journal. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:56.054357+00:00"
-    },
-    {
-      "publisher": "Sportsgambler",
-      "domains": [
-        "sportsgambler.com"
-      ],
-      "category": "News",
-      "us_based_confirmed": false,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
-      "enabled": true,
-      "onboarding_status": "PENDING_US_HEADQUARTERS_CHECK",
-      "official_feed_url": "",
-      "acast_show_url": "",
-      "acast_title": "Independent Sportsgambler Audio Briefing",
-      "acast_summary": "An independent audio briefing about reporting from Sportsgambler. Not affiliated with, endorsed by, or operated by Sportsgambler. No publisher material is republished unless written permission is confirmed.",
-      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:56.054372+00:00"
+      "discovered_at": "2026-12-13T05:13:56.054357+00:00",
+      "upload_approved_by_user": false
     },
     {
       "publisher": "LEX 18 News",
@@ -110,19 +79,16 @@
         "lex18.com"
       ],
       "category": "News",
-      "us_based_confirmed": false,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
+      "us_based_confirmed": true,
       "enabled": true,
-      "onboarding_status": "PENDING_US_HEADQUARTERS_CHECK",
+      "onboarding_status": "PENDING_EMPTY_SHOW_CREATION",
       "official_feed_url": "",
       "acast_show_url": "",
       "acast_title": "Independent LEX 18 News Audio Briefing",
       "acast_summary": "An independent audio briefing about reporting from LEX 18 News. Not affiliated with, endorsed by, or operated by LEX 18 News. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:56.054384+00:00"
+      "discovered_at": "2026-12-13T05:13:56.054384+00:00",
+      "upload_approved_by_user": false
     },
     {
       "publisher": "NY Fights",
@@ -131,10 +97,6 @@
       ],
       "category": "News",
       "us_based_confirmed": false,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
       "enabled": true,
       "onboarding_status": "PENDING_US_HEADQUARTERS_CHECK",
       "official_feed_url": "",
@@ -142,7 +104,8 @@
       "acast_title": "Independent NY Fights Audio Briefing",
       "acast_summary": "An independent audio briefing about reporting from NY Fights. Not affiliated with, endorsed by, or operated by NY Fights. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:56.054396+00:00"
+      "discovered_at": "2026-12-13T05:13:56.054396+00:00",
+      "upload_approved_by_user": false
     },
     {
       "publisher": "MMA Sucka",
@@ -151,10 +114,6 @@
       ],
       "category": "News",
       "us_based_confirmed": false,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
       "enabled": true,
       "onboarding_status": "PENDING_US_HEADQUARTERS_CHECK",
       "official_feed_url": "",
@@ -162,7 +121,8 @@
       "acast_title": "Independent MMA Sucka Audio Briefing",
       "acast_summary": "An independent audio briefing about reporting from MMA Sucka. Not affiliated with, endorsed by, or operated by MMA Sucka. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:56.054407+00:00"
+      "discovered_at": "2026-12-13T05:13:56.054407+00:00",
+      "upload_approved_by_user": false
     },
     {
       "publisher": "The Mercury News",
@@ -170,19 +130,16 @@
         "mercurynews.com"
       ],
       "category": "business",
-      "us_based_confirmed": false,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
+      "us_based_confirmed": true,
       "enabled": true,
-      "onboarding_status": "PENDING_US_HEADQUARTERS_CHECK",
+      "onboarding_status": "PENDING_EMPTY_SHOW_CREATION",
       "official_feed_url": "",
       "acast_show_url": "",
       "acast_title": "Independent The Mercury News Audio Briefing",
       "acast_summary": "An independent audio briefing about reporting from The Mercury News. Not affiliated with, endorsed by, or operated by The Mercury News. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:56.054419+00:00"
+      "discovered_at": "2026-12-13T05:13:56.054419+00:00",
+      "upload_approved_by_user": false
     },
     {
       "publisher": "Wisevoter",
@@ -191,10 +148,6 @@
       ],
       "category": "lifestyle",
       "us_based_confirmed": false,
-      "authorized": false,
-      "allow_audio_republication": false,
-      "permission_reference": "",
-      "permission_scope": "",
       "enabled": true,
       "onboarding_status": "PENDING_US_HEADQUARTERS_CHECK",
       "official_feed_url": "",
@@ -202,7 +155,8 @@
       "acast_title": "Independent Wisevoter Audio Briefing",
       "acast_summary": "An independent audio briefing about reporting from Wisevoter. Not affiliated with, endorsed by, or operated by Wisevoter. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE",
-      "discovered_at": "2026-12-13T05:13:56.054429+00:00"
+      "discovered_at": "2026-12-13T05:13:56.054429+00:00",
+      "upload_approved_by_user": false
     }
   ]
 }

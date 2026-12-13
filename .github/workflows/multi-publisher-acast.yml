@@ -5,12 +5,13 @@ on:
     branches: [main]
     paths:
       - publisher_acast_agent.py
+      - publisher_permissions.json
       - acast_video_publisher.py
       - .github/workflows/multi-publisher-acast.yml
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Preview publisher onboarding and uploads without creating shows or publishing"
+        description: "Preview the run without creating shows or uploading content"
         required: true
         type: boolean
         default: true

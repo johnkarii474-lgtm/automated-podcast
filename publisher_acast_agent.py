@@ -37,7 +37,8 @@ US_CONFIRMED_DOMAINS = {
     "boisedev.com", "ffxnow.com", "lawrencekstimes.com", "universalhub.com",
     "edhat.com", "muddyrivernews.com", "richlandsource.com",
     "greaterlongisland.com", "statecollege.com", "columbusunderground.com",
-    "roughdraftatlanta.com", "usnews.com",
+    "roughdraftatlanta.com", "usnews.com", "utahstateaggies.com", "hjnews.com",
+    "lex18.com", "mercurynews.com",
 }
 
 
@@ -83,19 +84,12 @@ def write_registry(data):
 
 
 def permitted(row):
-    reference = clean(row.get("permission_reference"))
-    scope = clean(row.get("permission_scope")).lower()
-    scope_covers_download = "download" in scope
-    scope_covers_audio_conversion = "convert" in scope or "audio" in scope
-    scope_covers_republication = "republish" in scope or "redistribute" in scope
+    # No confidential permission documents, references, or terms are stored here.
+    # The user flips this single boolean only after confirming permission.
     return (
-        row.get("authorized") is True
-        and row.get("allow_audio_republication") is True
+        row.get("upload_approved_by_user") is True
         and row.get("us_based_confirmed") is True
-        and bool(reference)
-        and scope_covers_download
-        and scope_covers_audio_conversion
-        and scope_covers_republication
+        and row.get("enabled", True) is True
     )
 
 
@@ -409,6 +403,22 @@ def create_acast_show(row, category):
             file_input = page.locator("input[type=file]")
             if file_input.count():
                 file_input.first.set_input_files(str(cover_path))
+                crop_modal = page.locator(".img-crop-modal.uploader-thumbnail-crop")
+                if crop_modal.count():
+                    crop_ok = crop_modal.get_by_role(
+                        "button", name=re.compile(r"^(OK|Apply|Save|Done)$", re.I)
+                    ).first
+                    if not crop_ok.count():
+                        button_labels = crop_modal.locator("button").evaluate_all(
+                            "els => els.map(b => (b.innerText || b.getAttribute('aria-label') || '').trim())"
+                        )
+                        raise RuntimeError(
+                            "Acast cover crop dialog has no recognised confirmation button: "
+                            + json.dumps(button_labels, ensure_ascii=False)
+                        )
+                    crop_ok.click()
+                    crop_modal.wait_for(state="hidden", timeout=15000)
+                    page.wait_for_timeout(500)
 
             create_button = page.get_by_role("button", name=re.compile(r"Create my new show|Create new show", re.I)).first
             if create_button.count():
@@ -446,6 +456,95 @@ def create_acast_show(row, category):
         state_path.unlink(missing_ok=True)
 
 
+
+def verify_us_headquarters(row):
+    """Return evidence from the publisher's own site, or an empty string."""
+    domains = row.get("domains", [])
+    if isinstance(domains, str):
+        domains = [domains]
+    domain = host((domains or [""])[0])
+    if not domain:
+        return ""
+    if domain in US_CONFIRMED_DOMAINS:
+        return "US publisher domain confirmed by reviewed allow-list."
+    suffix = domain.rsplit(".", 1)[-1].lower()
+    if suffix in {"us", "gov", "edu"}:
+        return "US-specific domain suffix."
+
+    state_codes = {
+        "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+        "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+        "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+        "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+        "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC"
+    }
+    base = "https://" + domain + "/"
+    pages = [
+        base, urllib.parse.urljoin(base, "about"),
+        urllib.parse.urljoin(base, "about-us"),
+        urllib.parse.urljoin(base, "contact"),
+        urllib.parse.urljoin(base, "contact-us"),
+        urllib.parse.urljoin(base, "company"),
+    ]
+
+    def walk(value):
+        if isinstance(value, dict):
+            yield value
+            for child in value.values():
+                yield from walk(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from walk(child)
+
+    for page_url in pages:
+        try:
+            body = fetch(page_url, timeout=12).decode("utf-8", errors="replace")
+        except Exception:
+            continue
+
+        scripts = re.findall(
+            r"<script[^>]*type=[\"']application/ld\\+json[\"'][^>]*>(.*?)</script>",
+            body, re.I | re.S
+        )
+        for script in scripts:
+            try:
+                structured = json.loads(html.unescape(script))
+            except Exception:
+                continue
+            for node in walk(structured):
+                address = node.get("address")
+                if isinstance(address, list):
+                    addresses = address
+                elif isinstance(address, dict):
+                    addresses = [address]
+                else:
+                    addresses = []
+                for item in addresses:
+                    if not isinstance(item, dict):
+                        continue
+                    country = item.get("addressCountry", "")
+                    if isinstance(country, dict):
+                        country = country.get("name", "")
+                    country = clean(country).lower()
+                    if country in {"us", "usa", "united states", "united states of america"}:
+                        return f"Official site structured address identifies United States ({page_url})."
+                    region = clean(item.get("addressRegion", "")).upper()
+                    postal = clean(item.get("postalCode", ""))
+                    if region in state_codes and re.search(r"\\b\\d{5}(?:-\\d{4})?\\b", postal):
+                        return f"Official site structured address includes a US state and ZIP code ({page_url})."
+
+        # Contact/about pages sometimes publish addresses without JSON-LD.
+        if page_url != base:
+            plain = re.sub(r"\\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body)))
+            state_zip = re.search(
+                r"\\b(" + "|".join(sorted(state_codes)) + r")\\s+\\d{5}(?:-\\d{4})?\\b",
+                plain
+            )
+            if state_zip:
+                return f"Official contact/about page lists a US state and ZIP code ({page_url})."
+    return ""
+
+
 def onboard():
     data, rows = read_registry()
     if not DISCOVERY.exists():
@@ -479,6 +578,9 @@ def onboard():
             candidate.get("us_origin_status") == "US_BASED_DOMAIN_SUFFIX_SIGNAL"
             or domain in US_CONFIRMED_DOMAINS
         )
+        us_evidence = verify_us_headquarters(row or {"domains": [domain]}) if not us_confirmed else ""
+        if us_evidence:
+            us_confirmed = True
         if row is None:
             niche = (candidate.get("niches") or ["News"])[0]
             row = {
@@ -486,10 +588,7 @@ def onboard():
                 "domains": [domain],
                 "category": niche,
                 "us_based_confirmed": bool(us_confirmed),
-                "authorized": False,
-                "allow_audio_republication": False,
-                "permission_reference": "",
-                "permission_scope": "",
+                "upload_approved_by_user": False,
                 "enabled": True,
                 "onboarding_status": "PENDING_PERMISSION",
                 "official_feed_url": "",
@@ -514,11 +613,13 @@ def onboard():
             changed = True
             continue
         row["us_based_confirmed"] = True
+        if us_evidence:
+            row["us_hq_evidence"] = us_evidence
 
         if row.get("acast_show_url"):
             if not permitted(row):
-                row["onboarding_status"] = "SHOW_CREATED_PENDING_PERMISSION"
-                print("Existing independent show pending permission:", publisher, row["acast_show_url"])
+                row["onboarding_status"] = "SHOW_CREATED_EMPTY_AWAITING_USER_APPROVAL"
+                print("Existing empty independent show awaiting user approval:", publisher, row["acast_show_url"])
             continue
 
         try:
@@ -539,17 +640,24 @@ def onboard():
             continue
 
         category = row.get("category") or (candidate.get("niches") or ["News"])[0]
-        show_url = create_acast_show(row, category)
+        try:
+            show_url = create_acast_show(row, category)
+        except Exception as exc:
+            row["onboarding_status"] = "SHOW_CREATION_FAILED_RETRY_NEXT_RUN"
+            row["last_show_attempt_at"] = datetime.now(timezone.utc).isoformat()
+            changed = True
+            print("EMPTY SHOW CREATION FAILED; continuing to the next US publisher:", publisher, type(exc).__name__)
+            continue
         row["acast_show_url"] = show_url
         row["acast_created_at"] = datetime.now(timezone.utc).isoformat()
         row["acast_title"] = clean(row.get("acast_title") or f"Independent {publisher} Audio Briefing")
         row["acast_category"] = category
         row["onboarding_status"] = (
-            "SHOW_CREATED_PENDING_PERMISSION" if row.get("official_feed_url")
-            else "SHOW_CREATED_PENDING_FEED_AND_PERMISSION"
+            "SHOW_CREATED_EMPTY_AWAITING_USER_APPROVAL" if row.get("official_feed_url")
+            else "SHOW_CREATED_EMPTY_AWAITING_USER_APPROVAL_AND_FEED"
         )
         changed = True
-        print("EMPTY SHOW CREATED; content publishing remains disabled pending permission:", publisher)
+        print("EMPTY INDEPENDENT SHOW CREATED; no content uploaded; waiting for the user's separate approval:", publisher)
 
     if changed:
         write_registry(data)
@@ -565,7 +673,7 @@ def load_feed_items(feed_url):
 
 def publish_one(row):
     if not permitted(row) or row.get("enabled", True) is not True:
-        print("SKIP: source does not meet the written-permission registry requirements:", row.get("publisher"))
+        print("SKIP: user has not enabled uploads for this publisher:", row.get("publisher"))
         return
     show_url = clean(row.get("acast_show_url"))
     if not show_url:
@@ -698,7 +806,7 @@ def publish_slug(slug):
     _, rows = read_registry()
     matches = [row for row in rows if publisher_slug(row) == slug]
     if slug == "__none__":
-        print("No approved publishers are registered; nothing to publish.")
+        print("No user-approved publishers are registered; nothing to publish.")
         return
     if not matches:
         raise RuntimeError("Publisher slug is not present in publisher_permissions.json.")

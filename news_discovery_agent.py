@@ -46,7 +46,7 @@ KNOWN = {
     "france24.com", "dw.com", "euronews.com", "ua.news", "apnews.com",
     "nytimes.com", "washingtonpost.com", "usatoday.com", "latimes.com",
     "cnbc.com", "yahoo.com", "espn.com", "variety.com", "npr.org",
-    "thehill.com", "politico.com", "axios.com", "newsweek.com",
+    "thehill.com", "politico.com", "axios.com", "newsweek.com", "sportsgambler.com",
 }
 US_MARKET_TLDS = {"com", "org", "net", "us", "gov", "edu", "news", "media", "tv"}
 NICHE_SEARCHES = {
