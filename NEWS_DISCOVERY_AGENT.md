@@ -1,44 +1,87 @@
-# US News Discovery Agent
+# US Niche News Discovery and Acast Autopilot
 
-## What it does
+## Discovery coverage
 
-The scheduled GitHub Actions agent looks for US-market news publishers appearing in current trend coverage, then checks whether the outlet appears to have very little podcast distribution.
+The daily discovery workflow searches the US Google Trends feed and recent Google News US coverage across:
+- Sports
+- Business and economy
+- Technology, AI and cybersecurity
+- Finance and markets
+- Entertainment
+- Health and medicine
+- Science and space
+- Politics and government
+- Education
+- Climate and energy
+- Real estate and housing
+- Transportation and automotive
+- Food, culture and travel
+- US local and regional publishers
 
-It uses public sources and requires no additional API keys:
-- Google Trends US Trending Now RSS.
-- Google News US edition RSS, including recent coverage checks for a watchlist of US local-news publishers.
-- Apple's public iTunes Search API for likely official podcast listings.
-- Publisher homepages to look for explicit podcast/RSS links.
+The report checks Apple's public podcast catalogue and the publisher homepage for a podcast/feed signal. A publisher is labelled LOW when the Apple search finds no more than two likely publisher-owned shows and no podcast link/feed is found on its homepage. This is a discovery heuristic, not proof that the publisher has no podcast on Spotify, YouTube, Acast, or another platform.
 
-The agent runs daily at 06:00 Africa/Nairobi and can also be started manually from GitHub Actions.
+Google News US edition establishes US-market coverage. A .com or .org domain does not prove that a publisher is headquartered in the United States; headquarters/location still needs review before adding a permission record.
 
-## How low podcast presence is judged
+## Schedule
 
-A publisher is marked LOW only when the Apple catalogue search returns no more than two likely publisher-owned podcast listings and the publisher homepage does not expose a podcast link/feed.
+- Discovery: daily at 06:00 Africa/Nairobi.
+- Publisher Acast autopilot: every 30 minutes.
+- Each active publisher gets at most one newest unseen feed item per run.
+- Acast audio encoding timeout: 30 minutes.
+- Each publisher has its own duplicate history in publisher_data/<publisher-slug>/history.json.
 
-This is a discovery signal, not proof that the publisher has no show on Spotify, YouTube, Acast, or another platform. Check the candidate's official site and major directories before onboarding.
+## Acast show creation
 
-Google Trends and Google News US edition establish US-market relevance. The domain filter excludes obvious non-US country-code domains, but does not certify the publisher's headquarters.
+For an eligible publisher, the agent:
+1. Checks the permission registry.
+2. Confirms the publisher appears as a LOW-podcast-presence candidate in the current discovery report.
+3. Uses the publisher's official public RSS/Atom feed, either supplied in the registry or discovered from the publisher homepage.
+4. Creates a separate Acast show through the signed-in Acast dashboard if no show URL is already recorded.
+5. Saves the new show URL and official feed URL in publisher_permissions.json.
+6. Publishes one new eligible item at a time to that publisher's show.
 
-## Permission gate
+Acast's dashboard supports creating a new show from the New show flow with title, summary, categories and copyright information. The Acast Publishing API documented by Acast covers reading shows and creating/updating/deleting episodes, but not creating shows; dashboard automation is therefore used for show creation. A valid ACAST_STORAGE_STATE secret is required. If the session expires or Acast requires an interactive login, the agent stops rather than attempting to bypass a verification or robot challenge.
 
-The agent never downloads source video/audio and never publishes anything. A source-specific publisher workflow is a separate onboarding step.
+## Permission gate — required
 
-Edit publisher_permissions.json only after permission for the intended audio-republication use has been confirmed. Example record:
+The agent does not infer permission from discovery, a publisher appearing in Google News, or an Acast account secret. A publisher is eligible only if its registry entry includes all of:
+- authorized: true
+- allow_audio_republication: true
+- permission_reference: a non-empty reference to the written permission on file
+- permission_scope: describes permission to download, convert to audio, and republish on Acast
+- domains: the official publisher domain(s)
 
-{"publisher":"Example News","domains":["examplenews.com"],"authorized":true,"allow_audio_republication":true,"acast_show_url":"https://open.acast.com/networks/NETWORK_ID/shows/SHOW_ID","official_feed_url":"https://examplenews.com/official-video-or-audio-feed","permission_reference":"Written permission confirmed","notes":"Scope and duration of permission"}
+No show is created and no media is downloaded or published for an outlet without these values. Add an outlet only after its written permission covers the exact use. For a publisher that has not granted permission, leave it out until permission is obtained.
 
-Do not mark a publisher authorized based only on a discovery result. Permission must cover downloading/converting the intended media and publishing the resulting audio to Acast.
+Example registry entry (replace the example values; do not copy it as an actual approval without written permission):
 
-## Acast onboarding
+    {
+      "publisher": "Example US Publisher",
+      "domains": ["example.com"],
+      "category": "Technology",
+      "authorized": true,
+      "allow_audio_republication": true,
+      "permission_reference": "Written permission on file, dated YYYY-MM-DD",
+      "permission_scope": "Download publisher media, convert to MP3, and republish as podcast episodes on our Acast account",
+      "enabled": true,
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Example US Publisher Audio Briefing",
+      "acast_summary": "Audio updates from Example US Publisher, republished with permission."
+    }
 
-Each new publisher needs its own Acast show URL. Acast login secrets allow the existing automation to access the account, but a secret alone does not identify or create a new show.
+The official_feed_url can be left blank if the publisher homepage clearly exposes a public RSS/Atom feed. If the site has no accessible official feed, add its official feed URL manually or leave the publisher disabled. The agent does not use YouTube media, paywalled pages, DRM-protected media, login-only sources, or third-party mirrors to work around access restrictions.
 
-Once a publisher is approved and its Acast show URL plus official source feed/page are recorded, configure a dedicated source workflow using the existing shared Acast publisher. It must:
-- use the publisher's official public source/feed only;
-- take one eligible item per run;
-- keep independent duplicate history per publisher;
-- use the shared 30-minute Acast audio-encoding timeout;
-- verify Acast status is Published before recording the item as complete.
+## Required GitHub secrets
 
-Unavailable media, login challenges, DRM, or access controls are not bypassed.
+The existing Acast browser session secret must be present:
+- ACAST_STORAGE_STATE
+
+The existing ACAST_EMAIL and ACAST_PASSWORD may remain for the other workflows. New-show onboarding specifically uses the saved browser session, and stops if the session is no longer valid.
+
+## Useful workflows
+
+- US Niche News Discovery Agent — daily discovery report.
+- Multi-publisher Acast Autopilot — show onboarding for registry-approved candidates and 30-minute episode publishing.
+
+Manual dispatch of the autopilot defaults to dry-run. Scheduled runs perform live show onboarding and publishing for registry-approved publishers.
