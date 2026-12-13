@@ -51,12 +51,12 @@ jobs:
       - name: Validate automation scripts
         run: |
           python -m py_compile news_discovery_agent.py publisher_acast_agent.py acast_video_publisher.py
-      - name: Create Acast shows for newly discovered, explicitly authorized publishers
+      - name: Create empty independent Acast review shows; content uploads remain permission-gated
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
-          ACAST_DRY_RUN: ${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.dry_run) }}
+          ACAST_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: python publisher_acast_agent.py onboard
       - name: Commit discovered official feeds and newly created show URLs
         run: |
@@ -132,7 +132,7 @@ jobs:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
-          ACAST_DRY_RUN: ${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.dry_run) }}
+          ACAST_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS: "1800"
         run: python publisher_acast_agent.py publish --slug "${{ matrix.slug }}"
       - name: Commit this publisher's confirmed duplicate history
