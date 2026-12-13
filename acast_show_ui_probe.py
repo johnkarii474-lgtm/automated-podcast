@@ -103,14 +103,16 @@ def main():
             page.wait_for_timeout(350)
             language.fill("English")
             page.wait_for_timeout(700)
-            visible_language_options = page.locator('[role="option"]:visible')
-            print("LANGUAGE_OPTIONS_VISIBLE_AFTER_SEARCH:", json.dumps(visible_language_options.all_inner_texts(), ensure_ascii=False))
-            english = visible_language_options.filter(has_text=__import__("re").compile(r"\bEnglish\b", __import__("re").I))
-            print("ENGLISH_MATCH_COUNT:", english.count())
-            if english.count():
-                english.first.click()
-            print("LANGUAGE_SELECTED_TEXT:", page.locator("#lang").locator("xpath=../..").inner_text())
-            page.wait_for_timeout(1000)
+            print("LANGUAGE_INPUT_VALUE:", language.input_value())
+            english_text = page.get_by_text("English", exact=True)
+            print("ENGLISH_TEXT_COUNT:", english_text.count())
+            for idx in range(min(english_text.count(), 5)):
+                item = english_text.nth(idx)
+                print("ENGLISH_TEXT_ITEM:", idx, "visible=", item.is_visible(), "html=", item.evaluate("(el) => el.outerHTML"), "parent=", item.evaluate("(el) => el.parentElement ? el.parentElement.outerHTML.slice(0,900) : ''"))
+            option_html = page.locator('[role="option"]').evaluate_all("(els) => els.map(el => ({text:el.innerText, html:el.outerHTML.slice(0,700), rect:(() => {const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})(), display:getComputedStyle(el).display, visibility:getComputedStyle(el).visibility}))")
+            print("ALL_OPTION_DOM:", json.dumps(option_html, ensure_ascii=False))
+            print("LANG_SELECTOR_HTML:", language.locator("xpath=../..").evaluate("(el) => el.outerHTML.slice(0,2400)"))
+            print("LANGUAGE_SELECTED_TEXT:", language.locator("xpath=../..").inner_text())            page.wait_for_timeout(1000)
             create = page.locator("button").filter(has_text=__import__("re").compile("Create my new show", __import__("re").I)).last
             print("FORM_CREATE_BUTTON_COUNT:", create.count())
             if create.count():
