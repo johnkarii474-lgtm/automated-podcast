@@ -1,0 +1,7 @@
+User-approved one-time live operation, 2026-12-13:
+- Update the existing verified Acast show only.
+- Set the show title to exactly: The New York Times
+- Remove the invented independent/non-affiliation show summary wording.
+- Use the public New York Times The Daily audio RSS feed for the first episode.
+- Publish no more than one newest unseen audio episode.
+- Do not create a duplicate show or change the Acast account owner identity.
