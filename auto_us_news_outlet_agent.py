@@ -213,7 +213,17 @@ def collect_observations():
         row["article_urls"] = list(dict.fromkeys(row["article_urls"]))[:20]
         row["score"] = len(row["categories"]) * 10 + len(row["headlines"]) + len(row["trend_topics"]) * 12
         output.append(row)
-    output.sort(key=lambda x: (x["score"], len(x["headlines"])), reverse=True)
+    # Give active local outlets a fair chance in the low-podcast scan;
+    # otherwise large national networks dominate the first candidate page.
+    local_domains = {domain for _, domain in LOCAL_OUTLETS}
+    output.sort(
+        key=lambda x: (
+            x["domain"] in local_domains,
+            x["score"],
+            len(x["headlines"]),
+        ),
+        reverse=True,
+    )
     return output, feed_counts
 
 
