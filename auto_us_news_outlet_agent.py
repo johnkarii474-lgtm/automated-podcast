@@ -12,7 +12,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -190,7 +190,7 @@ def collect_observations():
         feed_counts["TRENDING_NOW"] = 0
         print("Trends feed failed", type(exc).__name__, str(exc)[:120])
 
-    since = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
     local_count = 0
     for name, domain in LOCAL_OUTLETS:
         query = urllib.parse.urlencode({"q": "site:" + domain + " after:" + since,
@@ -632,29 +632,72 @@ def discover():
     report_dir.mkdir(parents=True, exist_ok=True)
     selected = None
     checked = 0
+    screening_results = []
+    screening_counts = {
+        "skipped_existing_or_blocked": 0,
+        "insufficient_recent_coverage": 0,
+        "apple_lookup_unavailable": 0,
+        "homepage_unavailable": 0,
+        "not_verified_us_based": 0,
+        "podcast_presence_not_low": 0,
+        "no_official_recurring_media_source": 0,
+        "qualified": 0,
+    }
 
     for candidate in observed[:35]:
         domain, publisher = candidate["domain"], candidate["publisher"]
+        result = {"publisher": publisher, "domain": domain, "status": ""}
         if domain in SKIP_DOMAINS or domain in known or blocked(publisher, domain):
+            screening_counts["skipped_existing_or_blocked"] += 1
             continue
         if len(candidate["headlines"]) < 2 and not candidate["trend_topics"]:
+            screening_counts["insufficient_recent_coverage"] += 1
+            result["status"] = "insufficient_recent_coverage"
+            screening_results.append(result)
             continue
         try:
             apple = apple_search(publisher)
         except Exception as exc:
+            screening_counts["apple_lookup_unavailable"] += 1
+            result["status"] = "apple_lookup_unavailable_" + type(exc).__name__
+            screening_results.append(result)
             print("Apple Podcasts lookup unavailable for", publisher, type(exc).__name__)
             continue
         checked += 1
         time.sleep(0.4)
         homepage = inspect_homepage(domain)
-        if not homepage["checked"] or not homepage.get("us_verified"):
+        if not homepage["checked"]:
+            screening_counts["homepage_unavailable"] += 1
+            result["status"] = "homepage_unavailable"
+            screening_results.append(result)
+            continue
+        if not homepage.get("us_verified"):
+            screening_counts["not_verified_us_based"] += 1
+            result["status"] = "not_verified_us_based"
+            result["us_evidence"] = homepage.get("us_evidence", "")
+            screening_results.append(result)
             print("Skipping publisher without verified US location:", publisher, domain)
             continue
         if homepage["podcast"] or len(apple) > 2:
+            screening_counts["podcast_presence_not_low"] += 1
+            result["status"] = "podcast_presence_not_low"
+            result["apple_podcast_count"] = len(apple)
+            result["homepage_podcast_signal"] = homepage["podcast"]
+            screening_results.append(result)
             continue
         media = detect_source(homepage, candidate)
         if not media:
+            screening_counts["no_official_recurring_media_source"] += 1
+            result["status"] = "no_official_recurring_media_source"
+            result["homepage_video_links_found"] = len(homepage.get("videos", []))
+            result["homepage_feed_links_found"] = len(homepage.get("feeds", []))
+            screening_results.append(result)
             continue
+        screening_counts["qualified"] += 1
+        result["status"] = "qualified"
+        result["media_type"] = media["type"]
+        result["media_source"] = media["url"]
+        screening_results.append(result)
         selected = dict(candidate)
         selected.update({
             "slug": slug(domain.replace(".", "-")),
@@ -663,6 +706,7 @@ def discover():
             "apple_matches": apple[:5],
             "source_type": media["type"],
             "source_url": media["url"],
+            "us_location_evidence": homepage.get("us_evidence", ""),
         })
         break
 
@@ -707,6 +751,8 @@ def discover():
         "feed_counts": counts,
         "unique_publishers_observed": len(observed),
         "apple_podcast_checks": checked,
+        "screening_counts": screening_counts,
+        "screening_results": screening_results[:35],
         "selected_candidate": selected,
         "selected_and_created": created,
         "auto_create_enabled": create_enabled,
@@ -719,6 +765,7 @@ def discover():
         "Generated: " + report["generated_at"],
         "US publishers observed: " + str(len(observed)),
         "Apple podcast checks: " + str(checked),
+        "Screening outcome counts: " + json.dumps(screening_counts, ensure_ascii=False),
         "Active Acast shows: " + str(len(registry["publishers"])),
         "",
     ]
