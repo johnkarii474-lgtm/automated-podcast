@@ -31,7 +31,9 @@ def main():
                     })
                 except Exception:
                     continue
-            print("EXISTING_SHOW_LINKS:", json.dumps(existing, ensure_ascii=False))
+            print("EXISTING_SHOW_COUNT:", len(existing))
+            for item in existing:
+                print("EXISTING_SHOW:", item["title"], item["href"])
             new_show = page.get_by_text("New show", exact=True)
             if not new_show.count():
                 new_show = page.get_by_role("button", name="New show")
@@ -84,17 +86,35 @@ def main():
                 text: clean(document.body.innerText).slice(0, 3500), fields, buttons};
             }""")
             print("CREATE_FORM_INSPECTION:", json.dumps(info, ensure_ascii=False))
-            combo = page.locator('input[role="combobox"]')
-            if combo.count():
-                combo.first.fill("News")
-                page.wait_for_timeout(1000)
-                print("CATEGORY_OPTIONS:", json.dumps(page.locator('[role="option"]').all_inner_texts(), ensure_ascii=False))
-                print("CATEGORY_DROPDOWN_TEXT:", page.locator("body").inner_text()[-1800:])
+            page.locator("#title").fill("Agent Form Validation Only")
+            page.locator('input[data-testid="alias-input"]').fill("agent-form-validation-only")
+            page.locator('.ql-editor[contenteditable="true"]').fill("Read-only validation of the Acast show form. This form will not be submitted.")
+            category = page.locator(".ant-tree-select input[role='combobox']")
+            category.fill("News")
+            page.wait_for_timeout(700)
+            print("CATEGORY_OPTIONS:", json.dumps(page.locator('[role="option"]').all_inner_texts(), ensure_ascii=False))
+            news_option = page.get_by_text("News", exact=True)
+            if news_option.count():
+                news_option.last.click()
+            page.wait_for_timeout(350)
             language = page.locator("#lang")
-            if language.count():
-                language.fill("English")
-                page.wait_for_timeout(800)
-                print("LANGUAGE_OPTIONS:", json.dumps(page.locator('[role="option"]').all_inner_texts(), ensure_ascii=False))
+            language.fill("English")
+            page.wait_for_timeout(800)
+            print("LANGUAGE_OPTIONS:", json.dumps(page.locator('[role="option"]').all_inner_texts(), ensure_ascii=False))
+            english_option = page.locator('[role="option"]').filter(has_text=__import__("re").compile(r"^en$", __import__("re").I))
+            if english_option.count():
+                english_option.first.click()
+            else:
+                english_text = page.get_by_text("English", exact=True)
+                if english_text.count():
+                    english_text.last.click()
+            page.wait_for_timeout(1000)
+            create = page.locator("button").filter(has_text=__import__("re").compile("Create my new show", __import__("re").I)).last
+            print("FORM_CREATE_BUTTON_COUNT:", create.count())
+            if create.count():
+                print("FORM_CREATE_BUTTON_VISIBLE:", create.is_visible())
+                print("FORM_CREATE_BUTTON_ENABLED:", create.is_enabled())
+            print("FORM_AFTER_REQUIRED_FIELDS:", page.locator("body").inner_text()[-1800:])
             context.close()
         finally:
             browser.close()
