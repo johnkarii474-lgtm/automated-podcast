@@ -41,6 +41,12 @@ KNOWN = {
     "bjpenn.com", "bloodyelbow.com", "mmamania.com", "dunkingwithwolves.com",
     "knup.com", "sportsbook.fanduel.com", "sherdog.com", "talksport.com",
     "mmafighting.com", "ufc.com",
+    # Established or non-US publishers are not targets for the low-presence shortlist.
+    "bbc.com", "bbc.co.uk", "reuters.com", "theguardian.com", "aljazeera.com",
+    "france24.com", "dw.com", "euronews.com", "ua.news", "apnews.com",
+    "nytimes.com", "washingtonpost.com", "usatoday.com", "latimes.com",
+    "cnbc.com", "yahoo.com", "espn.com", "variety.com", "npr.org",
+    "thehill.com", "politico.com", "axios.com", "newsweek.com",
 }
 US_MARKET_TLDS = {"com", "org", "net", "us", "gov", "edu", "news", "media", "tv"}
 NICHE_SEARCHES = {
@@ -354,6 +360,10 @@ def run():
             "trend_topic_count": len(row["topics"]),
             "article_count": len(row["stories"]),
             "niches": sorted(row["niches"]),
+            "us_origin_status": (
+                "US_BASED_DOMAIN_SUFFIX_SIGNAL" if row["domain"].rsplit(".", 1)[-1].lower() in {"us", "gov", "edu"}
+                else "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED"
+            ),
             "trend_score": len(row["topics"]) * 10 + len(row["stories"]) + len(row["niches"]) * 3,
             "article_urls": sorted(row["urls"])[:10],
         })
@@ -466,6 +476,7 @@ def run():
             "- Trend score: " + str(row["trend_score"]) + "; trending topics: " + str(row["trend_topic_count"]) + "; stories: " + str(row["article_count"]),
             "- Topics: " + (", ".join(row["trend_topics"][:6]) or "US top stories"),
             "- Niches: " + (", ".join(row.get("niches", [])) or "general"),
+            "- US origin: " + row.get("us_origin_status", "UNVERIFIED"),
             "- Discovery basis: " + row["discovery_type"],
             "- Podcast presence: " + row["podcast_presence"] + "; Apple matches: " + str(row["apple_podcast_count"]),
             "- Publisher homepage podcast signal: " + str(row["homepage_podcast_signal"]),
