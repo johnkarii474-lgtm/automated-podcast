@@ -78,12 +78,17 @@ def write_registry(data):
 def permitted(row):
     reference = clean(row.get("permission_reference"))
     scope = clean(row.get("permission_scope")).lower()
+    scope_covers_download = "download" in scope
+    scope_covers_audio_conversion = "convert" in scope or "audio" in scope
+    scope_covers_republication = "republish" in scope or "redistribute" in scope
     return (
         row.get("authorized") is True
         and row.get("allow_audio_republication") is True
         and row.get("us_based_confirmed") is True
         and bool(reference)
-        and ("download" in scope or "audio" in scope or "republish" in scope)
+        and scope_covers_download
+        and scope_covers_audio_conversion
+        and scope_covers_republication
     )
 
 
