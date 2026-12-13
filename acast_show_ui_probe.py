@@ -92,7 +92,8 @@ def main():
             category = page.locator(".ant-tree-select input[role='combobox']")
             category.fill("News")
             page.wait_for_timeout(700)
-            print("CATEGORY_OPTIONS:", json.dumps(page.locator('[role="option"]').all_inner_texts(), ensure_ascii=False))
+            category_options = page.locator('[role="option"]:visible').all_inner_texts()
+            print("CATEGORY_OPTIONS_JOINED:", " || ".join(str(x).strip() for x in category_options))
             news_option = page.get_by_text("News", exact=True)
             if news_option.count():
                 news_option.last.click()
