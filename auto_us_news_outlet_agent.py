@@ -244,9 +244,66 @@ def apple_search(name):
         if key in seen:
             continue
         seen.add(key)
-        found.append({"title": item.get("collectionName", ""), "artist": item.get("artistName", ""),
-                      "url": item.get("collectionViewUrl", ""), "score": round(score, 2)})
+        found.append({
+            "title": item.get("collectionName", ""),
+            "artist": item.get("artistName", ""),
+            "url": item.get("collectionViewUrl", ""),
+            "feed_url": item.get("feedUrl", ""),
+            "release_date": item.get("releaseDate", ""),
+            "track_count": item.get("trackCount"),
+            "score": round(score, 2),
+        })
     return found
+
+
+def apple_podcast_activity(matches, inactive_days=180):
+    """Return active and stale Apple matches using latest release date, not show age."""
+    now = datetime.now(timezone.utc)
+    active, stale, unknown = [], [], []
+    for item in matches:
+        value = str(item.get("release_date") or "").strip()
+        try:
+            released = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if released.tzinfo is None:
+                released = released.replace(tzinfo=timezone.utc)
+            if (now - released.astimezone(timezone.utc)).days <= inactive_days:
+                active.append(item)
+            else:
+                stale.append(item)
+        except Exception:
+            unknown.append(item)
+    return active, stale, unknown
+
+
+def podcast_feed_is_recent(feed_url, recent_days=180):
+    """Check a publisher-linked RSS feed for actual recent audio episodes."""
+    try:
+        root = get_xml(feed_url)
+    except Exception:
+        return False
+    now = datetime.now(timezone.utc)
+    for item in descendants(root, "item")[:100]:
+        has_audio = False
+        for node in item.iter():
+            if lname(node.tag) not in {"enclosure", "content"}:
+                continue
+            url = node.attrib.get("url") or node.attrib.get("href") or ""
+            mime = (node.attrib.get("type") or "").lower()
+            if mime.startswith("audio/") or re.search(r"\.(mp3|m4a|aac|wav)(?:$|[?#])", url, re.I):
+                has_audio = True
+                break
+        if not has_audio:
+            continue
+        date = first_text(item, "pubDate") or first_text(item, "published") or first_text(item, "updated")
+        try:
+            released = email.utils.parsedate_to_datetime(date)
+            if released.tzinfo is None:
+                released = released.replace(tzinfo=timezone.utc)
+            if (now - released.astimezone(timezone.utc)).days <= recent_days:
+                return True
+        except Exception:
+            continue
+    return False
 
 
 US_STATE_NAMES = (
@@ -385,12 +442,29 @@ def inspect_homepage(domain):
             except Exception:
                 continue
 
-    podcast_signal = bool(re.search(r"\bpodcasts?\b", clean(body[:350_000]), re.I))
+    # Only count explicit podcast links/feeds; an incidental word in article
+    # text, tags or an old post should not disqualify an otherwise low-presence outlet.
+    podcast_links = list(dict.fromkeys(
+        url for url in feeds if re.search(r"podcast|audio", url, re.I)
+    ))
+    for attrs, inner in re.findall(r"<a\b([^>]*)>(.*?)</a>", body, re.I | re.S):
+        href = re.search(r'href\s*=\s*["\']([^"\']+)', attrs, re.I)
+        label = clean(re.sub(r"<[^>]+>", " ", inner))
+        if href and "podcast" in (href.group(1) + " " + label).lower():
+            podcast_links.append(urllib.parse.urljoin(final_url, html.unescape(href.group(1))))
+    structured_podcast = bool(re.search(
+        r'"@type"\s*:\s*"(?:PodcastSeries|PodcastEpisode)"', body, re.I
+    ))
+    podcast_links = list(dict.fromkeys(podcast_links))[:20]
+    active_podcast_feed = any(podcast_feed_is_recent(url) for url in podcast_links)
+    podcast_signal = bool(podcast_links) or structured_podcast
     return {
         "checked": True,
         "us_verified": us_verified,
         "us_evidence": us_evidence,
         "podcast": podcast_signal,
+        "podcast_links": podcast_links,
+        "active_podcast_feed": active_podcast_feed,
         "videos": list(dict.fromkeys(videos))[:20],
         "feeds": list(dict.fromkeys(feeds))[:20],
         "error": "",
@@ -702,11 +776,19 @@ def discover():
             screening_results.append(result)
             print("Skipping publisher without verified US location:", publisher, domain)
             continue
-        if homepage["podcast"] or len(apple) > 2:
+        active_apple, stale_apple, unknown_apple = apple_podcast_activity(apple)
+        active_feed = homepage.get("active_podcast_feed", False)
+        # One or two stale/rare listings can still be considered very low presence.
+        # A recently updated Apple show or a publisher-linked live audio feed disqualifies.
+        if len(apple) > 2 or active_apple or active_feed:
             screening_counts["podcast_presence_not_low"] += 1
             result["status"] = "podcast_presence_not_low"
             result["apple_podcast_count"] = len(apple)
-            result["homepage_podcast_signal"] = homepage["podcast"]
+            result["active_apple_podcast_count"] = len(active_apple)
+            result["stale_apple_podcast_count"] = len(stale_apple)
+            result["undated_apple_podcast_count"] = len(unknown_apple)
+            result["active_podcast_feed"] = active_feed
+            result["homepage_podcast_links"] = homepage.get("podcast_links", [])[:5]
             screening_results.append(result)
             continue
         media = detect_source(homepage, candidate)
@@ -727,6 +809,8 @@ def discover():
             "slug": slug(domain.replace(".", "-")),
             "niche": choose_niche(candidate),
             "apple_podcast_count": len(apple),
+            "active_apple_podcast_count": len(active_apple),
+            "stale_apple_podcast_count": len(stale_apple),
             "apple_matches": apple[:5],
             "source_type": media["type"],
             "source_url": media["url"],
