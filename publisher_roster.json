@@ -1,9 +1,9 @@
 {
   "version": 2,
   "purpose": "Curated high-traction first wave from the user's 112-publication list.",
-  "selection_note": "Only the priority publishers below are in the active show-creation queue. All remaining supplied publications are kept under review_later and are not scheduled for show creation.",
+  "selection_note": "The 12 priority publishers are the active show-creation queue. The remaining 100 supplied publishers stay under review_later and are not scheduled for show creation yet. All 112 carry the user's permission confirmation; a publisher begins 30-minute posting only after its Acast show exists and an official public feed is available.",
   "daily_limit": 1,
-  "uploads_disabled_by_default": true,
+  "uploads_disabled_by_default": false,
   "publishers": [
     {
       "publisher": "The New York Times",
@@ -12,7 +12,7 @@
       "priority_rank": 1,
       "priority_reason": "Highest measured weekly online usage among the listed titles (13%) and a proven mass-market news-podcast format.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "Politico",
@@ -21,7 +21,7 @@
       "priority_rank": 2,
       "priority_reason": "Strong U.S. online news usage (9%) and timely politics/policy coverage.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "CNBC",
@@ -30,7 +30,7 @@
       "priority_rank": 3,
       "priority_reason": "Strong business-news recognition; business podcasts had 11.4% U.S. reach.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "The Washington Post",
@@ -39,7 +39,7 @@
       "priority_rank": 4,
       "priority_reason": "High U.S. online news usage (8%) and broad national reporting.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "USA Today",
@@ -48,7 +48,7 @@
       "priority_rank": 5,
       "priority_reason": "Broad national consumer reach (7% weekly online usage).",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "The Athletic",
@@ -57,7 +57,7 @@
       "priority_rank": 6,
       "priority_reason": "Focused sports readership; sports podcasts reached 18.5% of U.S. podcast listeners.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "Forbes",
@@ -66,7 +66,7 @@
       "priority_rank": 7,
       "priority_reason": "Business, markets, wealth and entrepreneurship coverage in a category with strong podcast reach.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "Vox",
@@ -75,7 +75,7 @@
       "priority_rank": 8,
       "priority_reason": "Strong explainers brand; Vox Media ranked among the top U.S. podcast publishers.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "People",
@@ -84,7 +84,7 @@
       "priority_rank": 9,
       "priority_reason": "Broad celebrity and human-interest appeal with frequent shareable topics.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "The Verge",
@@ -93,7 +93,7 @@
       "priority_rank": 10,
       "priority_reason": "Distinctive technology audience; useful niche reach rather than mass-market volume.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "Rolling Stone",
@@ -102,7 +102,7 @@
       "priority_rank": 11,
       "priority_reason": "Recognisable music and culture coverage with recurring fandom.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     },
     {
       "publisher": "National Geographic",
@@ -111,7 +111,7 @@
       "priority_rank": 12,
       "priority_reason": "Highly recognisable science, nature and discovery brand with evergreen subject matter.",
       "show_requested_by_user": true,
-      "upload_approved_by_user": false
+      "upload_approved_by_user": true
     }
   ],
   "review_later": [
@@ -120,7 +120,7 @@
       "domain": "wsj.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -128,7 +128,7 @@
       "domain": "latimes.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -136,7 +136,7 @@
       "domain": "nypost.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -144,7 +144,7 @@
       "domain": "chicagotribune.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -152,7 +152,7 @@
       "domain": "bostonglobe.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -160,7 +160,7 @@
       "domain": "miamiherald.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -168,7 +168,7 @@
       "domain": "dallasnews.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -176,7 +176,7 @@
       "domain": "houstonchronicle.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -184,7 +184,7 @@
       "domain": "sfchronicle.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -192,7 +192,7 @@
       "domain": "inquirer.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -200,7 +200,7 @@
       "domain": "seattletimes.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -208,7 +208,7 @@
       "domain": "startribune.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -216,7 +216,7 @@
       "domain": "time.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -224,7 +224,7 @@
       "domain": "newsweek.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -232,7 +232,7 @@
       "domain": "newyorker.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -240,7 +240,7 @@
       "domain": "theatlantic.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -248,7 +248,7 @@
       "domain": "harpers.org",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -256,7 +256,7 @@
       "domain": "nymag.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -264,7 +264,7 @@
       "domain": "motherjones.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -272,7 +272,7 @@
       "domain": "nationalreview.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -280,7 +280,7 @@
       "domain": "thenation.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -288,7 +288,7 @@
       "domain": "axios.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -296,7 +296,7 @@
       "domain": "slate.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -304,7 +304,7 @@
       "domain": "thedailybeast.com",
       "category": "news",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -312,7 +312,7 @@
       "domain": "usmagazine.com",
       "category": "entertainment",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -320,7 +320,7 @@
       "domain": "ew.com",
       "category": "entertainment",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -328,7 +328,7 @@
       "domain": "vanityfair.com",
       "category": "entertainment",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -336,7 +336,7 @@
       "domain": "billboard.com",
       "category": "entertainment",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -344,7 +344,7 @@
       "domain": "variety.com",
       "category": "entertainment",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -352,7 +352,7 @@
       "domain": "hollywoodreporter.com",
       "category": "entertainment",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -360,7 +360,7 @@
       "domain": "fortune.com",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -368,7 +368,7 @@
       "domain": "bloomberg.com",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -376,7 +376,7 @@
       "domain": "barrons.com",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -384,7 +384,7 @@
       "domain": "fastcompany.com",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -392,7 +392,7 @@
       "domain": "inc.com",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -400,7 +400,7 @@
       "domain": "entrepreneur.com",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -408,7 +408,7 @@
       "domain": "hbr.org",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -416,7 +416,7 @@
       "domain": "businessinsider.com",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -424,7 +424,7 @@
       "domain": "marketwatch.com",
       "category": "business",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -432,7 +432,7 @@
       "domain": "wired.com",
       "category": "technology",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -440,7 +440,7 @@
       "domain": "technologyreview.com",
       "category": "technology",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -448,7 +448,7 @@
       "domain": "techcrunch.com",
       "category": "technology",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -456,7 +456,7 @@
       "domain": "arstechnica.com",
       "category": "technology",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -464,7 +464,7 @@
       "domain": "cnet.com",
       "category": "technology",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -472,7 +472,7 @@
       "domain": "pcmag.com",
       "category": "technology",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -480,7 +480,7 @@
       "domain": "mashable.com",
       "category": "technology",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -488,7 +488,7 @@
       "domain": "gizmodo.com",
       "category": "technology",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -496,7 +496,7 @@
       "domain": "bhg.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -504,7 +504,7 @@
       "domain": "goodhousekeeping.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -512,7 +512,7 @@
       "domain": "marthastewart.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -520,7 +520,7 @@
       "domain": "realsimple.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -528,7 +528,7 @@
       "domain": "architecturaldigest.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -536,7 +536,7 @@
       "domain": "housebeautiful.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -544,7 +544,7 @@
       "domain": "southernliving.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -552,7 +552,7 @@
       "domain": "hgtv.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -560,7 +560,7 @@
       "domain": "vogue.com",
       "category": "fashion",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -568,7 +568,7 @@
       "domain": "harpersbazaar.com",
       "category": "fashion",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -576,7 +576,7 @@
       "domain": "elle.com",
       "category": "fashion",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -584,7 +584,7 @@
       "domain": "cosmopolitan.com",
       "category": "fashion",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -592,7 +592,7 @@
       "domain": "glamour.com",
       "category": "fashion",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -600,7 +600,7 @@
       "domain": "allure.com",
       "category": "fashion",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -608,7 +608,7 @@
       "domain": "gq.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -616,7 +616,7 @@
       "domain": "esquire.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -624,7 +624,7 @@
       "domain": "menshealth.com",
       "category": "health",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -632,7 +632,7 @@
       "domain": "womenshealthmag.com",
       "category": "health",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -640,7 +640,7 @@
       "domain": "shape.com",
       "category": "health",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -648,7 +648,7 @@
       "domain": "prevention.com",
       "category": "health",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -656,7 +656,7 @@
       "domain": "self.com",
       "category": "health",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -664,7 +664,7 @@
       "domain": "foodandwine.com",
       "category": "food",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -672,7 +672,7 @@
       "domain": "bonappetit.com",
       "category": "food",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -680,7 +680,7 @@
       "domain": "cookinglight.com",
       "category": "food",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -688,7 +688,7 @@
       "domain": "tasteofhome.com",
       "category": "food",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -696,7 +696,7 @@
       "domain": "delish.com",
       "category": "food",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -704,7 +704,7 @@
       "domain": "eater.com",
       "category": "food",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -712,7 +712,7 @@
       "domain": "travelandleisure.com",
       "category": "travel",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -720,7 +720,7 @@
       "domain": "cntraveler.com",
       "category": "travel",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -728,7 +728,7 @@
       "domain": "smithsonianmag.com",
       "category": "science",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -736,7 +736,7 @@
       "domain": "scientificamerican.com",
       "category": "science",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -744,7 +744,7 @@
       "domain": "popsci.com",
       "category": "science",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -752,7 +752,7 @@
       "domain": "popularmechanics.com",
       "category": "science",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -760,7 +760,7 @@
       "domain": "discovermagazine.com",
       "category": "science",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -768,7 +768,7 @@
       "domain": "psychologytoday.com",
       "category": "health",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -776,7 +776,7 @@
       "domain": "consumerreports.org",
       "category": "consumer",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -784,7 +784,7 @@
       "domain": "si.com",
       "category": "sports",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -792,7 +792,7 @@
       "domain": "espn.com",
       "category": "sports",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -800,7 +800,7 @@
       "domain": "bleacherreport.com",
       "category": "sports",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -808,7 +808,7 @@
       "domain": "fieldandstream.com",
       "category": "sports",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -816,7 +816,7 @@
       "domain": "outdoorlife.com",
       "category": "sports",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -824,7 +824,7 @@
       "domain": "runnersworld.com",
       "category": "sports",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -832,7 +832,7 @@
       "domain": "caranddriver.com",
       "category": "automotive",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -840,7 +840,7 @@
       "domain": "motortrend.com",
       "category": "automotive",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -848,7 +848,7 @@
       "domain": "roadandtrack.com",
       "category": "automotive",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -856,7 +856,7 @@
       "domain": "aarp.org",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -864,7 +864,7 @@
       "domain": "rd.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -872,7 +872,7 @@
       "domain": "parents.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -880,7 +880,7 @@
       "domain": "essence.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -888,7 +888,7 @@
       "domain": "ebony.com",
       "category": "lifestyle",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -896,7 +896,7 @@
       "domain": "nejm.org",
       "category": "health",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -904,7 +904,7 @@
       "domain": "jamanetwork.com",
       "category": "health",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     },
     {
@@ -912,8 +912,13 @@
       "domain": "science.org",
       "category": "science",
       "show_requested_by_user": false,
-      "upload_approved_by_user": false,
+      "upload_approved_by_user": true,
       "queue_status": "REVIEW_LATER_NOT_SCHEDULED"
     }
-  ]
+  ],
+  "permission_confirmation": {
+    "confirmed_by_user": true,
+    "scope": "The user confirms permission for all 112 publishers in this supplied roster to have eligible publisher content posted to their independent Acast shows.",
+    "confidential_permission_documents_or_terms_stored": false
+  }
 }
