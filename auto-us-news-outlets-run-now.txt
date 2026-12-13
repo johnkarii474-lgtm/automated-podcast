@@ -1,1 +1,1 @@
-One-time initial launch trigger for autonomous US niche-news outlet discovery.
+Second controlled launch using local-outlet prioritisation, verified US location checks and Acast form fixes.
