@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Create and reconcile one cron-job.org 30-minute trigger per verified Acast show.
 
+This file is watched by the onboarding workflow for cron provisioning.
+
 Secrets are read only from the runner environment:
   CRONJOB_API_KEY        cron-job.org API bearer key
   ACTIONS_DISPATCH_TOKEN fine-grained GitHub token with Actions: write on this repo
