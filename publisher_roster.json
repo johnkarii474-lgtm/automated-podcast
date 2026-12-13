@@ -1,0 +1,792 @@
+{
+  "version": 1,
+  "purpose": "User-named U.S. publisher roster for empty independent Acast show creation and morning review.",
+  "show_creation_only": true,
+  "user_upload_approval_default": false,
+  "publishers": [
+    {
+      "publisher": "The New York Times",
+      "domain": "nytimes.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Wall Street Journal",
+      "domain": "wsj.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Washington Post",
+      "domain": "washingtonpost.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "USA Today",
+      "domain": "usatoday.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Los Angeles Times",
+      "domain": "latimes.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "New York Post",
+      "domain": "nypost.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Chicago Tribune",
+      "domain": "chicagotribune.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Boston Globe",
+      "domain": "bostonglobe.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Miami Herald",
+      "domain": "miamiherald.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Dallas Morning News",
+      "domain": "dallasnews.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Houston Chronicle",
+      "domain": "houstonchronicle.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "San Francisco Chronicle",
+      "domain": "sfchronicle.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Philadelphia Inquirer",
+      "domain": "inquirer.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Seattle Times",
+      "domain": "seattletimes.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Star Tribune",
+      "domain": "startribune.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Time",
+      "domain": "time.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Newsweek",
+      "domain": "newsweek.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The New Yorker",
+      "domain": "newyorker.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Atlantic",
+      "domain": "theatlantic.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Harper's Magazine",
+      "domain": "harpers.org",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "New York Magazine",
+      "domain": "nymag.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Mother Jones",
+      "domain": "motherjones.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "National Review",
+      "domain": "nationalreview.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Nation",
+      "domain": "thenation.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Politico",
+      "domain": "politico.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Axios",
+      "domain": "axios.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Vox",
+      "domain": "vox.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Slate",
+      "domain": "slate.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Daily Beast",
+      "domain": "thedailybeast.com",
+      "category": "news",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "People",
+      "domain": "people.com",
+      "category": "entertainment",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Us Weekly",
+      "domain": "usmagazine.com",
+      "category": "entertainment",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Entertainment Weekly",
+      "domain": "ew.com",
+      "category": "entertainment",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Vanity Fair",
+      "domain": "vanityfair.com",
+      "category": "entertainment",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Rolling Stone",
+      "domain": "rollingstone.com",
+      "category": "entertainment",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Billboard",
+      "domain": "billboard.com",
+      "category": "entertainment",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Variety",
+      "domain": "variety.com",
+      "category": "entertainment",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Hollywood Reporter",
+      "domain": "hollywoodreporter.com",
+      "category": "entertainment",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Forbes",
+      "domain": "forbes.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Fortune",
+      "domain": "fortune.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Bloomberg Businessweek",
+      "domain": "bloomberg.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Barron's",
+      "domain": "barrons.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Fast Company",
+      "domain": "fastcompany.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Inc.",
+      "domain": "inc.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Entrepreneur",
+      "domain": "entrepreneur.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Harvard Business Review",
+      "domain": "hbr.org",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Business Insider",
+      "domain": "businessinsider.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "CNBC",
+      "domain": "cnbc.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "MarketWatch",
+      "domain": "marketwatch.com",
+      "category": "business",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Wired",
+      "domain": "wired.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "MIT Technology Review",
+      "domain": "technologyreview.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Verge",
+      "domain": "theverge.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "TechCrunch",
+      "domain": "techcrunch.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Ars Technica",
+      "domain": "arstechnica.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "CNET",
+      "domain": "cnet.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "PCMag",
+      "domain": "pcmag.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Mashable",
+      "domain": "mashable.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Gizmodo",
+      "domain": "gizmodo.com",
+      "category": "technology",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Better Homes & Gardens",
+      "domain": "bhg.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Good Housekeeping",
+      "domain": "goodhousekeeping.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Martha Stewart Living",
+      "domain": "marthastewart.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Real Simple",
+      "domain": "realsimple.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Architectural Digest",
+      "domain": "architecturaldigest.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "House Beautiful",
+      "domain": "housebeautiful.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Southern Living",
+      "domain": "southernliving.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "HGTV Magazine",
+      "domain": "hgtv.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Vogue",
+      "domain": "vogue.com",
+      "category": "fashion",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Harper's Bazaar",
+      "domain": "harpersbazaar.com",
+      "category": "fashion",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Elle",
+      "domain": "elle.com",
+      "category": "fashion",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Cosmopolitan",
+      "domain": "cosmopolitan.com",
+      "category": "fashion",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Glamour",
+      "domain": "glamour.com",
+      "category": "fashion",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Allure",
+      "domain": "allure.com",
+      "category": "fashion",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "GQ",
+      "domain": "gq.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Esquire",
+      "domain": "esquire.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Men's Health",
+      "domain": "menshealth.com",
+      "category": "health",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Women's Health",
+      "domain": "womenshealthmag.com",
+      "category": "health",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Shape",
+      "domain": "shape.com",
+      "category": "health",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Prevention",
+      "domain": "prevention.com",
+      "category": "health",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Self",
+      "domain": "self.com",
+      "category": "health",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Food & Wine",
+      "domain": "foodandwine.com",
+      "category": "food",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Bon Appétit",
+      "domain": "bonappetit.com",
+      "category": "food",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Cooking Light",
+      "domain": "cookinglight.com",
+      "category": "food",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Taste of Home",
+      "domain": "tasteofhome.com",
+      "category": "food",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Delish",
+      "domain": "delish.com",
+      "category": "food",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Eater",
+      "domain": "eater.com",
+      "category": "food",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Travel + Leisure",
+      "domain": "travelandleisure.com",
+      "category": "travel",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Condé Nast Traveler",
+      "domain": "cntraveler.com",
+      "category": "travel",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "National Geographic",
+      "domain": "nationalgeographic.com",
+      "category": "science",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Smithsonian",
+      "domain": "smithsonianmag.com",
+      "category": "science",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Scientific American",
+      "domain": "scientificamerican.com",
+      "category": "science",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Popular Science",
+      "domain": "popsci.com",
+      "category": "science",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Popular Mechanics",
+      "domain": "popularmechanics.com",
+      "category": "science",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Discover",
+      "domain": "discovermagazine.com",
+      "category": "science",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Psychology Today",
+      "domain": "psychologytoday.com",
+      "category": "health",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Consumer Reports",
+      "domain": "consumerreports.org",
+      "category": "consumer",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Sports Illustrated",
+      "domain": "si.com",
+      "category": "sports",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "ESPN The Magazine",
+      "domain": "espn.com",
+      "category": "sports",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The Athletic",
+      "domain": "theathletic.com",
+      "category": "sports",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Bleacher Report",
+      "domain": "bleacherreport.com",
+      "category": "sports",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Field & Stream",
+      "domain": "fieldandstream.com",
+      "category": "sports",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Outdoor Life",
+      "domain": "outdoorlife.com",
+      "category": "sports",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Runner's World",
+      "domain": "runnersworld.com",
+      "category": "sports",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Car and Driver",
+      "domain": "caranddriver.com",
+      "category": "automotive",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "MotorTrend",
+      "domain": "motortrend.com",
+      "category": "automotive",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Road & Track",
+      "domain": "roadandtrack.com",
+      "category": "automotive",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "AARP The Magazine",
+      "domain": "aarp.org",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Reader's Digest",
+      "domain": "rd.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Parents",
+      "domain": "parents.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Essence",
+      "domain": "essence.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Ebony",
+      "domain": "ebony.com",
+      "category": "lifestyle",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "The New England Journal of Medicine",
+      "domain": "nejm.org",
+      "category": "health",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "JAMA (Journal of the American Medical Association)",
+      "domain": "jamanetwork.com",
+      "category": "health",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    },
+    {
+      "publisher": "Science",
+      "domain": "science.org",
+      "category": "science",
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false
+    }
+  ]
+}

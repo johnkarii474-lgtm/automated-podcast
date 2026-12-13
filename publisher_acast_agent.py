@@ -32,6 +32,9 @@ OUT = ROOT / "output" / "acast"
 USER_AGENT = "Mozilla/5.0 (compatible; USPublisherAcastAgent/1.0)"
 ACAST_HOME = os.getenv("ACAST_DASHBOARD_URL", "https://open.acast.com/")
 ENCODING_TIMEOUT = "1800"
+MAX_SHOW_CREATION_PER_RUN = 3
+MAX_SHOW_ATTEMPTS_PER_RUN = 5
+ROSTER_PATH = ROOT / "publisher_roster.json"
 US_CONFIRMED_DOMAINS = {
     "tapinto.net", "arlnow.com", "oilcity.news", "lostcoastoutpost.com",
     "boisedev.com", "ffxnow.com", "lawrencekstimes.com", "universalhub.com",
@@ -503,7 +506,7 @@ def verify_us_headquarters(row):
             continue
 
         scripts = re.findall(
-            r"<script[^>]*type=[\"']application/ld\\+json[\"'][^>]*>(.*?)</script>",
+            r"<script[^>]*type=[\"']application/ld\+json[\"'][^>]*>(.*?)</script>",
             body, re.I | re.S
         )
         for script in scripts:
@@ -530,14 +533,14 @@ def verify_us_headquarters(row):
                         return f"Official site structured address identifies United States ({page_url})."
                     region = clean(item.get("addressRegion", "")).upper()
                     postal = clean(item.get("postalCode", ""))
-                    if region in state_codes and re.search(r"\\b\\d{5}(?:-\\d{4})?\\b", postal):
+                    if region in state_codes and re.search(r"\b\d{5}(?:-\d{4})?\b", postal):
                         return f"Official site structured address includes a US state and ZIP code ({page_url})."
 
         # Contact/about pages sometimes publish addresses without JSON-LD.
         if page_url != base:
-            plain = re.sub(r"\\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body)))
+            plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body)))
             state_zip = re.search(
-                r"\\b(" + "|".join(sorted(state_codes)) + r")\\s+\\d{5}(?:-\\d{4})?\\b",
+                r"\b(" + "|".join(sorted(state_codes)) + r")\s+\d{5}(?:-\d{4})?\b",
                 plain
             )
             if state_zip:
@@ -562,12 +565,79 @@ def onboard():
             if registered:
                 by_domain[registered] = row
 
-    # Create clearly labelled, empty independent shows for verified US outlets.
-    # Copyright permission is a separate gate: no source media is downloaded or
-    # published until the owner manually records the required written permission.
+    # Process the owner-named publisher roster first. These records request
+    # empty independent show creation only; their upload switches stay off.
+    candidates = []
+    requested_domains = set()
+    try:
+        roster = json.loads(ROSTER_PATH.read_text(encoding="utf-8")).get("publishers", [])
+    except FileNotFoundError:
+        roster = []
+    for item in roster:
+        domain = host(item.get("domain", ""))
+        publisher = clean(item.get("publisher"))
+        if not domain or not publisher:
+            continue
+        requested_domains.add(domain)
+        row = by_domain.get(domain)
+        if row is None:
+            row = {
+                "publisher": publisher,
+                "domains": [domain],
+                "category": item.get("category", "News"),
+                "us_based_confirmed": True,
+                "enabled": True,
+                "show_requested_by_user": True,
+                "upload_approved_by_user": False,
+                "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+                "official_feed_url": "",
+                "acast_show_url": "",
+                "acast_title": f"Independent {publisher} Audio Briefing",
+                "acast_summary": (
+                    f"An independent audio briefing about {publisher}. "
+                    f"Not affiliated with, endorsed by, or operated by {publisher}. "
+                    "No publisher content is uploaded unless the user separately instructs the agent to do so."
+                ),
+                "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+            }
+            rows.append(row)
+            by_domain[domain] = row
+            changed = True
+        else:
+            row["show_requested_by_user"] = True
+            row.setdefault("upload_approved_by_user", False)
+            row["us_based_confirmed"] = True
+            row["enabled"] = True
+            if not row.get("acast_show_url"):
+                row["onboarding_status"] = "QUEUED_FOR_EMPTY_SHOW_CREATION"
+            changed = True
+        if not row.get("acast_show_url"):
+            candidates.append({
+                "publisher": publisher,
+                "domain": domain,
+                "niches": [item.get("category", "News")],
+                "us_origin_status": "USER_NAMED_US_PUBLISHER",
+                "podcast_presence": "LOW",
+                "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+            })
+
     for candidate in report.get("candidates", []):
         if candidate.get("podcast_presence") != "LOW":
             continue
+        candidate_domain = host(candidate.get("domain", ""))
+        if not candidate_domain or candidate_domain in requested_domains:
+            continue
+        candidates.append(candidate)
+
+    created_this_run = 0
+    attempts_this_run = 0
+    for candidate in candidates:
+        if created_this_run >= MAX_SHOW_CREATION_PER_RUN:
+            print("Show-creation batch limit reached; remaining publishers stay queued.")
+            break
+        if attempts_this_run >= MAX_SHOW_ATTEMPTS_PER_RUN:
+            print("Show-creation attempt limit reached; remaining publishers stay queued.")
+            break
         domain = host(candidate.get("domain", ""))
         publisher = clean(candidate.get("publisher"))
         if not domain or not publisher:
@@ -640,6 +710,7 @@ def onboard():
             continue
 
         category = row.get("category") or (candidate.get("niches") or ["News"])[0]
+        attempts_this_run += 1
         try:
             show_url = create_acast_show(row, category)
         except Exception as exc:
@@ -649,6 +720,7 @@ def onboard():
             print("EMPTY SHOW CREATION FAILED; continuing to the next US publisher:", publisher, type(exc).__name__)
             continue
         row["acast_show_url"] = show_url
+        created_this_run += 1
         row["acast_created_at"] = datetime.now(timezone.utc).isoformat()
         row["acast_title"] = clean(row.get("acast_title") or f"Independent {publisher} Audio Briefing")
         row["acast_category"] = category

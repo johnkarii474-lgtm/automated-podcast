@@ -6,6 +6,7 @@ on:
     paths:
       - publisher_acast_agent.py
       - publisher_permissions.json
+      - publisher_roster.json
       - acast_video_publisher.py
       - .github/workflows/multi-publisher-acast.yml
   workflow_dispatch:
@@ -58,6 +59,8 @@ jobs:
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
           ACAST_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          MAX_SHOW_CREATION_PER_RUN: "3"
+          MAX_SHOW_ATTEMPTS_PER_RUN: "5"
         run: python publisher_acast_agent.py onboard
       - name: Commit discovered official feeds and newly created show URLs
         run: |
