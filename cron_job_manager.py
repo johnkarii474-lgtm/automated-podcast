@@ -27,6 +27,7 @@ WORKFLOW_DISPATCH_URL = (
     "/actions/workflows/publisher-cron.yml/dispatches"
 )
 TIMEZONE = "Africa/Nairobi"
+_LAST_API_REQUEST_AT = 0.0
 
 
 def clean(value):
@@ -67,6 +68,11 @@ def write_registry(data):
 
 
 def api_request(method, path, api_key, payload=None):
+    global _LAST_API_REQUEST_AT
+    elapsed = time.monotonic() - _LAST_API_REQUEST_AT
+    if elapsed < 0.25:
+        time.sleep(0.25 - elapsed)  # Stay below the API's five-requests/second limit.
+    _LAST_API_REQUEST_AT = time.monotonic()
     body = None if payload is None else json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
         API_ROOT + path,
