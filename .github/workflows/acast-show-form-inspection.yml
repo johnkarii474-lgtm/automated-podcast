@@ -1,0 +1,25 @@
+name: Acast New Show Form Inspection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          pip install playwright==1.65.3
+          python -m playwright install --with-deps chromium
+      - name: Inspect Acast new-show form (read-only)
+        env:
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+        run: python acast_show_ui_probe.py
