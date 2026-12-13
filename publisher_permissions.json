@@ -1,1 +1,26 @@
-{"publishers":[]}
+{
+  "publishing_policy": {
+    "permission_required_per_publisher": true,
+    "create_show_only_after_permission_recorded": true,
+    "publish_only_from_official_public_feed": true,
+    "maximum_new_episodes_per_publisher_per_run": 1,
+    "encoding_timeout_seconds": 1800
+  },
+  "example_record": {
+    "publisher": "Example US Publisher",
+    "domains": [
+      "example.com"
+    ],
+    "category": "Technology",
+    "authorized": true,
+    "allow_audio_republication": true,
+    "permission_reference": "Written permission on file, dated YYYY-MM-DD",
+    "permission_scope": "Download publisher media, convert to MP3, and republish on Acast",
+    "enabled": true,
+    "official_feed_url": "",
+    "acast_show_url": "",
+    "acast_title": "Example US Publisher Audio Briefing",
+    "acast_summary": "Audio updates from Example US Publisher, republished with permission."
+  },
+  "publishers": []
+}
