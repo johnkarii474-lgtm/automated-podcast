@@ -179,6 +179,211 @@
       "acast_summary": "An independent audio briefing about reporting from Sportsgambler. Not affiliated with, endorsed by, or operated by Sportsgambler. No publisher material is republished unless written permission is confirmed.",
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE",
       "discovered_at": "2026-12-13T05:29:42.927855+00:00"
+    },
+    {
+      "publisher": "The New York Times",
+      "domains": [
+        "nytimes.com"
+      ],
+      "category": "news",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "SHOW_CREATION_FAILED_RETRY_NEXT_RUN",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent The New York Times Audio Briefing",
+      "acast_summary": "An independent audio briefing about The New York Times. Not affiliated with, endorsed by, or operated by The New York Times. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER",
+      "last_show_attempt_at": "2026-12-13T05:40:13.781376+00:00"
+    },
+    {
+      "publisher": "Politico",
+      "domains": [
+        "politico.com"
+      ],
+      "category": "news",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent Politico Audio Briefing",
+      "acast_summary": "An independent audio briefing about Politico. Not affiliated with, endorsed by, or operated by Politico. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "CNBC",
+      "domains": [
+        "cnbc.com"
+      ],
+      "category": "business",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent CNBC Audio Briefing",
+      "acast_summary": "An independent audio briefing about CNBC. Not affiliated with, endorsed by, or operated by CNBC. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "The Washington Post",
+      "domains": [
+        "washingtonpost.com"
+      ],
+      "category": "news",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent The Washington Post Audio Briefing",
+      "acast_summary": "An independent audio briefing about The Washington Post. Not affiliated with, endorsed by, or operated by The Washington Post. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "USA Today",
+      "domains": [
+        "usatoday.com"
+      ],
+      "category": "news",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent USA Today Audio Briefing",
+      "acast_summary": "An independent audio briefing about USA Today. Not affiliated with, endorsed by, or operated by USA Today. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "The Athletic",
+      "domains": [
+        "theathletic.com"
+      ],
+      "category": "sports",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent The Athletic Audio Briefing",
+      "acast_summary": "An independent audio briefing about The Athletic. Not affiliated with, endorsed by, or operated by The Athletic. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "Forbes",
+      "domains": [
+        "forbes.com"
+      ],
+      "category": "business",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent Forbes Audio Briefing",
+      "acast_summary": "An independent audio briefing about Forbes. Not affiliated with, endorsed by, or operated by Forbes. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "Vox",
+      "domains": [
+        "vox.com"
+      ],
+      "category": "news",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent Vox Audio Briefing",
+      "acast_summary": "An independent audio briefing about Vox. Not affiliated with, endorsed by, or operated by Vox. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "People",
+      "domains": [
+        "people.com"
+      ],
+      "category": "entertainment",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent People Audio Briefing",
+      "acast_summary": "An independent audio briefing about People. Not affiliated with, endorsed by, or operated by People. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "The Verge",
+      "domains": [
+        "theverge.com"
+      ],
+      "category": "technology",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent The Verge Audio Briefing",
+      "acast_summary": "An independent audio briefing about The Verge. Not affiliated with, endorsed by, or operated by The Verge. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "Rolling Stone",
+      "domains": [
+        "rollingstone.com"
+      ],
+      "category": "entertainment",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent Rolling Stone Audio Briefing",
+      "acast_summary": "An independent audio briefing about Rolling Stone. Not affiliated with, endorsed by, or operated by Rolling Stone. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+    },
+    {
+      "publisher": "National Geographic",
+      "domains": [
+        "nationalgeographic.com"
+      ],
+      "category": "science",
+      "us_based_confirmed": true,
+      "enabled": true,
+      "show_requested_by_user": true,
+      "upload_approved_by_user": false,
+      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "official_feed_url": "",
+      "acast_show_url": "",
+      "acast_title": "Independent National Geographic Audio Briefing",
+      "acast_summary": "An independent audio briefing about National Geographic. Not affiliated with, endorsed by, or operated by National Geographic. No publisher content is uploaded unless the user separately instructs the agent to do so.",
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
     }
   ]
 }
