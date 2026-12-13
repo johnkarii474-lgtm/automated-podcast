@@ -101,6 +101,7 @@ def main():
                     ("expected_show", f"/api/shows/{SHOW_ID}"),
                     ("expected_show_access", f"/api/shows/{SHOW_ID}/access"),
                 ]
+                api_payloads = {}
                 for label, path in endpoints:
                     try:
                         response = context.request.get("https://open.acast.com" + path, timeout=30000)
@@ -108,22 +109,65 @@ def main():
                             payload = response.json()
                         except Exception:
                             payload = {"non_json_response": True}
+                        api_payloads[label] = payload
                         summarize_endpoint(label, response.status, payload)
                     except Exception as exc:
                         print("ACAST_API_AUDIT_ERROR:", label, type(exc).__name__)
 
-                page.goto("https://user-management.acast.com", wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_timeout(4000)
-                user_management = page.evaluate("""() => ({
-                  url: location.href,
-                  title: document.title,
-                  body: (document.body?.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 4000),
-                  links: [...document.querySelectorAll('a[href]')].slice(0, 60).map(a => ({
-                    text: (a.innerText || a.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
-                    url: a.href.split('?')[0]
-                  }))
-                })""")
-                print("ACAST_USER_MANAGEMENT_VIEW:", json.dumps(user_management, ensure_ascii=False)[:7000])
+                me = api_payloads.get("current_user", {}) if isinstance(api_payloads.get("current_user"), dict) else {}
+                show = api_payloads.get("expected_show", {}) if isinstance(api_payloads.get("expected_show"), dict) else {}
+                access = api_payloads.get("expected_show_access", {}) if isinstance(api_payloads.get("expected_show_access"), dict) else {}
+                network = api_payloads.get("expected_network", {}) if isinstance(api_payloads.get("expected_network"), dict) else {}
+                print("ACAST_OWNER_AND_ACCESS_CHECK:", json.dumps({
+                    "signed_in_email_matches_confirmed_account": str(me.get("email", "")).lower() == CONFIRMED_ACCOUNT_EMAIL,
+                    "show_owner_email_matches_confirmed_account": str(show.get("ownerEmail", "")).lower() == CONFIRMED_ACCOUNT_EMAIL,
+                    "show_owner_id_matches_signed_in_user": str(show.get("owner", "")) in (
+                        str(me.get("_id", "")), str(me.get("userId", ""))
+                    ),
+                    "signed_in_user_roles": [
+                        role.get("name") if isinstance(role, dict) else str(role)
+                        for role in me.get("roles", [])[:20]
+                    ] if isinstance(me.get("roles", []), list) else [],
+                    "show_access_record": {
+                        key: value for key, value in access.items()
+                        if isinstance(value, (str, int, float, bool, type(None)))
+                    },
+                    "network_name": network.get("name", ""),
+                    "network_owner_matches_signed_in_user": str(network.get("owner", "")) in (
+                        str(me.get("_id", "")), str(me.get("userId", ""))
+                    ),
+                }, ensure_ascii=False))
+
+                user_management_views = []
+                for url in [
+                    "https://user-management.acast.com",
+                    f"https://user-management.acast.com/networks/{NETWORK_ID}",
+                    f"https://user-management.acast.com/shows/{SHOW_ID}",
+                    "https://open.acast.com/settings",
+                ]:
+                    try:
+                        page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                        page.wait_for_timeout(3000)
+                        view = page.evaluate("""() => ({
+                          url: location.href.split('?')[0],
+                          title: document.title,
+                          body: (document.body?.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 3500),
+                          links: [...document.querySelectorAll('a[href]')].slice(0, 80).map(a => ({
+                            text: (a.innerText || a.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
+                            url: a.href.split('?')[0]
+                          }))
+                        })""")
+                        body = view.get("body", "")
+                        view["body"] = re.sub(
+                            r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}",
+                            lambda m: mask_email(m.group(0)),
+                            body,
+                            flags=re.I,
+                        )
+                        user_management_views.append(view)
+                    except Exception as exc:
+                        user_management_views.append({"url": url, "error": type(exc).__name__})
+                print("ACAST_USER_MANAGEMENT_VIEWS:", json.dumps(user_management_views, ensure_ascii=False)[:14000])
                 print("CONFIRMED_ACCOUNT_EMAIL_WAS_NOT_EMITTED:", mask_email(CONFIRMED_ACCOUNT_EMAIL))
                 print("ACAST_SESSION_AND_ACCESS_AUDIT_COMPLETE")
                 context.close()
