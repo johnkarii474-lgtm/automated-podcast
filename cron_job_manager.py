@@ -198,6 +198,10 @@ def sync():
         minute_offset = first_free_offset(rows)
         if match and match.get("jobId"):
             job_id = int(match["jobId"])
+            old_schedule = match.get("schedule", {}) or {}
+            old_minutes = old_schedule.get("minutes", [])
+            if old_minutes and isinstance(old_minutes[0], int) and 0 <= old_minutes[0] < 30:
+                minute_offset = int(old_minutes[0])
             print(f"CRONJOB_RECOVERED: {row.get('publisher')} job_id={job_id}")
         else:
             payload = build_job(row, dispatch_token, minute_offset)
@@ -205,10 +209,15 @@ def sync():
             job_id = result.get("jobId")
             if not job_id:
                 raise RuntimeError(f"cron-job.org did not return a jobId for {row.get('publisher')}.")
-            time.sleep(1.05)  # API limit: one job creation per second.
+            time.sleep(12.1)  # API limit: at most five creations per minute.
             print(f"CRONJOB_CREATED: {row.get('publisher')} job_id={job_id}")
 
-        # Verify that the job exists and is enabled before recording it.
+        # Reconcile existing jobs too: rotate the GitHub token/header and ensure
+        # the request method, publisher slug, URL, and 30-minute schedule match.
+        desired_job = build_job(row, dispatch_token, minute_offset)["job"]
+        api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": desired_job})
+
+        # Verify the job exists, is enabled, and has the exact intended cadence.
         verified = api_request("GET", f"/jobs/{job_id}", api_key)
         details = verified.get("jobDetails", verified)
         if isinstance(details, list):
@@ -217,6 +226,23 @@ def sync():
             raise RuntimeError(f"cron-job.org could not verify job {job_id}; registry was not marked active.")
         if details.get("enabled") is not True:
             raise RuntimeError(f"cron-job.org job {job_id} exists but is not enabled.")
+        actual_schedule = details.get("schedule", {}) or {}
+        actual_minutes = actual_schedule.get("minutes", [])
+        if (
+            details.get("url") != WORKFLOW_DISPATCH_URL
+            or details.get("requestMethod") != 1
+            or actual_schedule.get("timezone") != TIMEZONE
+            or actual_minutes != [minute_offset, minute_offset + 30]
+        ):
+            raise RuntimeError(f"cron-job.org job {job_id} did not retain the expected endpoint and 30-minute schedule.")
+        actual_data = details.get("extendedData", {}) or {}
+        actual_body = json.loads(actual_data.get("body") or "{}")
+        expected_body = {"ref": "main", "inputs": {"publisher_slug": slug}}
+        if actual_body != expected_body:
+            raise RuntimeError(f"cron-job.org job {job_id} did not retain the correct publisher slug.")
+        actual_headers = actual_data.get("headers", {}) or {}
+        if actual_headers.get("Authorization") != "Bearer " + dispatch_token:
+            raise RuntimeError(f"cron-job.org job {job_id} did not retain the expected GitHub dispatch authorization.")
 
         row["cron_job_id"] = int(job_id)
         row["cron_job_provider"] = "cron-job.org"
