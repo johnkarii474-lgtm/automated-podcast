@@ -39,6 +39,49 @@ def extract_video(html_body, final_url):
             }
     return None
 
+
+def extract_rendered_video(page_url):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.goto(page_url, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(7000)
+            data = page.evaluate("""() => {
+              const nodes = [...document.querySelectorAll('*')].filter(el =>
+                el.hasAttribute('data-url') || el.hasAttribute('data-mediatype') ||
+                el.tagName.toLowerCase() === 'video' || el.tagName.toLowerCase() === 'source'
+              ).map(el => ({
+                tag: el.tagName.toLowerCase(),
+                dataUrl: el.getAttribute('data-url'),
+                dataType: el.getAttribute('data-mediatype'),
+                src: el.getAttribute('src'),
+                title: el.getAttribute('data-title'),
+                text: (el.innerText || '').slice(0, 120)
+              })).filter(x => x.dataUrl || x.src || x.dataType);
+              const resources = performance.getEntriesByType('resource').map(x => x.name)
+                .filter(x => /\\.(m3u8|mp4|m4v|mov)(?:$|[?#])/i.test(x));
+              return {
+                title: document.title,
+                url: location.href,
+                nodes,
+                resources,
+                bodyText: (document.body.innerText || '').slice(0, 800)
+              };
+            }""")
+            print("RENDERED_PAGE_MEDIA:", json.dumps(data, ensure_ascii=False))
+            for item in data.get("nodes", []):
+                url = item.get("dataUrl") or item.get("src")
+                if url and (item.get("dataType") == "video" or re.search(r"\\.(m3u8|mp4|m4v|mov)(?:$|[?#])", url, re.I)):
+                    return {"url": url, "title": item.get("title") or "", "type": item.get("dataType") or ""}
+            for url in data.get("resources", []):
+                return {"url": url, "title": "", "type": "network_resource"}
+            return None
+        finally:
+            browser.close()
+
+
 for case in CASES:
     print("\nCASE:", case["name"])
     try:
@@ -48,11 +91,15 @@ for case in CASES:
             raw, final_url = fetch_page(case["url"])
             video = extract_video(raw, final_url)
             print("ARTICLE_FINAL_URL:", final_url)
+            print("RAW_HTML_VIDEO:", json.dumps(video, ensure_ascii=False))
+            if not video:
+                print("Trying standard browser-rendered article page")
+                video = extract_rendered_video(final_url)
             print("EMBEDDED_VIDEO:", json.dumps(video, ensure_ascii=False))
             if not video:
                 print("NO_DIRECT_VIDEO_EMBED")
                 continue
-            page_url = video["url"]
+            page_url = urllib.parse.urljoin(final_url, video["url"])
 
         opts = {
             "quiet": True,
