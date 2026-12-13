@@ -24,6 +24,7 @@ jobs:
         run: |
           pip install playwright==1.65.3
           python -m playwright install --with-deps chromium
+          python -m py_compile auto_us_news_outlet_agent.py acast_show_ui_probe.py acast_video_publisher.py
       - name: Inspect Acast new-show form (read-only)
         env:
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
