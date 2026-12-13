@@ -71,11 +71,11 @@ def children(node, wanted):
     return [x for x in node.iter() if lname(x.tag) == wanted.lower()]
 
 
-def fetch(url, accept="*/*"):
+def fetch(url, accept="*/*", timeout=12):
     request = urllib.request.Request(
         url, headers={"User-Agent": UA, "Accept": accept, "Cache-Control": "no-cache"}
     )
-    with urllib.request.urlopen(request, timeout=35) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
 
 
@@ -92,7 +92,7 @@ def host(url):
 def final_host(url):
     try:
         request = urllib.request.Request(url, headers={"User-Agent": UA}, method="HEAD")
-        with urllib.request.urlopen(request, timeout=12) as response:
+        with urllib.request.urlopen(request, timeout=8) as response:
             return host(response.geturl()) or host(url)
     except Exception:
         return host(url)
