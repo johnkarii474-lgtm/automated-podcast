@@ -5,7 +5,10 @@
     "confidential_permission_documents_or_terms_stored": false,
     "publish_only_from_official_public_feed": true,
     "maximum_new_episodes_per_publisher_per_run": 1,
-    "encoding_timeout_seconds": 1800
+    "encoding_timeout_seconds": 1800,
+    "user_confirmed_roster_scope": 112,
+    "posting_interval_minutes": 30,
+    "start_posting_when_show_and_official_feed_ready": true
   },
   "example_record": {
     "publisher": "Example US Publisher",
@@ -19,7 +22,7 @@
     "official_feed_url": "",
     "acast_show_url": "",
     "acast_title": "Independent Example US Publisher Audio Briefing",
-    "acast_summary": "Independent show. Not affiliated with or endorsed by the publisher. No publisher content is uploaded unless the user explicitly approves it."
+    "acast_summary": "Independent show. Not affiliated with or endorsed by the publisher. Authorized publisher material may be republished from the official public feed under the user's confirmed permission."
   },
   "publishers": [
     {
@@ -457,5 +460,10 @@
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE",
       "discovered_at": "2026-12-13T05:43:49.724658+00:00"
     }
-  ]
+  ],
+  "permission_confirmation": {
+    "confirmed_by_user": true,
+    "scope": "All 112 publishers in publisher_roster.json",
+    "storage": "A boolean per publisher only; no confidential permission evidence or terms are stored."
+  }
 }
