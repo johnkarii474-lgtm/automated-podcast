@@ -1,0 +1,39 @@
+name: US News Discovery Agent
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 06:00 Africa/Nairobi (UTC+3)
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: us-news-discovery-agent
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Discover trending US news publishers and evaluate podcast presence
+        run: |
+          python -m py_compile news_discovery_agent.py
+          python news_discovery_agent.py
+
+      - name: Upload discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: us-news-discovery-${{ github.run_number }}
+          path: output/news-discovery/
+          retention-days: 14
