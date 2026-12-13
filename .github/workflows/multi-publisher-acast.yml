@@ -53,7 +53,7 @@ jobs:
       - name: Validate automation scripts
         run: |
           python -m py_compile news_discovery_agent.py publisher_acast_agent.py acast_video_publisher.py
-      - name: Create empty independent Acast review shows; content uploads remain permission-gated
+      - name: Onboard one publisher show; eligible approved feeds publish on the 30-minute schedule
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
