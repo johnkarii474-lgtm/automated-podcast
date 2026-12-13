@@ -44,7 +44,10 @@ def slugify(value):
 
 def host(url):
     try:
-        name = (urllib.parse.urlparse(url).hostname or "").lower()
+        value = str(url or "").strip()
+        if value and "://" not in value:
+            value = "https://" + value
+        name = (urllib.parse.urlparse(value).hostname or "").lower()
         return name[4:] if name.startswith("www.") else name
     except Exception:
         return ""
@@ -95,7 +98,10 @@ def domain_matches(row, domain):
 
 
 def publisher_slug(row):
-    return slugify(row.get("slug") or row.get("publisher") or (row.get("domains") or ["publisher"])[0])
+    domains = row.get("domains", [])
+    if isinstance(domains, str):
+        domains = [domains]
+    return slugify(row.get("slug") or row.get("publisher") or (domains or ["publisher"])[0])
 
 
 def find_discovery_candidate(row, report):
@@ -277,10 +283,8 @@ def create_acast_show(row, category):
     from playwright.sync_api import sync_playwright
 
     state = os.getenv("ACAST_STORAGE_STATE", "")
-    email = os.getenv("ACAST_EMAIL", "")
-    password = os.getenv("ACAST_PASSWORD", "")
-    if not state and (not email or not password):
-        raise RuntimeError("Acast show creation requires ACAST_STORAGE_STATE or ACAST_EMAIL plus ACAST_PASSWORD in GitHub Secrets.")
+    if not state:
+        raise RuntimeError("Acast show creation requires ACAST_STORAGE_STATE in GitHub Secrets. Refresh the session through a normal browser login; no login challenge is bypassed.")
 
     title = clean(row.get("acast_title") or f"{row['publisher']} Audio Briefing")
     summary = clean(row.get("acast_summary") or (
@@ -336,7 +340,7 @@ def create_acast_show(row, category):
             create_cover(cover_page, cover_path, title, category)
             cover_page.close()
 
-            title_filled = fill_matching_field(page, [r"title", r"name"], title, exclude=("email", "username"))
+            title_filled = fill_matching_field(page, [r"title", r"show.?name"], title, exclude=("email", "username"))
             summary_filled = fill_matching_field(page, [r"summary", r"description"], summary)
             fill_matching_field(page, [r"copyright"], "Copyright remains with the respective rights holders; audio republished with permission.")
             fill_matching_field(page, [r"author"], row["publisher"])
@@ -415,7 +419,11 @@ def onboard():
         candidate = find_discovery_candidate(row, report)
         if not candidate or candidate.get("podcast_presence") != "LOW":
             continue
-        feed_url, _ = discover_official_feed(row)
+        try:
+            feed_url, _ = discover_official_feed(row)
+        except Exception as exc:
+            print("ONBOARD SKIP:", row.get("publisher"), "|", clean(exc))
+            continue
         if not row.get("official_feed_url"):
             row["official_feed_url"] = feed_url
             changed = True
@@ -459,7 +467,10 @@ def publish_one(row):
     history_path = data_dir / "history.json"
     history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else {"video_ids": []}
     seen = set(str(x) for x in history.get("video_ids", []))
-    domain = host((row.get("domains") or [feed_url])[0])
+    domains = row.get("domains", [])
+    if isinstance(domains, str):
+        domains = [domains]
+    domain = host((domains or [feed_url])[0])
     valid = []
     for item in entries:
         item_id = item["id"] or item["url"]
