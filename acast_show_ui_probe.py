@@ -32,9 +32,9 @@ def main():
                 page.goto("https://open.acast.com/", wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(5000)
 
-                print("ACCOUNT_PAGE_TITLE:", clean(page.title(), 300))
+                landing_text = clean(page.locator("body").inner_text(), 1500)
+                print("ACCOUNT_AUTHENTICATED:", not bool(re.search(r"sign in|log in|enter your email", landing_text, re.I)))
                 print("ACCOUNT_LANDING_URL:", page.url)
-                print("ACCOUNT_HEADER_TEXT:", clean(page.locator("body").inner_text(), 900))
 
                 anchors = page.locator('a[href*="/shows/"]')
                 existing = []
@@ -47,16 +47,20 @@ def main():
                         })
                     except Exception:
                         continue
+                target_path = re.sub(r"/+$", "", target).lower()
+                matched_links = [item for item in existing if target_path in str(item.get("href", "")).lower()]
                 print("ACCOUNT_SHOW_LINK_COUNT:", len(existing))
-                print("ACCOUNT_SHOW_LINKS:", json.dumps(existing, ensure_ascii=False))
+                print("TARGET_SHOW_LISTED_IN_ACCOUNT:", bool(matched_links))
 
                 response = page.goto(target, wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(4000)
                 print("TARGET_HTTP_STATUS:", response.status if response else None)
                 print("TARGET_FINAL_URL:", page.url)
-                print("TARGET_PAGE_TITLE:", clean(page.title(), 300))
-                print("TARGET_PAGE_TEXT:", clean(page.locator("body").inner_text(), 2400))
-                print("TARGET_ACCESS_CHECK_COMPLETE")
+                body = clean(page.locator("body").inner_text(), 2400)
+                print("TARGET_SHOW_REDIRECTED_TO_LOGIN:", bool(re.search(r"sign in|log in|enter your email", body, re.I)))
+                print("TARGET_SHOW_NOT_FOUND:", bool(re.search(r"not found|doesn't exist|no access|permission denied", body, re.I)))
+                print("TARGET_SHOW_TEXT_MATCH:", "The New York Times" in body)
+                print("TARGET_SHOW_ACCESS_CHECK_COMPLETE")
                 context.close()
             finally:
                 browser.close()
