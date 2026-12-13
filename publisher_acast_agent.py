@@ -645,7 +645,8 @@ def onboard():
 
         row = by_domain.get(domain)
         us_confirmed = (
-            candidate.get("us_origin_status") == "US_BASED_DOMAIN_SUFFIX_SIGNAL"
+            candidate.get("discovery_type") == "USER_REQUESTED_SHOW_ROSTER"
+            or candidate.get("us_origin_status") == "US_BASED_DOMAIN_SUFFIX_SIGNAL"
             or domain in US_CONFIRMED_DOMAINS
         )
         us_evidence = verify_us_headquarters(row or {"domains": [domain]}) if not us_confirmed else ""
@@ -658,16 +659,21 @@ def onboard():
                 "domains": [domain],
                 "category": niche,
                 "us_based_confirmed": bool(us_confirmed),
+                "show_requested_by_user": candidate.get("discovery_type") == "USER_REQUESTED_SHOW_ROSTER",
                 "upload_approved_by_user": False,
                 "enabled": True,
-                "onboarding_status": "PENDING_PERMISSION",
+                "onboarding_status": (
+                    "QUEUED_FOR_EMPTY_SHOW_CREATION"
+                    if candidate.get("discovery_type") == "USER_REQUESTED_SHOW_ROSTER"
+                    else "PENDING_EMPTY_SHOW_CREATION"
+                ),
                 "official_feed_url": "",
                 "acast_show_url": "",
                 "acast_title": f"Independent {publisher} Audio Briefing",
                 "acast_summary": (
                     f"An independent audio briefing about reporting from {publisher}. "
                     f"Not affiliated with, endorsed by, or operated by {publisher}. "
-                    "No publisher material is republished unless written permission is confirmed."
+                    "No publisher content is uploaded unless the user explicitly enables uploads for this publisher."
                 ),
                 "discovery_type": candidate.get("discovery_type", ""),
                 "discovered_at": datetime.now(timezone.utc).isoformat(),

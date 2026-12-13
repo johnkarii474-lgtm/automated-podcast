@@ -24,7 +24,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: multi-publisher-acast-autopilot
+  group: multi-publisher-acast-roster-v2
   cancel-in-progress: false
 
 jobs:
@@ -59,8 +59,8 @@ jobs:
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
           ACAST_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-          MAX_SHOW_CREATION_PER_RUN: "3"
-          MAX_SHOW_ATTEMPTS_PER_RUN: "5"
+          MAX_SHOW_CREATION_PER_RUN: "1"
+          MAX_SHOW_ATTEMPTS_PER_RUN: "1"
         run: python publisher_acast_agent.py onboard
       - name: Commit discovered official feeds and newly created show URLs
         run: |
