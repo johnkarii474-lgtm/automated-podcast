@@ -61,6 +61,10 @@ def utcnow():
     return datetime.now(timezone.utc).isoformat()
 
 
+# Shared timestamp helper used by both discovery and registry writes.
+now_iso = utcnow
+
+
 def lname(tag):
     return tag.rsplit("}", 1)[-1].split(":")[-1].lower()
 
