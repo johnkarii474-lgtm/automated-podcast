@@ -23,6 +23,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: autonomous-us-news-outlets
+  cancel-in-progress: false
+
 jobs:
   discover:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.create_shows == true) || (github.event_name == 'schedule' && github.event.schedule == '0 3 * * *')
