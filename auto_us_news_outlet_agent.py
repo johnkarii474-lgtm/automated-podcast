@@ -539,18 +539,30 @@ def create_show(publisher, domain, niche, slug_value):
                     raise RuntimeError(f"Acast category option was not found: {category}")
 
             lang = page.locator("#lang")
+            lang.click()
             lang.fill("English")
-            page.wait_for_timeout(500)
-            english = page.get_by_text("English", exact=True)
-            if english.count():
-                english.last.click()
+            page.wait_for_timeout(600)
+            visible_options = page.locator('[role="option"]:visible')
+            en_option = visible_options.filter(has_text=re.compile(r"^en$", re.I))
+            if en_option.count():
+                en_option.first.click()
             else:
-                # The select's canonical option value is the English language code.
-                en_option = page.locator('[role="option"]').filter(has_text=re.compile(r"^en$", re.I))
-                if en_option.count():
-                    en_option.first.click()
+                english_option = visible_options.filter(has_text=re.compile(r"^English$", re.I))
+                if english_option.count():
+                    english_option.first.click()
                 else:
-                    raise RuntimeError("Acast English language option was not found.")
+                    # Ant Design's searchable select can need a keyboard open after filtering.
+                    lang.press("ArrowDown")
+                    page.wait_for_timeout(250)
+                    visible_options = page.locator('[role="option"]:visible')
+                    en_option = visible_options.filter(has_text=re.compile(r"^en$", re.I))
+                    if en_option.count():
+                        en_option.first.click()
+                    else:
+                        raise RuntimeError(
+                            "Acast English language option was not visible after opening the language selector. "
+                            f"Visible options: {visible_options.all_inner_texts()}"
+                        )
 
             # Keywords are optional. Do not send Enter to this field because
             # Acast may treat it as the form's default submit action.
