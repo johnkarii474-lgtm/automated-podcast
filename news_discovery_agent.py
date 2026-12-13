@@ -40,7 +40,7 @@ KNOWN = {
     "espn", "yahoo sports", "sports illustrated", "bleacher report",
     "bjpenn.com", "bloodyelbow.com", "mmamania.com", "dunkingwithwolves.com",
     "knup.com", "sportsbook.fanduel.com", "sherdog.com", "talksport.com",
-    "mmafighting.com",
+    "mmafighting.com", "ufc.com",
 }
 US_MARKET_TLDS = {"com", "org", "net", "us", "gov", "edu", "news", "media", "tv"}
 LOCAL_NEWS_WATCHLIST = [
@@ -327,10 +327,10 @@ def run():
             matches = []
         time.sleep(1)
         checked, homepage_signal, homepage_links, homepage_error = homepage_has_podcast(row["domain"])
-        if checked and homepage_signal:
-            presence = "PODCAST_SIGNAL_FOUND"
-        elif apple_status != "checked":
+        if apple_status != "checked" or not checked:
             presence = "UNKNOWN"
+        elif homepage_signal:
+            presence = "PODCAST_SIGNAL_FOUND"
         elif len(matches) <= 2:
             presence = "LOW"
         elif len(matches) <= 5:
