@@ -5,3 +5,5 @@ User-approved one-time live operation, 2026-12-13:
 - Use the public New York Times The Daily audio RSS feed for the first episode.
 - Publish no more than one newest unseen audio episode.
 - Do not create a duplicate show or change the Acast account owner identity.
+
+Retry authorized after correcting the Acast settings Save selector. Keep the same one-time safeguards.
