@@ -227,6 +227,26 @@ def main():
                       })).filter(x => x.text || x.aria).slice(-30)
                     })""")
                     print("ACAST_SHOW_USER_ACTIONS_MENU:", json.dumps(menu, ensure_ascii=False)[:5000])
+                    page.get_by_role("menuitem", name="edit briankuriah237@gmail.com").click()
+                    page.wait_for_timeout(500)
+                    edit_form = page.evaluate("""() => ({
+                      body: (document.body?.innerText || '').replace(/\\s+/g, ' ').trim().slice(-2200),
+                      dialogs: [...document.querySelectorAll('[role="dialog"]')].map(d => ({
+                        text: (d.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 1600),
+                        controls: [...d.querySelectorAll('input,button,[role="radio"],[role="checkbox"],[role="combobox"],select')].map((e, i) => ({
+                          i,
+                          tag: e.tagName,
+                          type: e.getAttribute('type'),
+                          text: (e.innerText || e.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
+                          aria: e.getAttribute('aria-label'),
+                          name: e.getAttribute('name'),
+                          value: e.value || null,
+                          checked: !!e.checked,
+                          role: e.getAttribute('role')
+                        })).slice(0, 60)
+                      }))
+                    })""")
+                    print("ACAST_SHOW_USER_EDIT_FORM:", json.dumps(edit_form, ensure_ascii=False)[:9000])
                 except Exception as exc:
                     print("ACAST_SHOW_USER_MANAGEMENT_CONTROLS_ERROR:", type(exc).__name__)
 
