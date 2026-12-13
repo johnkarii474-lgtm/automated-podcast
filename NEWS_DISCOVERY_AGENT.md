@@ -20,7 +20,7 @@ The daily discovery workflow searches the US Google Trends feed and recent Googl
 
 The report checks Apple's public podcast catalogue and the publisher homepage for a podcast/feed signal. A publisher is labelled LOW when the Apple search finds no more than two likely publisher-owned shows and no podcast link/feed is found on its homepage. This is a discovery heuristic, not proof that the publisher has no podcast on Spotify, YouTube, Acast, or another platform.
 
-Google News US edition establishes US-market coverage. A .com or .org domain does not prove that a publisher is headquartered in the United States; headquarters/location still needs review before adding a permission record.
+Google News US edition establishes US-market coverage, not publisher headquarters. The report flags that distinction. A publisher record must include us_based_confirmed: true after its US base has been checked. A .com or .org domain alone is not evidence that it is US-based.
 
 ## Schedule
 
@@ -50,6 +50,7 @@ The agent does not infer permission from discovery, a publisher appearing in Goo
 - permission_reference: a non-empty reference to the written permission on file
 - permission_scope: describes permission to download, convert to audio, and republish on Acast
 - domains: the official publisher domain(s)
+- us_based_confirmed: true, after checking the publisher is US-based
 
 No show is created and no media is downloaded or published for an outlet without these values. Add an outlet only after its written permission covers the exact use. For a publisher that has not granted permission, leave it out until permission is obtained.
 
@@ -58,6 +59,7 @@ Example registry entry (replace the example values; do not copy it as an actual 
     {
       "publisher": "Example US Publisher",
       "domains": ["example.com"],
+      "us_based_confirmed": true,
       "category": "Technology",
       "authorized": true,
       "allow_audio_republication": true,
