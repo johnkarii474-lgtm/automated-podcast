@@ -1,0 +1,98 @@
+name: Acast Publisher 30-minute Cron Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      publisher_slug:
+        description: "Publisher slug supplied by its cron-job.org entry"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: acast-publisher-${{ inputs.publisher_slug }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ inputs.publisher_slug != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements-acast.txt
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Validate publisher runner
+        run: |
+          python -m py_compile publisher_acast_agent.py acast_video_publisher.py cron_job_manager.py
+          python cron_job_manager.py self-test
+      - name: Publish one newest eligible episode for this show
+        env:
+          ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+          ACAST_DRY_RUN: "false"
+        run: python publisher_acast_agent.py publish --slug "${{ inputs.publisher_slug }}"
+      - name: Commit this show's verified feed and duplicate history
+        if: success()
+        env:
+          PUBLISHER_SLUG: ${{ inputs.publisher_slug }}
+        run: |
+          set -euo pipefail
+          HISTORY="publisher_data/${PUBLISHER_SLUG}/history.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ -f "$HISTORY" ]]; then
+            cp "$HISTORY" "$RUNNER_TEMP/generated-history.json"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            if [[ -f "$RUNNER_TEMP/generated-history.json" ]]; then
+              mkdir -p "publisher_data/${PUBLISHER_SLUG}"
+              python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          target = Path("publisher_data") / os.environ["PUBLISHER_SLUG"] / "history.json"
+          generated = Path(os.environ["RUNNER_TEMP"]) / "generated-history.json"
+          remote = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
+          fresh = json.loads(generated.read_text(encoding="utf-8"))
+          remote["video_ids"] = list(dict.fromkeys(
+              str(value) for value in remote.get("video_ids", []) + fresh.get("video_ids", [])
+          ))
+          if fresh.get("last_published"):
+              remote["last_published"] = fresh["last_published"]
+          target.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+            fi
+            git add publisher_permissions.json "$HISTORY"
+            if git diff --cached --quiet; then
+              echo "No publisher feed or history changes to commit."
+              exit 0
+            fi
+            git commit -m "Record verified Acast publishing state for ${PUBLISHER_SLUG}"
+            if git push origin HEAD:main; then
+              echo "Publisher feed and history state committed."
+              exit 0
+            fi
+          done
+          echo "Could not commit publisher feed/history after five attempts."
+          exit 1
