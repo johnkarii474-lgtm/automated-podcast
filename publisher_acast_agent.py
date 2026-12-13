@@ -823,12 +823,14 @@ def onboard():
             if not row.get("official_feed_url"):
                 row["official_feed_url"] = feed_url
                 changed = True
+            if not row.get("acast_show_url"):
+                row["onboarding_status"] = "QUEUED_FOR_EMPTY_SHOW_CREATION"
         except Exception as exc:
             # A show can be provisioned for daily review even when the publisher
             # has no discoverable feed yet. The publishing matrix requires a
             # working official_feed_url, so this show remains empty meanwhile.
             print("OFFICIAL FEED NOT READY; creating an empty show for review:", publisher, "|", clean(exc))
-            row["onboarding_status"] = "SHOW_CREATED_PENDING_FEED_AND_PERMISSION"
+            row["onboarding_status"] = "FEED_DISCOVERY_PENDING_SHOW_CREATION"
             changed = True
 
         if os.getenv("ACAST_DRY_RUN", "false").lower() in ("1", "true", "yes"):
