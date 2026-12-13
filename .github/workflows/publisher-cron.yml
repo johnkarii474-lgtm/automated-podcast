@@ -62,9 +62,34 @@ jobs:
           if [[ -f "$HISTORY" ]]; then
             cp "$HISTORY" "$RUNNER_TEMP/generated-history.json"
           fi
+          if [[ -f publisher_permissions.json ]]; then
+            cp publisher_permissions.json "$RUNNER_TEMP/generated-permissions.json"
+          fi
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
+            if [[ -f "$RUNNER_TEMP/generated-permissions.json" ]]; then
+              python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+          target = Path("publisher_permissions.json")
+          generated = Path(os.environ["RUNNER_TEMP"]) / "generated-permissions.json"
+          remote = json.loads(target.read_text(encoding="utf-8"))
+          fresh = json.loads(generated.read_text(encoding="utf-8"))
+          def slug(row):
+              return re.sub(r"[^a-z0-9]+", "-", str(row.get("publisher", "")).lower()).strip("-")
+          source = next((row for row in fresh.get("publishers", []) if slug(row) == os.environ["PUBLISHER_SLUG"]), None)
+          if source:
+              destination = next((row for row in remote.get("publishers", []) if slug(row) == os.environ["PUBLISHER_SLUG"]), None)
+              if destination:
+                  for field in ("official_feed_url", "onboarding_status"):
+                      if field in source:
+                          destination[field] = source[field]
+          target.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+            fi
             if [[ -f "$RUNNER_TEMP/generated-history.json" ]]; then
               mkdir -p "publisher_data/${PUBLISHER_SLUG}"
               python - <<'PY'
