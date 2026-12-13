@@ -109,7 +109,8 @@ def main():
             print("ENGLISH_MATCH_COUNT:", english.count())
             if english.count():
                 english.first.click()
-            print("LANGUAGE_SELECTED_TEXT:", page.locator("#lang").locator("xpath=../..").inner_text())            page.wait_for_timeout(1000)
+            print("LANGUAGE_SELECTED_TEXT:", page.locator("#lang").locator("xpath=../..").inner_text())
+            page.wait_for_timeout(1000)
             create = page.locator("button").filter(has_text=__import__("re").compile("Create my new show", __import__("re").I)).last
             print("FORM_CREATE_BUTTON_COUNT:", create.count())
             if create.count():
