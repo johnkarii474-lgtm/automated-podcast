@@ -363,6 +363,11 @@ def run():
             "next_action": next_step,
             "homepage_url": "https://" + row["domain"] + "/",
         })
+        row["discovery_type"] = (
+            "CURRENT_GOOGLE_TRENDS_COVERAGE"
+            if row["trend_topic_count"] > 0
+            else "RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY"
+        )
         candidates.append(row)
 
     candidates.sort(key=lambda x: (
@@ -380,6 +385,8 @@ def run():
         "trends": trends,
         "google_news_items_checked": news_checked,
         "candidate_count": len(candidates),
+        "trend_linked_candidate_count": sum(1 for x in candidates if x.get("trend_topic_count", 0) > 0),
+        "recent_local_watchlist_only_count": sum(1 for x in candidates if x.get("trend_topic_count", 0) == 0),
         "candidates": candidates[:20],
         "publishing_enabled": False,
         "permission_registry": PERMISSIONS.name,
@@ -399,6 +406,10 @@ def run():
         "",
         "Trends checked: " + str(len(trends)) + " | Google News top stories checked: " + str(news_checked),
         "Publishers reviewed: " + str(len(report["candidates"])),
+        "Current trend-linked publishers: " + str(report["trend_linked_candidate_count"]),
+        "Recent local-news watchlist only: " + str(report["recent_local_watchlist_only_count"]),
+        "",
+        "Candidates marked RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY were active in the last seven days but were not directly linked to a Google Trends topic. They are not labelled trending.",
         "",
     ]
     for i, row in enumerate(report["candidates"], 1):
@@ -406,6 +417,7 @@ def run():
             "## " + str(i) + ". " + row["publisher"] + " (" + row["domain"] + ")",
             "- Trend score: " + str(row["trend_score"]) + "; trending topics: " + str(row["trend_topic_count"]) + "; stories: " + str(row["article_count"]),
             "- Topics: " + (", ".join(row["trend_topics"][:6]) or "US top stories"),
+            "- Discovery basis: " + row["discovery_type"],
             "- Podcast presence: " + row["podcast_presence"] + "; Apple matches: " + str(row["apple_podcast_count"]),
             "- Publisher homepage podcast signal: " + str(row["homepage_podcast_signal"]),
             "- Permission status: " + row["rights_status"],
@@ -431,7 +443,7 @@ def run():
     print("Recent local-news watchlist stories checked:", local_news_checked)
     print("Publisher candidates:", len(candidates))
     for row in candidates[:20]:
-        print(row["publisher"], "|", row["domain"], "|", row["podcast_presence"], "|", row["rights_status"], "| score", row["trend_score"])
+        print(row["publisher"], "|", row["domain"], "|", row["discovery_type"], "|", row["podcast_presence"], "|", row["rights_status"], "| score", row["trend_score"])
     print("Report:", md_path)
 
 
