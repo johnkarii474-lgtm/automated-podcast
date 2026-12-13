@@ -100,20 +100,16 @@ def main():
             page.wait_for_timeout(350)
             language = page.locator("#lang")
             language.locator("xpath=../..").click()
+            page.wait_for_timeout(350)
+            language.fill("English")
             page.wait_for_timeout(700)
-            print("LANG_ARIA_EXPANDED_AFTER_CLICK:", language.get_attribute("aria-expanded"))
             visible_language_options = page.locator('[role="option"]:visible')
-            print("LANGUAGE_OPTIONS_VISIBLE_AFTER_CLICK:", json.dumps(visible_language_options.all_inner_texts(), ensure_ascii=False))
-            if not visible_language_options.count():
-                language.press("ArrowDown")
-                page.wait_for_timeout(500)
-                visible_language_options = page.locator('[role="option"]:visible')
-                print("LANGUAGE_OPTIONS_VISIBLE_AFTER_ARROW:", json.dumps(visible_language_options.all_inner_texts(), ensure_ascii=False))
-            en_option = visible_language_options.filter(has_text=__import__("re").compile(r"^en$", __import__("re").I))
-            if en_option.count():
-                en_option.first.click()
-            print("LANGUAGE_SELECTED_TEXT:", page.locator("#lang").locator("xpath=../..").inner_text())
-            page.wait_for_timeout(1000)
+            print("LANGUAGE_OPTIONS_VISIBLE_AFTER_SEARCH:", json.dumps(visible_language_options.all_inner_texts(), ensure_ascii=False))
+            english = visible_language_options.filter(has_text=__import__("re").compile(r"\bEnglish\b", __import__("re").I))
+            print("ENGLISH_MATCH_COUNT:", english.count())
+            if english.count():
+                english.first.click()
+            print("LANGUAGE_SELECTED_TEXT:", page.locator("#lang").locator("xpath=../..").inner_text())            page.wait_for_timeout(1000)
             create = page.locator("button").filter(has_text=__import__("re").compile("Create my new show", __import__("re").I)).last
             print("FORM_CREATE_BUTTON_COUNT:", create.count())
             if create.count():
