@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: us-news-discovery-agent
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   discover:
