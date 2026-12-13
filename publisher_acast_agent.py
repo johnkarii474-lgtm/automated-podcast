@@ -407,23 +407,55 @@ def create_acast_show(row, category):
             file_input = page.locator("input[type=file]")
             if file_input.count():
                 file_input.first.set_input_files(str(cover_path))
+
+                # Acast may render its crop modal asynchronously after the file is selected.
+                # Wait for it rather than checking count immediately; otherwise the Create
+                # button can be clicked underneath the still-open modal.
                 crop_modal = page.locator(".img-crop-modal.uploader-thumbnail-crop")
-                if crop_modal.count():
+                try:
+                    crop_modal.wait_for(state="visible", timeout=12000)
+                except Exception:
+                    crop_modal = page.locator(".ant-modal-wrap:visible, [role='dialog']:visible")
+                    modal_info = crop_modal.evaluate_all(
+                        """els => els.map(el => ({
+                            className: String(el.className || ''),
+                            text: (el.innerText || '').slice(0, 500),
+                            buttons: Array.from(el.querySelectorAll('button')).map(b =>
+                                (b.innerText || b.getAttribute('aria-label') || '').trim()
+                            )
+                        }))"""
+                    )
+                    crop_modal_matches = [
+                        item for item in modal_info
+                        if re.search(r"crop|thumbnail|image", item["className"] + " " + item["text"], re.I)
+                    ]
+                    if crop_modal_matches:
+                        raise RuntimeError(
+                            "Acast opened an image modal but its crop dialog selector did not match: "
+                            + json.dumps(crop_modal_matches, ensure_ascii=False)[:1600]
+                        )
+                    # Some Acast show forms accept artwork without opening a crop dialog.
+                    crop_modal = None
+
+                if crop_modal is not None and crop_modal.count() and crop_modal.is_visible():
+                    button_labels = crop_modal.locator("button:visible").evaluate_all(
+                        "els => els.map(b => (b.innerText || b.getAttribute('aria-label') || '').trim())"
+                    )
                     crop_ok = crop_modal.get_by_role(
-                        "button", name=re.compile(r"^(OK|Apply|Save|Done)$", re.I)
+                        "button",
+                        name=re.compile(r"^(OK|Apply|Save|Done|Crop|Confirm|Continue|Use image|Use photo)$", re.I)
                     ).first
                     if not crop_ok.count():
-                        button_labels = crop_modal.locator("button").evaluate_all(
-                            "els => els.map(b => (b.innerText || b.getAttribute('aria-label') || '').trim())"
-                        )
                         raise RuntimeError(
-                            "Acast cover crop dialog has no recognised confirmation button: "
+                            "Acast cover crop dialog needs confirmation; available buttons: "
                             + json.dumps(button_labels, ensure_ascii=False)
                         )
-                    crop_ok.click()
+                    crop_ok.click(timeout=15000)
                     crop_modal.wait_for(state="hidden", timeout=15000)
                     page.wait_for_timeout(500)
 
+            # Fail with the visible overlay details instead of waiting 30 seconds on
+            # a Create button which may be covered by an image modal.
             create_button = page.get_by_role("button", name=re.compile(r"Create my new show|Create new show", re.I)).first
             if create_button.count():
                 create_button.click()
@@ -752,7 +784,7 @@ def onboard():
             row["onboarding_status"] = "SHOW_CREATION_FAILED_RETRY_NEXT_RUN"
             row["last_show_attempt_at"] = datetime.now(timezone.utc).isoformat()
             changed = True
-            print("EMPTY SHOW CREATION FAILED; continuing to the next US publisher:", publisher, type(exc).__name__)
+            print("EMPTY SHOW CREATION FAILED; continuing to the next publisher:", publisher, type(exc).__name__, clean(exc))
             continue
         row["acast_show_url"] = show_url
         created_this_run += 1
