@@ -109,6 +109,11 @@ def main():
             for idx in range(min(english_text.count(), 5)):
                 item = english_text.nth(idx)
                 print("ENGLISH_TEXT_ITEM:", idx, "visible=", item.is_visible(), "html=", item.evaluate("(el) => el.outerHTML"), "parent=", item.evaluate("(el) => el.parentElement ? el.parentElement.outerHTML.slice(0,900) : ''"))
+            if english_text.count() and english_text.last.is_visible():
+                english_text.last.click()
+            page.wait_for_timeout(500)
+            print("LANGUAGE_SELECTOR_AFTER_CLICK:", language.locator("xpath=../..").inner_text())
+            print("LANGUAGE_INPUT_VALUE_AFTER_CLICK:", language.input_value())
             option_html = page.locator('[role="option"]').evaluate_all("(els) => els.map(el => ({text:el.innerText, html:el.outerHTML.slice(0,700), rect:(() => {const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})(), display:getComputedStyle(el).display, visibility:getComputedStyle(el).visibility}))")
             print("ALL_OPTION_DOM:", json.dumps(option_html, ensure_ascii=False))
             print("LANG_SELECTOR_HTML:", language.locator("xpath=../..").evaluate("(el) => el.outerHTML.slice(0,2400)"))
