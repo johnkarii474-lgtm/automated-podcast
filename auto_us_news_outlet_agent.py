@@ -239,14 +239,105 @@ def apple_search(name):
     return found
 
 
+US_STATE_NAMES = (
+    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado",
+    "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho",
+    "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana",
+    "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota",
+    "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada",
+    "New Hampshire", "New Jersey", "New Mexico", "New York",
+    "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon",
+    "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota",
+    "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington",
+    "West Virginia", "Wisconsin", "Wyoming", "District of Columbia",
+)
+US_STATE_CODES = (
+    "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|"
+    "MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|"
+    "TN|TX|UT|VT|VA|WA|WV|WI|WY|DC"
+)
+KNOWN_US_LOCAL_DOMAINS = {domain for _, domain in LOCAL_OUTLETS}
+
+
+def structured_us_address(value):
+    found = False
+    regions = {x.lower() for x in US_STATE_NAMES}
+    codes = set(US_STATE_CODES.split("|"))
+    def walk(obj):
+        nonlocal found
+        if isinstance(obj, list):
+            for x in obj:
+                walk(x)
+        elif isinstance(obj, dict):
+            for key, val in obj.items():
+                key_norm = str(key).lower().replace("_", "")
+                if key_norm in {"addresscountry", "country"}:
+                    country = clean(val if isinstance(val, str) else json.dumps(val)).lower()
+                    if country in {"us", "usa", "united states", "united states of america"}:
+                        found = True
+                if key_norm in {"addressregion", "region"}:
+                    region = clean(val).lower()
+                    if region in regions or region.upper() in codes:
+                        found = True
+                walk(val)
+    walk(value)
+    return found
+
+
+def page_has_us_location(body):
+    # JSON-LD Organization/NewsMediaOrganization/PostalAddress metadata.
+    for raw in re.findall(
+        r"<script\b[^>]*type\s*=\s*['\"]application/ld\+json['\"][^>]*>(.*?)</script>",
+        body, re.I | re.S
+    ):
+        try:
+            if structured_us_address(json.loads(html.unescape(raw))):
+                return True, "schema_org_us_address"
+        except Exception:
+            continue
+
+    # Explicit geo tags are stronger than the .com TLD or US-edition RSS appearance.
+    for match in re.finditer(
+        r"<meta\b[^>]*(?:name|property)\s*=\s*['\"]geo\.region['\"][^>]*content\s*=\s*['\"]([^'\"]+)",
+        body, re.I
+    ):
+        if re.match(r"US(?:-|$)", match.group(1).strip(), re.I):
+            return True, "geo_region_us"
+
+    text = clean(re.sub(r"<script\b.*?</script>|<style\b.*?</style>", " ", body, flags=re.I | re.S))
+    # Address format used in publisher footers and contact/about pages.
+    if re.search(r",\s*(?:" + US_STATE_CODES + r")\s+\d{5}(?:-\d{4})?\b", text, re.I):
+        return True, "us_postal_address"
+
+    state_pattern = r"\b(?:" + "|".join(re.escape(x) for x in US_STATE_NAMES) + r")\b"
+    location_context = r"\b(?:headquartered|headquarters|based|located|office|offices|newsroom|studio|address|contact)\b"
+    for match in re.finditer(location_context, text, re.I):
+        nearby = text[max(0, match.start() - 120):match.end() + 220]
+        if re.search(state_pattern, nearby, re.I):
+            return True, "publisher_location_mentions_us_state"
+
+    if re.search(r"\b(?:United States of America|United States|USA)\b", text, re.I):
+        # Only accept an explicit US identity if it appears alongside publisher
+        # ownership/contact context rather than as a story topic.
+        if re.search(r"\b(?:about us|contact us|our newsroom|our offices|headquartered|based in|locations)\b", text, re.I):
+            return True, "publisher_about_or_contact_identifies_us"
+
+    return False, "no_verified_us_location"
+
+
 def inspect_homepage(domain):
     homepage = "https://" + domain + "/"
     try:
         raw, final_url, _ = get_bytes(homepage, "text/html,application/xhtml+xml", 15)
         body = raw[:1_500_000].decode("utf-8", errors="replace")
     except Exception as exc:
-        return {"checked": False, "podcast": None, "videos": [], "feeds": [], "error": str(exc)[:160]}
-    videos, feeds = [], []
+        return {
+            "checked": False, "us_verified": domain in KNOWN_US_LOCAL_DOMAINS,
+            "us_evidence": "known_us_local_outlet" if domain in KNOWN_US_LOCAL_DOMAINS else "",
+            "podcast": None, "videos": [], "feeds": [], "error": str(exc)[:160]
+        }
+
+    videos, feeds, about_links = [], [], []
     for attrs, inner in re.findall(r"<a\b([^>]*)>(.*?)</a>", body, re.I | re.S):
         href = re.search(r'href\s*=\s*["\']([^"\']+)', attrs, re.I)
         if not href:
@@ -260,15 +351,40 @@ def inspect_homepage(domain):
                 videos.append(url)
         if "podcast" in evidence:
             feeds.append(url)
+        if any(word in evidence for word in ("about", "contact", "newsroom", "who we are", "locations", "our team")):
+            if target_host == domain or target_host.endswith("." + domain):
+                about_links.append(url)
+
     for tag in re.findall(r"<link\b[^>]*>", body, re.I):
         if re.search(r"application/rss\+xml|application/atom\+xml", tag, re.I):
             href = re.search(r'href\s*=\s*["\']([^"\']+)', tag, re.I)
             if href:
-                feed_url = urllib.parse.urljoin(final_url, html.unescape(href.group(1)))
-                feeds.append(feed_url)
+                feeds.append(urllib.parse.urljoin(final_url, html.unescape(href.group(1))))
+
+    us_verified, us_evidence = page_has_us_location(body)
+    if not us_verified and domain in KNOWN_US_LOCAL_DOMAINS:
+        us_verified, us_evidence = True, "known_us_local_outlet"
+    if not us_verified:
+        for about_url in list(dict.fromkeys(about_links))[:3]:
+            try:
+                about_raw, _, _ = get_bytes(about_url, "text/html,application/xhtml+xml", 8)
+                about_body = about_raw[:900_000].decode("utf-8", errors="replace")
+                us_verified, us_evidence = page_has_us_location(about_body)
+                if us_verified:
+                    break
+            except Exception:
+                continue
+
     podcast_signal = bool(re.search(r"\bpodcasts?\b", clean(body[:350_000]), re.I))
-    return {"checked": True, "podcast": podcast_signal, "videos": list(dict.fromkeys(videos))[:20],
-            "feeds": list(dict.fromkeys(feeds))[:20], "error": ""}
+    return {
+        "checked": True,
+        "us_verified": us_verified,
+        "us_evidence": us_evidence,
+        "podcast": podcast_signal,
+        "videos": list(dict.fromkeys(videos))[:20],
+        "feeds": list(dict.fromkeys(feeds))[:20],
+        "error": "",
+    }
 
 
 def rss_has_media(feed_url):
@@ -496,7 +612,10 @@ def discover():
         checked += 1
         time.sleep(0.4)
         homepage = inspect_homepage(domain)
-        if not homepage["checked"] or homepage["podcast"] or len(apple) > 2:
+        if not homepage["checked"] or not homepage.get("us_verified"):
+            print("Skipping publisher without verified US location:", publisher, domain)
+            continue
+        if homepage["podcast"] or len(apple) > 2:
             continue
         media = detect_source(homepage, candidate)
         if not media:
