@@ -634,30 +634,28 @@ def create_show(publisher, domain, niche, slug_value):
                     raise RuntimeError(f"Acast category option was not found: {category}")
 
             lang = page.locator("#lang")
-            lang.click()
+            lang.locator("xpath=../..").click()
+            page.wait_for_timeout(350)
             lang.fill("English")
-            page.wait_for_timeout(600)
+            page.wait_for_timeout(500)
             visible_options = page.locator('[role="option"]:visible')
-            en_option = visible_options.filter(has_text=re.compile(r"^en$", re.I))
-            if en_option.count():
-                en_option.first.click()
+            english_option = visible_options.filter(has_text=re.compile(r"\bEnglish\b", re.I))
+            if english_option.count():
+                english_option.first.click()
             else:
-                english_option = visible_options.filter(has_text=re.compile(r"^English$", re.I))
-                if english_option.count():
-                    english_option.first.click()
+                # Some Acast builds render the selected language as a bare code.
+                en_option = visible_options.filter(has_text=re.compile(r"^\s*en\s*$", re.I))
+                if en_option.count():
+                    en_option.first.click()
                 else:
-                    # Ant Design's searchable select can need a keyboard open after filtering.
-                    lang.press("ArrowDown")
-                    page.wait_for_timeout(250)
-                    visible_options = page.locator('[role="option"]:visible')
-                    en_option = visible_options.filter(has_text=re.compile(r"^en$", re.I))
-                    if en_option.count():
-                        en_option.first.click()
-                    else:
-                        raise RuntimeError(
-                            "Acast English language option was not visible after opening the language selector. "
-                            f"Visible options: {visible_options.all_inner_texts()}"
-                        )
+                    # Read the current list into the error report without selecting a guess.
+                    raise RuntimeError(
+                        "Acast English language option was not visible after searching. "
+                        f"Visible options: {visible_options.all_inner_texts()}"
+                    )
+            selected_language = clean(lang.locator("xpath=../..").inner_text())
+            if not re.search(r"\bEnglish\b|\ben\b", selected_language, re.I):
+                raise RuntimeError(f"Acast language selection did not persist: {selected_language!r}")
 
             # Keywords are optional. Do not send Enter to this field because
             # Acast may treat it as the form's default submit action.
