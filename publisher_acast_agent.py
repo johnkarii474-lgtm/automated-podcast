@@ -387,22 +387,45 @@ def create_acast_show(row, category):
                 print("Acast did not expose a recognisable show-summary field; continuing with the independent show title and required fields.")
 
 
-            # Category selection is attempted through visible options; fail closed if the form marks it required.
-            try:
-                category_control = page.get_by_text(re.compile(r"Add.*categor|Categor", re.I)).first
-                if category_control.count():
-                    category_control.click()
-                    page.wait_for_timeout(600)
-                    option = page.get_by_text(re.compile(rf"^{re.escape(category)}$", re.I)).first
-                    if option.count():
-                        option.click()
-                    else:
-                        # Map common vertical labels to Acast's broad taxonomy.
-                        fallback = {"technology": "Technology", "business": "Business", "sports": "Sports", "finance": "Business", "entertainment": "TV & Film", "health": "Health & Fitness"}
-                        mapped = fallback.get(category.lower(), "News")
-                        page.get_by_text(re.compile(rf"^{re.escape(mapped)}$", re.I)).first.click()
-            except Exception:
-                pass
+            # Acast's new-show checklist includes categories. Target its actual
+            # placeholder first, then choose a broad matching Apple Podcasts category.
+            fallback = {
+                "news": "News", "politics": "News", "business": "Business",
+                "finance": "Business", "sports": "Sports", "technology": "Technology",
+                "science": "Science", "health": "Health & Fitness",
+                "entertainment": "TV & Film", "music": "Music",
+                "fashion": "Arts", "food": "Arts", "travel": "Society & Culture",
+                "lifestyle": "Leisure",
+            }
+            mapped = fallback.get(category.lower(), "News")
+            category_prompt = page.get_by_text(
+                re.compile(r"Select up to three categories|Add categories|Add category", re.I)
+            ).first
+            if category_prompt.count() and category_prompt.is_visible():
+                category_prompt.click()
+                page.wait_for_timeout(500)
+                option = page.get_by_text(re.compile(rf"^{re.escape(mapped)}$", re.I)).last
+                if option.count() and option.is_visible():
+                    option.click()
+                    print("Selected Acast show category:", mapped)
+                else:
+                    print("Acast category option not found:", mapped,
+                          "| visible category text:", page.locator("body").inner_text()[-1000:])
+            else:
+                print("Acast category selector placeholder was not recognised.")
+
+            # Set English when Acast exposes a language selector; this also
+            # avoids leaving a required first-step field blank.
+            language_prompt = page.get_by_text(re.compile(r"^Select language$", re.I)).first
+            if language_prompt.count() and language_prompt.is_visible():
+                language_prompt.click()
+                page.wait_for_timeout(400)
+                english_option = page.get_by_text(re.compile(r"^English$", re.I)).last
+                if english_option.count() and english_option.is_visible():
+                    english_option.click()
+                    print("Selected Acast show language: English")
+                else:
+                    print("Acast language selector opened but English was not visible.")
 
             file_input = page.locator("input[type=file]")
             if file_input.count():
@@ -478,6 +501,33 @@ def create_acast_show(row, category):
                         break
             final_text = page.locator("body").inner_text()
             if not show_url or title.lower() not in final_text.lower():
+                diagnostics = {
+                    "current_url": page.url,
+                    "visible_buttons": page.locator("button:visible").evaluate_all(
+                        """els => els.map(b => ({
+                            text: (b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 120),
+                            disabled: !!b.disabled,
+                            aria_disabled: b.getAttribute('aria-disabled')
+                        }))"""
+                    ),
+                    "visible_validation_messages": page.locator(
+                        "[role='alert'],[aria-live='assertive'],.ant-form-item-explain-error"
+                    ).evaluate_all("els => els.map(el => (el.innerText || '').trim()).filter(Boolean).slice(0, 20)"),
+                    "invalid_field_count": page.locator(
+                        "input[aria-invalid='true'],textarea[aria-invalid='true'],[role='combobox'][aria-invalid='true']"
+                    ).count(),
+                    "visible_form_text": final_text[:2400],
+                }
+                diagnostics_dir = OUT / "diagnostics"
+                diagnostics_dir.mkdir(parents=True, exist_ok=True)
+                (diagnostics_dir / "show-creation-failure.json").write_text(
+                    json.dumps(diagnostics, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
+                try:
+                    page.screenshot(path=str(diagnostics_dir / "show-creation-failure.png"), full_page=True)
+                except Exception:
+                    pass
+                print("ACAST SHOW-CREATION DIAGNOSTICS:", json.dumps(diagnostics, ensure_ascii=False)[:5000])
                 raise RuntimeError(f"Acast did not confirm creation of '{title}'. Current URL: {page.url}; visible text: {final_text[:1800]}")
             print("Created Acast show:", title)
             print("Acast show URL:", show_url)
