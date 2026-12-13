@@ -414,8 +414,16 @@ def inspect_homepage(domain):
         label = clean(re.sub(r"<[^>]+>", " ", inner))
         evidence = (url + " " + label).lower()
         target_host = host(url)
-        if any(word in evidence for word in ("video", "videos", "watch", "live", "multimedia", "stream")):
-            if target_host == domain or target_host.endswith("." + domain) or "youtube.com/" in url or "vimeo.com/" in url:
+        # An official publisher-site link to a video platform is sufficient
+        # provenance; the normal extractor still has to succeed before use.
+        if (
+            any(word in evidence for word in ("video", "videos", "watch", "live", "multimedia", "stream"))
+            or target_host in {"youtube.com", "youtu.be", "vimeo.com", "player.vimeo.com"}
+            or target_host.endswith(".brightcove.net")
+        ):
+            if target_host == domain or target_host.endswith("." + domain) or target_host in {
+                "youtube.com", "youtu.be", "vimeo.com", "player.vimeo.com"
+            } or target_host.endswith(".brightcove.net"):
                 videos.append(url)
         if "podcast" in evidence:
             feeds.append(url)
@@ -457,7 +465,7 @@ def inspect_homepage(domain):
         r'"@type"\s*:\s*"(?:PodcastSeries|PodcastEpisode)"', body, re.I
     ))
     podcast_links = list(dict.fromkeys(podcast_links))[:20]
-    active_podcast_feed = any(podcast_feed_is_recent(url) for url in podcast_links[:5])
+    active_podcast_feed = any(podcast_feed_is_recent(url) for url in list(dict.fromkeys(podcast_links + feeds))[:8])
     podcast_signal = bool(podcast_links) or structured_podcast
     return {
         "checked": True,
@@ -743,7 +751,7 @@ def discover():
         "qualified": 0,
     }
 
-    for candidate in observed[:35]:
+    for candidate in observed[:80]:
         domain, publisher = candidate["domain"], candidate["publisher"]
         result = {"publisher": publisher, "domain": domain, "status": ""}
         if domain in SKIP_DOMAINS or domain in known or blocked(publisher, domain):
