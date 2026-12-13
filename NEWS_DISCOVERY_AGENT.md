@@ -16,13 +16,15 @@ The roster has 12 ranked publishers in the active show-creation queue and 100 in
 
 ## Publishing schedule
 
-- The Acast workflow checks **every 30 minutes**.
-- A publisher from the supplied roster is authorized for posting once its show has been created.
-- Its posting job becomes eligible when both the verified Acast show URL and a readable official public RSS/Atom feed are saved.
-- The first eligible episode can publish in the same scheduled workflow run that creates and records the show; subsequent checks occur every 30 minutes.
-- Each run publishes at most one newest eligible, previously unposted feed item per publisher.
-- Duplicate history is stored separately under `publisher_data/<publisher-slug>/history.json`.
-- If an official feed cannot be found or read, that show waits; the automation does not scrape inaccessible pages or substitute third-party mirrors.
+- A single GitHub Actions onboarding workflow checks every 30 minutes. It is responsible only for show onboarding, official-feed discovery, and cron-job provisioning; it does not publish episodes itself.
+- Maximum **one new Acast show per Africa/Nairobi calendar day**.
+- Once a verified Acast show URL exists, `cron_job_manager.py` creates and verifies a separate cron-job.org entry for that publisher.
+- Every per-show cron entry dispatches `.github/workflows/publisher-cron.yml` with that publisher's slug. It runs every 30 minutes in `Africa/Nairobi`, staggered by minute offset when needed.
+- No per-show cron job is created until the Acast show URL is verified. Existing matching jobs are reconciled rather than duplicated.
+- A publisher is eligible to post when its show is verified, its permission flag is true, and a readable official public RSS/Atom feed is available.
+- Each per-show run publishes at most one newest eligible, previously unposted feed item. Duplicate history is stored separately under `publisher_data/<publisher-slug>/history.json`.
+- If an official feed cannot be found or read, its per-show run exits normally without uploading anything and retries at its next scheduled check. No inaccessible pages are scraped and no third-party mirrors are substituted.
+- Provisioning requires two GitHub Actions repository secrets: `CRONJOB_API_KEY` (cron-job.org API bearer key) and `GITHUB_DISPATCH_TOKEN` (fine-grained GitHub token restricted to this repository with Actions: read/write). Secret values are never stored in source files or printed in logs. See `CRON_JOB_SETUP.md`.
 
 ## Discovery
 
