@@ -1,0 +1,741 @@
+#!/usr/bin/env python3
+"""Autonomous US niche-news discovery, Acast show creation and audio updates."""
+import difflib
+import email.utils
+import html
+import json
+import os
+import re
+import shutil
+import sys
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+from yt_dlp import YoutubeDL
+import acast_video_publisher as acast
+
+ROOT = Path(__file__).resolve().parent
+REGISTRY = ROOT / "auto_outlet_registry.json"
+BLOCKS = ROOT / "auto_outlet_blocks.json"
+OUTLETS = ROOT / "auto_outlets"
+WORK = ROOT / "output" / "auto-outlet-agent"
+UA = "Mozilla/5.0 (compatible; USNewsAcastAutomation/1.0)"
+TRENDS = "https://trends.google.com/trending/rss?geo=US"
+NEWS_FEED = "https://news.google.com/rss/headlines/section/topic/{topic}?hl=en-US&gl=US&ceid=US:en"
+ITUNES = "https://itunes.apple.com/search"
+NETWORK_ID = os.getenv("ACAST_NETWORK_ID", "68d25b71325b3a0ac83f88c4")
+TOPICS = {
+    "NATION": "News", "WORLD": "News", "BUSINESS": "Business News",
+    "TECHNOLOGY": "Tech News", "ENTERTAINMENT": "Entertainment News",
+    "SPORTS": "Sports News", "SCIENCE": "News", "HEALTH": "News",
+}
+CATEGORIES = {
+    "NATION": ["News", "Daily News"], "WORLD": ["News", "Daily News"],
+    "BUSINESS": ["Business News", "News"], "TECHNOLOGY": ["Tech News", "News"],
+    "ENTERTAINMENT": ["Entertainment News", "News"],
+    "SPORTS": ["Sports News", "News"], "SCIENCE": ["News"],
+    "HEALTH": ["News"],
+}
+US_TLDS = {"com", "org", "net", "us", "gov", "edu", "news", "media", "tv", "co", "io", "ai"}
+SKIP_DOMAINS = {"abcnews.com", "cbsnews.com", "foxnews.com", "pbs.org"}
+EXCLUDED = {"news.google.com", "google.com", "youtube.com", "youtu.be", "facebook.com", "x.com",
+            "twitter.com", "instagram.com", "tiktok.com", "reddit.com", "wikipedia.org"}
+LOCAL_OUTLETS = [
+    ("TAPinto", "tapinto.net"), ("ARLnow", "arlnow.com"),
+    ("Oil City News", "oilcity.news"), ("Lost Coast Outpost", "lostcoastoutpost.com"),
+    ("BoiseDev", "boisedev.com"), ("FFXnow", "ffxnow.com"),
+    ("The Lawrence Times", "lawrencekstimes.com"), ("Universal Hub", "universalhub.com"),
+    ("Edhat", "edhat.com"), ("Muddy River News", "muddyrivernews.com"),
+    ("Richland Source", "richlandsource.com"), ("Greater Long Island", "greaterlongisland.com"),
+    ("StateCollege.com", "statecollege.com"), ("Columbus Underground", "columbusunderground.com"),
+    ("Rough Draft Atlanta", "roughdraftatlanta.com"),
+]
+
+
+def utcnow():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def lname(tag):
+    return tag.rsplit("}", 1)[-1].split(":")[-1].lower()
+
+
+def clean(value):
+    return re.sub(r"\s+", " ", html.unescape(str(value or ""))).strip()
+
+
+def descendants(node, tag):
+    return [x for x in node.iter() if lname(x.tag) == tag.lower()]
+
+
+def txt(node, tag):
+    values = descendants(node, tag)
+    return clean(values[0].text) if values else ""
+
+
+def get_bytes(url, accept="*/*", timeout=15, method="GET"):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept}, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return response.read(), response.geturl(), response.headers.get("Content-Type", "")
+
+
+def get_xml(url):
+    raw, _, _ = get_bytes(url, "application/rss+xml,application/atom+xml,application/xml,text/xml,*/*;q=0.8")
+    return ET.fromstring(raw)
+
+
+def host(url):
+    try:
+        value = (urlparse(url if "://" in str(url) else "https://" + str(url)).hostname or "").lower()
+        if value.startswith("www."):
+            value = value[4:]
+        return "" if value in EXCLUDED else value
+    except Exception:
+        return ""
+
+
+def us_host(domain):
+    return bool(domain) and domain.rsplit(".", 1)[-1].lower() in US_TLDS
+
+
+def slug(value):
+    return (re.sub(r"[^a-z0-9]+", "-", str(value).lower()).strip("-")[:60] or "us-news-outlet")
+
+
+def load_json(path, default):
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def registry_data():
+    data = load_json(REGISTRY, {"publishers": []})
+    if not isinstance(data.get("publishers"), list):
+        raise RuntimeError("auto_outlet_registry.json must contain a publishers array.")
+    return data
+
+
+def blocked(name, domain):
+    data = load_json(BLOCKS, {"domains": [], "publishers": []})
+    names = {re.sub(r"[^a-z0-9]+", " ", str(x).lower()).strip() for x in data.get("publishers", [])}
+    domains = {host(x) for x in data.get("domains", [])}
+    return domain in domains or re.sub(r"[^a-z0-9]+", " ", name.lower()).strip() in names
+
+
+def collect_observations():
+    store = {}
+    feed_counts = {}
+
+    def add(name, domain, category, headline, url, trending=False):
+        if not name or not domain:
+            return
+        row = store.setdefault(domain, {"publisher": name, "domain": domain, "categories": set(),
+                                        "headlines": set(), "article_urls": set(), "trend_topics": set()})
+        if len(name) > len(row["publisher"]):
+            row["publisher"] = name
+        row["categories"].add(category)
+        if headline:
+            row["headlines"].add(headline)
+        if url:
+            row["article_urls"].add(url)
+        if trending:
+            row["trend_topics"].add(category)
+
+    for topic, label in TOPICS.items():
+        try:
+            root = get_xml(NEWS_FEED.format(topic=topic))
+            count = 0
+            for item in descendants(root, "item")[:70]:
+                source_nodes = descendants(item, "source")
+                if not source_nodes:
+                    continue
+                name = clean(source_nodes[0].text)
+                domain = host(source_nodes[0].attrib.get("url", ""))
+                title, link = txt(item, "title"), txt(item, "link")
+                if name and us_host(domain):
+                    add(name, domain, topic, title, link)
+                    count += 1
+            feed_counts[topic] = count
+        except Exception as exc:
+            feed_counts[topic] = 0
+            print("News topic feed failed", topic, type(exc).__name__, str(exc)[:120])
+
+    try:
+        root = get_xml(TRENDS)
+        trend_count = 0
+        for item in descendants(root, "item")[:10]:
+            trend = txt(item, "title")
+            for story in descendants(item, "news_item"):
+                name, title, link = txt(story, "news_item_source"), txt(story, "news_item_title"), txt(story, "news_item_url")
+                domain = host(link)
+                if name and us_host(domain):
+                    add(name, domain, "TRENDING:" + trend, title, link, True)
+                    trend_count += 1
+        feed_counts["TRENDING_NOW"] = trend_count
+    except Exception as exc:
+        feed_counts["TRENDING_NOW"] = 0
+        print("Trends feed failed", type(exc).__name__, str(exc)[:120])
+
+    since = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    local_count = 0
+    for name, domain in LOCAL_OUTLETS:
+        query = urllib.parse.urlencode({"q": "site:" + domain + " after:" + since,
+                                        "hl": "en-US", "gl": "US", "ceid": "US:en"})
+        try:
+            root = get_xml("https://news.google.com/rss/search?" + query)
+        except Exception:
+            continue
+        for item in descendants(root, "item")[:5]:
+            title, link = txt(item, "title"), txt(item, "link")
+            if title:
+                add(name, domain, "LOCAL_NEWS", title, link)
+                local_count += 1
+    feed_counts["LOCAL_NEWS"] = local_count
+
+    output = []
+    for row in store.values():
+        for key in ("categories", "headlines", "trend_topics"):
+            row[key] = sorted(row[key])
+        row["article_urls"] = list(dict.fromkeys(row["article_urls"]))[:20]
+        row["score"] = len(row["categories"]) * 10 + len(row["headlines"]) + len(row["trend_topics"]) * 12
+        output.append(row)
+    output.sort(key=lambda x: (x["score"], len(x["headlines"])), reverse=True)
+    return output, feed_counts
+
+
+def apple_search(name):
+    query = urllib.parse.urlencode({"term": name, "entity": "podcast", "country": "us", "limit": 50})
+    raw, _, _ = get_bytes(ITUNES + "?" + query, "application/json")
+    data = json.loads(raw.decode("utf-8", errors="replace"))
+    target = re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
+    found, seen = [], set()
+    for item in data.get("results", []):
+        text = re.sub(r"[^a-z0-9]+", " ", (str(item.get("artistName", "")) + " " + str(item.get("collectionName", ""))).lower()).strip()
+        ratio = difflib.SequenceMatcher(None, target, text).ratio()
+        overlap = len(set(target.split()) & set(text.split())) / max(1, len(set(target.split())))
+        score = 1.0 if target and target in text else max(ratio * 0.75, overlap * 0.85)
+        if score < 0.66:
+            continue
+        key = item.get("collectionId") or item.get("collectionName")
+        if key in seen:
+            continue
+        seen.add(key)
+        found.append({"title": item.get("collectionName", ""), "artist": item.get("artistName", ""),
+                      "url": item.get("collectionViewUrl", ""), "score": round(score, 2)})
+    return found
+
+
+def inspect_homepage(domain):
+    homepage = "https://" + domain + "/"
+    try:
+        raw, final_url, _ = get_bytes(homepage, "text/html,application/xhtml+xml", 15)
+        body = raw[:1_500_000].decode("utf-8", errors="replace")
+    except Exception as exc:
+        return {"checked": False, "podcast": None, "videos": [], "feeds": [], "error": str(exc)[:160]}
+    videos, feeds = [], []
+    for attrs, inner in re.findall(r"<a\b([^>]*)>(.*?)</a>", body, re.I | re.S):
+        href = re.search(r'href\s*=\s*["\']([^"\']+)', attrs, re.I)
+        if not href:
+            continue
+        url = urllib.parse.urljoin(final_url, html.unescape(href.group(1)))
+        label = clean(re.sub(r"<[^>]+>", " ", inner))
+        evidence = (url + " " + label).lower()
+        target_host = host(url)
+        if any(word in evidence for word in ("video", "videos", "watch", "live", "multimedia", "stream")):
+            if target_host == domain or target_host.endswith("." + domain) or "youtube.com/" in url or "vimeo.com/" in url:
+                videos.append(url)
+        if "podcast" in evidence:
+            feeds.append(url)
+    for tag in re.findall(r"<link\b[^>]*>", body, re.I):
+        if re.search(r"application/rss\+xml|application/atom\+xml", tag, re.I):
+            href = re.search(r'href\s*=\s*["\']([^"\']+)', tag, re.I)
+            if href:
+                feed_url = urllib.parse.urljoin(final_url, html.unescape(href.group(1)))
+                feeds.append(feed_url)
+    podcast_signal = bool(re.search(r"\bpodcasts?\b", clean(body[:350_000]), re.I))
+    return {"checked": True, "podcast": podcast_signal, "videos": list(dict.fromkeys(videos))[:20],
+            "feeds": list(dict.fromkeys(feeds))[:20], "error": ""}
+
+
+def rss_has_media(feed_url):
+    try:
+        root = get_xml(feed_url)
+    except Exception:
+        return 0
+    count = 0
+    for item in descendants(root, "item")[:80]:
+        for node in item.iter():
+            if lname(node.tag) not in {"enclosure", "content"}:
+                continue
+            url = node.attrib.get("url") or node.attrib.get("href") or ""
+            mime = (node.attrib.get("type") or "").lower()
+            path = urlparse(url).path.lower()
+            if mime.startswith(("audio/", "video/")) or re.search(r"\.(mp3|m4a|aac|wav|mp4|m4v|mov|m3u8)$", path):
+                count += 1
+    return count
+
+
+def probe_archive(url):
+    opts = {"quiet": True, "no_warnings": True, "ignoreerrors": True, "skip_download": True,
+            "extract_flat": False, "socket_timeout": 15, "retries": 1, "extractor_retries": 1, "playlistend": 5}
+    try:
+        with YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+    except Exception as exc:
+        print("Skipping inaccessible official media page", url, type(exc).__name__)
+        return False
+    entries = info.get("entries") if isinstance(info, dict) else None
+    return isinstance(entries, list) and len([x for x in entries if isinstance(x, dict)]) >= 2
+
+
+def detect_source(homepage, candidate):
+    for feed in homepage.get("feeds", [])[:10]:
+        if rss_has_media(feed) >= 2:
+            return {"type": "rss_media", "url": feed}
+    pages = list(homepage.get("videos", [])) + candidate.get("article_urls", [])[:6]
+    checked = set()
+    for page in pages[:12]:
+        if page in checked:
+            continue
+        checked.add(page)
+        page_host = host(page)
+        if page_host != candidate["domain"] and not page_host.endswith("." + candidate["domain"]):
+            if page not in homepage.get("videos", []):
+                continue
+        if probe_archive(page):
+            return {"type": "video_archive", "url": page}
+    return None
+
+
+def choose_niche(candidate):
+    codes = set(candidate.get("categories", []))
+    for code in ("SPORTS", "BUSINESS", "TECHNOLOGY", "ENTERTAINMENT", "SCIENCE", "HEALTH", "NATION", "WORLD"):
+        if code in codes:
+            return code
+    return "NATION"
+
+
+def find_existing_show(page, network_id, title):
+    url = f"https://open.acast.com/networks/{network_id}"
+    page.goto(url, wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_timeout(2500)
+    anchors = page.locator('a[href*="/shows/"]')
+    for i in range(min(anchors.count(), 300)):
+        a = anchors.nth(i)
+        try:
+            if clean(a.inner_text()).casefold() == title.casefold():
+                href = a.get_attribute("href") or ""
+                m = re.search(r"/networks/([^/?#]+)/shows/([^/?#]+)", href)
+                if m and m.group(2).lower() not in {"new", "create"}:
+                    return f"https://open.acast.com/networks/{m.group(1)}/shows/{m.group(2)}"
+        except Exception:
+            continue
+    return ""
+
+
+def create_show(publisher, domain, niche, slug_value):
+    from playwright.sync_api import sync_playwright
+    state = os.getenv("ACAST_STORAGE_STATE", "").strip()
+    if not state:
+        raise RuntimeError("ACAST_STORAGE_STATE secret is required for new Acast shows.")
+    WORK.mkdir(parents=True, exist_ok=True)
+    state_path = WORK / f"state-{slug_value}.json"
+    state_path.write_text(state, encoding="utf-8")
+    title = f"{publisher} — {TOPICS.get(niche, 'News')} Audio"
+    summary = (
+        f"An authorized audio edition of selected {TOPICS.get(niche, 'US news')} coverage from {publisher}. "
+        "Episodes are sourced from the publisher's official public media updates and distributed under written permission."
+    )
+    browser = None
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(storage_state=str(state_path))
+            page = context.new_page()
+            page.goto("https://open.acast.com/networks", wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(2500)
+            network_match = re.search(r"/networks/([^/?#]+)", page.url)
+            network_id = network_match.group(1) if network_match else NETWORK_ID
+
+            existing = find_existing_show(page, network_id, title)
+            if existing:
+                context.close()
+                print("Reusing existing Acast show:", existing)
+                return existing
+
+            new_show = page.get_by_text("New show", exact=True)
+            if not new_show.count():
+                new_show = page.get_by_role("button", name=re.compile("New show", re.I))
+            if not new_show.count():
+                raise RuntimeError("Acast New show control was not found.")
+            new_show.first.click()
+            page.wait_for_timeout(1000)
+            create_option = page.get_by_text("I want to create a new show", exact=False)
+            if create_option.count():
+                create_option.first.click()
+            else:
+                create_option = page.get_by_role("button", name=re.compile("I want to create a new show", re.I))
+                if not create_option.count():
+                    raise RuntimeError("Acast create-new-show option was not found.")
+                create_option.first.click()
+            page.wait_for_timeout(2000)
+
+            page.locator("#title").fill(title)
+            page.locator('input[data-testid="alias-input"]').fill(slug_value)
+            page.locator('.ql-editor[contenteditable="true"]').fill(summary)
+
+            # Acast uses a tree-select with these confirmed labels.
+            categories = {
+                "SPORTS": ["Sports News", "News"],
+                "BUSINESS": ["Business News", "News"],
+                "TECHNOLOGY": ["Tech News", "News"],
+                "ENTERTAINMENT": ["Entertainment News", "News"],
+                "SCIENCE": ["News"],
+                "HEALTH": ["News"],
+                "NATION": ["News", "Daily News"],
+                "WORLD": ["News", "Daily News"],
+            }.get(niche, ["News"])
+            category_input = page.locator(".ant-tree-select input[role='combobox']")
+            if not category_input.count():
+                raise RuntimeError("Acast category selector was not found.")
+            for category in categories[:3]:
+                category_input.fill(category)
+                page.wait_for_timeout(350)
+                option = page.get_by_text(category, exact=True)
+                if option.count():
+                    option.last.click()
+                    page.wait_for_timeout(200)
+                else:
+                    raise RuntimeError(f"Acast category option was not found: {category}")
+
+            lang = page.locator("#lang")
+            lang.fill("English")
+            page.wait_for_timeout(500)
+            english = page.get_by_text("English", exact=True)
+            if english.count():
+                english.last.click()
+            else:
+                # The select's canonical option value is the English language code.
+                en_option = page.locator('[role="option"]').filter(has_text=re.compile(r"^en$", re.I))
+                if en_option.count():
+                    en_option.first.click()
+                else:
+                    raise RuntimeError("Acast English language option was not found.")
+
+            keywords = page.locator("#keywords")
+            for word in [publisher, TOPICS.get(niche, "News"), "United States"]:
+                keywords.fill(word)
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(150)
+
+            page.get_by_role("button", name=re.compile("^Create my new show$", re.I)).click()
+            page.wait_for_timeout(6000)
+            show_url = ""
+            match = re.search(r"/networks/([^/?#]+)/shows/([^/?#]+)", page.url)
+            if match and match.group(2).lower() not in {"new", "create"}:
+                show_url = f"https://open.acast.com/networks/{match.group(1)}/shows/{match.group(2)}"
+            if not show_url:
+                show_url = find_existing_show(page, network_id, title)
+            if not show_url:
+                raise RuntimeError(
+                    "Acast accepted the create-show request but the new show URL could not be verified. "
+                    f"Current page: {page.url}; text: {page.locator('body').inner_text()[:1200]}"
+                )
+            context.close()
+            print("Created Acast show:", title)
+            print("Acast URL:", show_url)
+            return show_url
+    finally:
+        state_path.unlink(missing_ok=True)
+        if browser:
+            try:
+                browser.close()
+            except Exception:
+                pass
+
+
+def discover():
+    registry = load_json(REGISTRY, {"publishers": []})
+    if not isinstance(registry.get("publishers"), list):
+        raise RuntimeError("auto_outlet_registry.json has an invalid publishers list.")
+    known = {x.get("domain") for x in registry["publishers"] if isinstance(x, dict)}
+    observed, counts = collect_observations()
+    print("US feed coverage:", json.dumps(counts, ensure_ascii=False))
+    print("US news publishers observed:", len(observed))
+
+    report_dir = ROOT / "output" / "auto-outlet-discovery"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    selected = None
+    checked = 0
+
+    for candidate in observed[:35]:
+        domain, publisher = candidate["domain"], candidate["publisher"]
+        if domain in SKIP_DOMAINS or domain in known or blocked(publisher, domain):
+            continue
+        if len(candidate["headlines"]) < 2 and not candidate["trend_topics"]:
+            continue
+        try:
+            apple = apple_search(publisher)
+        except Exception as exc:
+            print("Apple Podcasts lookup unavailable for", publisher, type(exc).__name__)
+            continue
+        checked += 1
+        time.sleep(0.4)
+        homepage = inspect_homepage(domain)
+        if not homepage["checked"] or homepage["podcast"] or len(apple) > 2:
+            continue
+        media = detect_source(homepage, candidate)
+        if not media:
+            continue
+        selected = dict(candidate)
+        selected.update({
+            "slug": slug(domain.replace(".", "-")),
+            "niche": choose_niche(candidate),
+            "apple_podcast_count": len(apple),
+            "apple_matches": apple[:5],
+            "source_type": media["type"],
+            "source_url": media["url"],
+        })
+        break
+
+    created = None
+    if selected:
+        show_title = f"{selected['publisher']} — {TOPICS.get(selected['niche'], 'News')} Audio"
+        show_url = create_show(selected["publisher"], selected["domain"], selected["niche"], selected["slug"])
+        config = {
+            "slug": selected["slug"],
+            "publisher": selected["publisher"],
+            "domain": selected["domain"],
+            "niche": selected["niche"],
+            "show_title": show_title,
+            "show_url": show_url,
+            "source_type": selected["source_type"],
+            "source_url": selected["source_url"],
+            "article_urls": selected.get("article_urls", [])[:20],
+            "created_at": now_iso(),
+            "authorization_basis": "User states written permission is in place for US news-publication audio republishing.",
+            "status": "active",
+        }
+        folder = OUTLETS / selected["slug"]
+        save_json(folder / "config.json", config)
+        if not (folder / "history.json").exists():
+            save_json(folder / "history.json", {"video_ids": []})
+        registry["publishers"].append({
+            "slug": selected["slug"], "publisher": selected["publisher"],
+            "domain": selected["domain"], "niche": selected["niche"],
+            "show_url": show_url, "status": "active", "created_at": config["created_at"],
+        })
+        save_json(REGISTRY, registry)
+        created = config
+        print("Registered new publisher:", selected["publisher"], selected["domain"], selected["niche"], show_url)
+    else:
+        print("No new publisher met all checks (US coverage, low podcast footprint, official media feed).")
+
+    report = {
+        "generated_at": now_iso(),
+        "topics_scanned": list(TOPICS.values()),
+        "feed_counts": counts,
+        "unique_publishers_observed": len(observed),
+        "apple_podcast_checks": checked,
+        "selected_and_created": created,
+        "active_auto_shows": len(registry["publishers"]),
+    }
+    save_json(report_dir / "latest_report.json", report)
+    lines = [
+        "# Autonomous US Niche News Shows",
+        "",
+        "Generated: " + report["generated_at"],
+        "US publishers observed: " + str(len(observed)),
+        "Apple podcast checks: " + str(checked),
+        "Active Acast shows: " + str(len(registry["publishers"])),
+        "",
+    ]
+    if created:
+        lines += [
+            "## New show created: " + created["show_title"],
+            "- Publisher: " + created["publisher"] + " (" + created["domain"] + ")",
+            "- Niche: " + created["niche"],
+            "- Acast: " + created["show_url"],
+            "- Source feed/page: " + created["source_url"],
+        ]
+    else:
+        lines.append("No new outlet was created in this run.")
+    (report_dir / "latest_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    summary = os.getenv("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write((report_dir / "latest_report.md").read_text(encoding="utf-8"))
+
+
+def matrix():
+    registry = load_json(REGISTRY, {"publishers": []})
+    slugs = [
+        {"slug": item["slug"]}
+        for item in registry.get("publishers", [])
+        if isinstance(item, dict) and item.get("status") == "active" and item.get("slug")
+    ]
+    if not slugs:
+        slugs = [{"slug": "__none__"}]
+    value = json.dumps({"include": slugs}, separators=(",", ":"))
+    path = os.getenv("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write("matrix=" + value + "\n")
+    print(value)
+
+
+def rss_candidates(feed_url):
+    root = get_xml(feed_url)
+    results = []
+    for item in descendants(root, "item")[:150]:
+        title = txt(item, "title")
+        stable_id = txt(item, "guid") or txt(item, "id")
+        date = txt(item, "pubDate") or txt(item, "published") or txt(item, "updated")
+        try:
+            published = email.utils.parsedate_to_datetime(date)
+            if published.tzinfo is None:
+                published = published.replace(tzinfo=timezone.utc)
+            timestamp = published.timestamp()
+        except Exception:
+            timestamp = 0
+        for node in item.iter():
+            if lname(node.tag) not in {"enclosure", "content"}:
+                continue
+            url = node.attrib.get("url") or node.attrib.get("href") or ""
+            mime = (node.attrib.get("type") or "").lower()
+            medium = (node.attrib.get("medium") or "").lower()
+            path = urlparse(url).path.lower()
+            if url and (
+                mime.startswith(("audio/", "video/")) or medium in {"audio", "video"}
+                or re.search(r"\.(mp3|m4a|aac|wav|mp4|m4v|mov|m3u8)$", path)
+            ):
+                results.append({
+                    "id": stable_id or url,
+                    "title": title or "Publisher update",
+                    "url": url,
+                    "published": timestamp,
+                    "description": txt(item, "description"),
+                })
+    results.sort(key=lambda x: x.get("published", 0), reverse=True)
+    return results
+
+
+def archive_candidates(source_url):
+    opts = {"quiet": True, "no_warnings": True, "ignoreerrors": True, "skip_download": True,
+            "extract_flat": False, "socket_timeout": 25, "retries": 2,
+            "extractor_retries": 2, "playlistend": 150}
+    with YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(source_url, download=False)
+    if not isinstance(info, dict):
+        return []
+    entries = info.get("entries")
+    if not isinstance(entries, list):
+        entries = [info]
+    results = []
+    for item in entries:
+        if not isinstance(item, dict) or not item.get("title"):
+            continue
+        url = item.get("webpage_url") or item.get("original_url") or item.get("url")
+        stable_id = str(item.get("id") or url or "").strip()
+        if not url or not stable_id:
+            continue
+        results.append({
+            "id": stable_id,
+            "title": clean(item.get("title")),
+            "url": url,
+            "published": item.get("timestamp") or 0,
+            "description": clean(item.get("description") or ""),
+        })
+    results.sort(key=lambda x: x.get("published", 0), reverse=True)
+    return results
+
+
+def download_mp3(item, folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    safe_id = slug(item["id"])
+    expected = folder / f"{safe_id}.mp3"
+    for old in folder.glob(safe_id + ".*"):
+        if old.is_file():
+            old.unlink()
+    opts = {
+        "format": "bestaudio/best",
+        "outtmpl": str(folder / (safe_id + ".%(ext)s")),
+        "noplaylist": True, "quiet": False, "no_warnings": False,
+        "retries": 3, "fragment_retries": 3, "extractor_retries": 2,
+        "socket_timeout": 30,
+        "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}],
+    }
+    with YoutubeDL(opts) as ydl:
+        ydl.download([item["url"]])
+    if not expected.exists():
+        files = sorted(folder.glob("*.mp3"), key=lambda p: p.stat().st_mtime, reverse=True)
+        if not files:
+            raise RuntimeError("Public source media did not produce an MP3.")
+        expected = files[0]
+    if expected.stat().st_size < 100_000:
+        raise RuntimeError("The MP3 is unexpectedly small.")
+    return expected
+
+
+def publish(slug_value):
+    if slug_value == "__none__":
+        print("No automatic outlet shows are registered yet.")
+        return
+    folder = OUTLETS / slug_value
+    config = load_json(folder / "config.json", {})
+    history_path = folder / "history.json"
+    history = load_json(history_path, {"video_ids": []})
+    published = {str(x) for x in history.get("video_ids", [])}
+    if config["source_type"] == "rss_media":
+        candidates = rss_candidates(config["source_url"])
+    else:
+        candidates = archive_candidates(config["source_url"])
+    item = next((x for x in candidates if str(x["id"]) not in published), None)
+    if not item:
+        print("No new eligible source item:", config.get("publisher"))
+        return
+
+    out = ROOT / "output" / "auto-outlets" / slug_value
+    audio = download_mp3(item, out)
+    metadata = {
+        "id": str(item["id"]), "title": item["title"], "url": item["url"],
+        "published": item.get("published") or "", "description": item.get("description") or "",
+        "thumbnail": "", "publisher": config["publisher"], "niche": config["niche"],
+    }
+    acast.OUT = out
+    acast.HISTORY = history_path
+    os.environ["ACAST_SHOW_URL"] = config["show_url"]
+    os.environ.setdefault("ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS", "1800")
+    print("Publishing one item for", config["publisher"], "to", config["show_url"], ":", item["title"])
+    acast._run_live_publish(metadata, audio)
+    final_history = {str(x) for x in load_json(history_path, {"video_ids": []}).get("video_ids", [])}
+    if str(item["id"]) not in final_history:
+        raise RuntimeError("Acast did not confirm Published; item was not recorded.")
+    print("Acast verified Published:", item["title"])
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in {"discover", "matrix", "publish"}:
+        raise SystemExit("Usage: python auto_us_news_outlet_agent.py discover|matrix|publish [slug]")
+    if sys.argv[1] == "discover":
+        discover()
+    elif sys.argv[1] == "matrix":
+        matrix()
+    else:
+        if len(sys.argv) != 3:
+            raise SystemExit("Use publish with an outlet slug.")
+        publish(sys.argv[2])
+
+
+if __name__ == "__main__":
+    main()
