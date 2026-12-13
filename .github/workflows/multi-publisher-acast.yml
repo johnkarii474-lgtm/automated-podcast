@@ -53,10 +53,10 @@ jobs:
           python -m py_compile news_discovery_agent.py publisher_acast_agent.py acast_video_publisher.py
       - name: Create Acast shows for newly discovered, explicitly authorized publishers
         env:
-          ACAST_EMAIL: \${{ secrets.ACAST_EMAIL }}
-          ACAST_PASSWORD: \${{ secrets.ACAST_PASSWORD }}
-          ACAST_STORAGE_STATE: \${{ secrets.ACAST_STORAGE_STATE }}
-          ACAST_DRY_RUN: \${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.dry_run) }}
+          ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+          ACAST_DRY_RUN: ${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.dry_run) }}
         run: python publisher_acast_agent.py onboard
       - name: Commit discovered official feeds and newly created show URLs
         run: |
@@ -84,7 +84,7 @@ jobs:
     needs: onboard
     runs-on: ubuntu-latest
     outputs:
-      publishers: \${{ steps.set-matrix.outputs.publishers }}
+      publishers: ${{ steps.set-matrix.outputs.publishers }}
     steps:
       - name: Check out latest main
         uses: actions/checkout@v4
@@ -101,13 +101,13 @@ jobs:
 
   publish:
     needs: matrix
-    if: \${{ needs.matrix.outputs.publishers != '' && needs.matrix.outputs.publishers != '{"include":[]}' }}
+    if: ${{ needs.matrix.outputs.publishers != '' && needs.matrix.outputs.publishers != '{"include":[]}' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 2
-      matrix: \${{ fromJSON(needs.matrix.outputs.publishers) }}
+      matrix: ${{ fromJSON(needs.matrix.outputs.publishers) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -129,19 +129,19 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Publish one newest eligible item for this publisher
         env:
-          ACAST_EMAIL: \${{ secrets.ACAST_EMAIL }}
-          ACAST_PASSWORD: \${{ secrets.ACAST_PASSWORD }}
-          ACAST_STORAGE_STATE: \${{ secrets.ACAST_STORAGE_STATE }}
-          ACAST_DRY_RUN: \${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+          ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+          ACAST_DRY_RUN: ${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.dry_run) }}
           ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS: "1800"
-        run: python publisher_acast_agent.py publish --slug "\${{ matrix.slug }}"
+        run: python publisher_acast_agent.py publish --slug "${{ matrix.slug }}"
       - name: Commit this publisher's confirmed duplicate history
         if: success()
         env:
-          PUBLISHER_SLUG: \${{ matrix.slug }}
+          PUBLISHER_SLUG: ${{ matrix.slug }}
         run: |
           set -euo pipefail
-          HISTORY="publisher_data/\${PUBLISHER_SLUG}/history.json"
+          HISTORY="publisher_data/${PUBLISHER_SLUG}/history.json"
           if [[ ! -f "$HISTORY" ]]; then
             echo "No history file was created; nothing to commit."
             exit 0
@@ -152,7 +152,7 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-            mkdir -p "publisher_data/\${PUBLISHER_SLUG}"
+            mkdir -p "publisher_data/${PUBLISHER_SLUG}"
             python - <<'PY'
           import json
           import os
@@ -173,7 +173,7 @@ jobs:
               echo "Publisher history is already current."
               exit 0
             fi
-            git commit -m "Record confirmed Acast publication for \${PUBLISHER_SLUG}"
+            git commit -m "Record confirmed Acast publication for ${PUBLISHER_SLUG}"
             if git push origin HEAD:main; then
               echo "Confirmed publisher history committed."
               exit 0
@@ -185,7 +185,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: publisher-acast-diagnostics-\${{ matrix.slug }}-\${{ github.run_number }}
+          name: publisher-acast-diagnostics-${{ matrix.slug }}-${{ github.run_number }}
           path: output/acast/diagnostics/
           retention-days: 3
           if-no-files-found: ignore
