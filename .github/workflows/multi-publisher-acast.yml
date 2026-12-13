@@ -1,6 +1,12 @@
 name: Multi-publisher Acast Autopilot
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - publisher_acast_agent.py
+      - acast_video_publisher.py
+      - .github/workflows/multi-publisher-acast.yml
   workflow_dispatch:
     inputs:
       dry_run:
@@ -50,7 +56,7 @@ jobs:
           ACAST_EMAIL: \${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: \${{ secrets.ACAST_PASSWORD }}
           ACAST_STORAGE_STATE: \${{ secrets.ACAST_STORAGE_STATE }}
-          ACAST_DRY_RUN: \${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+          ACAST_DRY_RUN: \${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.dry_run) }}
         run: python publisher_acast_agent.py onboard
       - name: Commit discovered official feeds and newly created show URLs
         run: |
