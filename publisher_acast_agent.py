@@ -508,6 +508,24 @@ def create_acast_show(row, category):
                     crop_modal.wait_for(state="hidden", timeout=15000)
                     page.wait_for_timeout(500)
 
+            # Cover upload can cause Acast to rerender the form and clear
+            # the Quill summary editor. Re-enter and verify the summary only
+            # after the crop dialog has closed, immediately before submitting.
+            description = page.locator(".ql-editor[contenteditable='true']")
+            if not description.count() or not description.first.is_visible():
+                raise RuntimeError("Acast summary editor was not visible after cover upload.")
+            description.first.click()
+            description.first.fill(summary)
+            page.wait_for_timeout(500)
+            persisted_summary = clean(description.first.inner_text())
+            if not persisted_summary or persisted_summary != clean(summary):
+                raise RuntimeError(
+                    "Acast summary did not persist after cover upload. "
+                    "Expected " + str(len(clean(summary))) + " characters; "
+                    "editor currently contains " + str(len(persisted_summary)) + " characters."
+                )
+            print("Verified Acast show summary is present before submit:", len(persisted_summary), "characters")
+
             # Fail with the visible overlay details instead of waiting 30 seconds on
             # a Create button which may be covered by an image modal.
             create_button = page.get_by_role("button", name=re.compile(r"Create my new show|Create new show", re.I)).first
