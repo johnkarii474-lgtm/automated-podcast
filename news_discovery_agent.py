@@ -38,6 +38,9 @@ KNOWN = {
     "associated press", "ap news", "reuters", "bloomberg",
     "npr", "bbc news", "al jazeera", "newsmax", "one america news", "oann",
     "espn", "yahoo sports", "sports illustrated", "bleacher report",
+    "bjpenn.com", "bloodyelbow.com", "mmamania.com", "dunkingwithwolves.com",
+    "knup.com", "sportsbook.fanduel.com", "sherdog.com", "talksport.com",
+    "mmafighting.com",
 }
 US_MARKET_TLDS = {"com", "org", "net", "us", "gov", "edu", "news", "media", "tv"}
 LOCAL_NEWS_WATCHLIST = [
