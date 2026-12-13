@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlparse
@@ -37,7 +37,26 @@ KNOWN = {
     "cnn", "nbc news", "abc news", "cbs news", "fox news",
     "associated press", "ap news", "reuters", "bloomberg",
     "npr", "bbc news", "al jazeera", "newsmax", "one america news", "oann",
+    "espn", "yahoo sports", "sports illustrated", "bleacher report",
 }
+US_MARKET_TLDS = {"com", "org", "net", "us", "gov", "edu", "news", "media", "tv"}
+LOCAL_NEWS_WATCHLIST = [
+    ("TAPinto", "tapinto.net"),
+    ("ARLnow", "arlnow.com"),
+    ("Oil City News", "oilcity.news"),
+    ("Lost Coast Outpost", "lostcoastoutpost.com"),
+    ("BoiseDev", "boisedev.com"),
+    ("FFXnow", "ffxnow.com"),
+    ("The Lawrence Times", "lawrencekstimes.com"),
+    ("Universal Hub", "universalhub.com"),
+    ("Edhat", "edhat.com"),
+    ("Muddy River News", "muddyrivernews.com"),
+    ("Richland Source", "richlandsource.com"),
+    ("Greater Long Island", "greaterlongisland.com"),
+    ("StateCollege.com", "statecollege.com"),
+    ("Columbus Underground", "columbusunderground.com"),
+    ("Rough Draft Atlanta", "roughdraftatlanta.com"),
+]
 
 
 def lname(tag):
@@ -201,28 +220,83 @@ def homepage_has_podcast(domain):
     except Exception as exc:
         return False, False, [], str(exc)[:160]
     links = []
-    for tag in re.findall(r"<(?:a|link)\b[^>]*>", body, re.I):
-        if re.search(r"podcast|audio feed|application/rss\+xml|itunes:category", tag, re.I):
-            match = re.search(r"href\s*=\s*['\"]([^'\"]+)", tag, re.I)
-            if match:
-                links.append(urllib.parse.urljoin(url, match.group(1)))
-    signal = bool(links) or bool(re.search(r"\bpodcasts?\b", body, re.I))
-    return True, signal, list(dict.fromkeys(links))[:10], ""
+    for tag in re.findall(r"<a\b[^>]*>", body, re.I):
+        href = re.search(r'href\s*=\s*["\']([^"\']+)', tag, re.I)
+        label = ""
+        if href:
+            pos = body.lower().find("</a>", body.lower().find(tag.lower()))
+            if pos >= 0:
+                label = body[body.lower().find(tag.lower()) + len(tag):pos]
+        evidence = ((href.group(1) if href else "") + " " + re.sub(r"<[^>]+>", " ", label)).lower()
+        if "podcast" in evidence or ("audio" in evidence and "feed" in evidence):
+            if href:
+                links.append(urllib.parse.urljoin(url, href.group(1)))
+    for tag in re.findall(r"<link\b[^>]*>", body, re.I):
+        if not re.search(r"application/rss\+xml|application/atom\+xml", tag, re.I):
+            continue
+        if not re.search(r"podcast|audio", tag, re.I):
+            continue
+        href = re.search(r'href\s*=\s*["\']([^"\']+)', tag, re.I)
+        if href:
+            links.append(urllib.parse.urljoin(url, href.group(1)))
+    return True, bool(links), list(dict.fromkeys(links))[:10], ""
+
+
+def is_us_market_domain(domain):
+    return domain.rsplit(".", 1)[-1].lower() in US_MARKET_TLDS
+
+
+def add_local_watchlist_observations(store):
+    checked = 0
+    since = (datetime.now(timezone.utc) - timedelta(days=7)).date().isoformat()
+    for publisher, domain in LOCAL_NEWS_WATCHLIST:
+        query = "site:" + domain + " after:" + since
+        params = urllib.parse.urlencode({
+            "q": query, "hl": "en-US", "gl": "US", "ceid": "US:en"
+        })
+        url = "https://news.google.com/rss/search?" + params
+        try:
+            root = ET.fromstring(fetch(url, "application/rss+xml,application/xml"))
+        except Exception:
+            continue
+        for item in children(root, "item")[:8]:
+            title_nodes = children(item, "title")
+            link_nodes = children(item, "link")
+            title = text_of(title_nodes[0]) if title_nodes else ""
+            link = text_of(link_nodes[0]) if link_nodes else ""
+            if not title:
+                continue
+            row = store[domain]
+            row["name"], row["domain"] = publisher, domain
+            row["stories"].add(title)
+            if link:
+                row["urls"].add(link)
+            checked += 1
+    return checked
 
 
 def is_known(name, domain):
     n = re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
-    return domain in KNOWN or any(domain.endswith("." + d) for d in ("abcnews.com", "cbsnews.com", "foxnews.com", "pbs.org")) or any(x in n for x in KNOWN if " " in x)
+    return (
+        domain in KNOWN
+        or domain.startswith("sports.")
+        or any(domain.endswith("." + d) for d in ("abcnews.com", "cbsnews.com", "foxnews.com", "pbs.org"))
+        or any(x in n for x in KNOWN if " " in x)
+    )
 
 
 def run():
     permissions = load_permissions()
     trends, data, news_checked = observations()
+    local_news_checked = add_local_watchlist_observations(data)
     observed = []
     for row in data.values():
         if not row["name"] or not row["domain"] or is_known(row["name"], row["domain"]):
             continue
-        if len(row["stories"]) < 2 and len(row["topics"]) < 2:
+        # The US edition can surface foreign publishers; exclude foreign ccTLDs.
+        if not is_us_market_domain(row["domain"]):
+            continue
+        if len(row["stories"]) < 1 and len(row["topics"]) < 2:
             continue
         observed.append({
             "publisher": row["name"], "domain": row["domain"],
@@ -351,6 +425,7 @@ def run():
             handle.write(md_path.read_text(encoding="utf-8"))
     print("US trends checked:", len(trends))
     print("Google News stories checked:", news_checked)
+    print("Recent local-news watchlist stories checked:", local_news_checked)
     print("Publisher candidates:", len(candidates))
     for row in candidates[:20]:
         print(row["publisher"], "|", row["domain"], "|", row["podcast_presence"], "|", row["rights_status"], "| score", row["trend_score"])
