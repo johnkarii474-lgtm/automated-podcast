@@ -81,6 +81,12 @@ def rename_existing_show(row):
             try:
                 context = browser.new_context(storage_state=str(state_path))
                 page = context.new_page()
+                response_log = []
+                page.on("response", lambda response: response_log.append({
+                    "status": response.status,
+                    "method": response.request.method,
+                    "path": re.sub(r"\\?.*$", "", response.url.split("#", 1)[0])[:220]
+                }) if re.search(r"show|setting|api", response.url, re.I) else None)
                 page.goto(settings_url, wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(4500)
 
@@ -98,23 +104,21 @@ def rename_existing_show(row):
                 if current_summary != NEW_SUMMARY:
                     summary.first.fill(NEW_SUMMARY)
 
-                # Find and click Acast's visible Save control in one browser-side
-                # operation so no locator index can drift between inspection/click.
-                clicked_save = page.locator("button:visible").evaluate_all("""els => {
-                    const clean = el => (el.innerText || el.getAttribute('aria-label') || '')
-                        .replace(/\\s+/g, ' ').trim().toLowerCase();
-                    const matches = els.filter(el => clean(el) === 'save');
-                    if (!matches.length) {
-                        return {clicked: false, labels: els.map(clean).filter(Boolean).slice(-40)};
-                    }
-                    matches[matches.length - 1].click();
-                    return {clicked: true, count: matches.length};
-                }""")
-                if not clicked_save.get("clicked"):
-                    raise RuntimeError("Acast settings Save button could not be clicked. Visible labels: " + json.dumps(clicked_save.get("labels", [])))
-                page.wait_for_timeout(2500)
+                title.first.press("Tab")
+                summary.first.press("Tab")
+                save = page.locator("button.ant-btn-primary:visible").filter(has_text=re.compile(r"^Save$", re.I))
+                if not save.count():
+                    labels = page.locator("button:visible").evaluate_all(
+                        "els => els.map(b => (b.innerText || b.getAttribute('aria-label') || '').trim())"
+                    )
+                    raise RuntimeError("Acast primary Save control not found. Visible labels: " + json.dumps(labels[:60]))
+                save.last.scroll_into_view_if_needed()
+                save.last.click(timeout=15000)
+                page.wait_for_timeout(7000)
+                print("ACAST_SAVE_NETWORK_RESPONSES:", json.dumps(response_log[-30:], ensure_ascii=False)[:6000])
+                print("ACAST_SAVE_STATUS_TEXT:", " ".join(page.locator("body").inner_text().split())[-700:])
                 page.reload(wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_timeout(3500)
+                page.wait_for_timeout(5000)
 
                 verified_title = page.locator("#general_title")
                 verified_summary = page.locator("[contenteditable='true']")
