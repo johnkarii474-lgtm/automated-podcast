@@ -43,6 +43,22 @@ KNOWN = {
     "mmafighting.com", "ufc.com",
 }
 US_MARKET_TLDS = {"com", "org", "net", "us", "gov", "edu", "news", "media", "tv"}
+NICHE_SEARCHES = {
+    "sports": "US sports news",
+    "business": "US business economy companies news",
+    "technology": "US technology AI cybersecurity startups news",
+    "finance": "US finance markets banking investing news",
+    "entertainment": "US entertainment film television celebrity news",
+    "health": "US health medicine public health news",
+    "science": "US science space research news",
+    "politics": "US politics government elections policy news",
+    "education": "US education schools universities news",
+    "climate": "US climate energy environment news",
+    "real_estate": "US real estate housing construction news",
+    "transport": "US transportation automotive aviation news",
+    "lifestyle": "US food culture travel lifestyle news",
+}
+
 LOCAL_NEWS_WATCHLIST = [
     ("TAPinto", "tapinto.net"),
     ("ARLnow", "arlnow.com"),
@@ -136,7 +152,7 @@ def authorized_entry(name, domain, entries):
 
 def observations():
     data = defaultdict(lambda: {
-        "name": "", "domain": "", "topics": set(), "stories": set(), "urls": set()
+        "name": "", "domain": "", "topics": set(), "stories": set(), "urls": set(), "niches": set()
     })
     trends_root = ET.fromstring(fetch(TRENDS, "application/rss+xml,application/xml"))
     trends = []
@@ -179,7 +195,38 @@ def observations():
             if link:
                 row["urls"].add(link)
             news_checked += 1
-    return trends, data, news_checked
+    # Specialist vertical coverage: recent sources in each US news niche.
+    niche_checked = 0
+    since = (datetime.now(timezone.utc) - timedelta(days=7)).date().isoformat()
+    for niche, terms in NICHE_SEARCHES.items():
+        params = urllib.parse.urlencode({
+            "q": f"{terms} after:{since}",
+            "hl": "en-US", "gl": "US", "ceid": "US:en"
+        })
+        try:
+            root = ET.fromstring(fetch("https://news.google.com/rss/search?" + params, "application/rss+xml,application/xml"))
+        except Exception as exc:
+            print(f"Could not retrieve {niche} results: {type(exc).__name__}")
+            continue
+        for item in children(root, "item")[:40]:
+            source_nodes = children(item, "source")
+            if not source_nodes:
+                continue
+            source_name = text_of(source_nodes[0])
+            link = text_of(children(item, "link")[0]) if children(item, "link") else ""
+            headline = text_of(children(item, "title")[0]) if children(item, "title") else ""
+            domain = host(source_nodes[0].attrib.get("url", "")) or (final_host(link) if link else "")
+            if not source_name or not domain:
+                continue
+            row = data[domain]
+            row["name"], row["domain"] = source_name, domain
+            row["niches"].add(niche)
+            if headline:
+                row["stories"].add(headline)
+            if link:
+                row["urls"].add(link)
+            niche_checked += 1
+    return trends, data, news_checked + niche_checked
 
 
 def name_score(brand, result):
@@ -306,7 +353,8 @@ def run():
             "trend_topics": sorted(row["topics"]),
             "trend_topic_count": len(row["topics"]),
             "article_count": len(row["stories"]),
-            "trend_score": len(row["topics"]) * 10 + len(row["stories"]),
+            "niches": sorted(row["niches"]),
+            "trend_score": len(row["topics"]) * 10 + len(row["stories"]) + len(row["niches"]) * 3,
             "article_urls": sorted(row["urls"])[:10],
         })
     observed.sort(key=lambda x: (x["trend_score"], x["article_count"]), reverse=True)
@@ -364,8 +412,8 @@ def run():
             "homepage_url": "https://" + row["domain"] + "/",
         })
         row["discovery_type"] = (
-            "CURRENT_GOOGLE_TRENDS_COVERAGE"
-            if row["trend_topic_count"] > 0
+            "CURRENT_GOOGLE_TRENDS_COVERAGE" if row["trend_topic_count"] > 0
+            else "RECENT_US_NICHE_NEWS_COVERAGE" if row.get("niches")
             else "RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY"
         )
         candidates.append(row)
@@ -417,6 +465,7 @@ def run():
             "## " + str(i) + ". " + row["publisher"] + " (" + row["domain"] + ")",
             "- Trend score: " + str(row["trend_score"]) + "; trending topics: " + str(row["trend_topic_count"]) + "; stories: " + str(row["article_count"]),
             "- Topics: " + (", ".join(row["trend_topics"][:6]) or "US top stories"),
+            "- Niches: " + (", ".join(row.get("niches", [])) or "general"),
             "- Discovery basis: " + row["discovery_type"],
             "- Podcast presence: " + row["podcast_presence"] + "; Apple matches: " + str(row["apple_podcast_count"]),
             "- Publisher homepage podcast signal: " + str(row["homepage_podcast_signal"]),
