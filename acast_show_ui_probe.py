@@ -1,4 +1,4 @@
-"""Read-only inspection of Acast's new-show form."""
+"""Read-only inspection of Acast's required new-show fields; never submits the form."""
 import json
 import os
 from pathlib import Path
@@ -94,10 +94,12 @@ def main():
             page.wait_for_timeout(700)
             category_options = page.locator('[role="option"]:visible').all_inner_texts()
             print("CATEGORY_OPTIONS_JOINED:", " || ".join(str(x).strip() for x in category_options))
+            print("CATEGORY_SELECTOR_BEFORE_CHOICE:", category.input_value())
             news_option = page.get_by_text("News", exact=True)
             if news_option.count():
                 news_option.last.click()
             page.wait_for_timeout(350)
+            print("CATEGORY_SELECTOR_AFTER_CHOICE:", category.input_value())
             language = page.locator("#lang")
             language.locator("xpath=../..").click()
             page.wait_for_timeout(350)
@@ -114,6 +116,7 @@ def main():
             page.wait_for_timeout(500)
             print("LANGUAGE_SELECTOR_AFTER_CLICK:", language.locator("xpath=../..").inner_text())
             print("LANGUAGE_INPUT_VALUE_AFTER_CLICK:", language.input_value())
+            print("REQUIRED_FIELDS_INSPECTION_COMPLETE")
             option_html = page.locator('[role="option"]').evaluate_all("(els) => els.map(el => ({text:el.innerText, html:el.outerHTML.slice(0,700), rect:(() => {const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})(), display:getComputedStyle(el).display, visibility:getComputedStyle(el).visibility}))")
             print("ALL_OPTION_DOM:", json.dumps(option_html, ensure_ascii=False))
             print("LANG_SELECTOR_HTML:", language.locator("xpath=../..").evaluate("(el) => el.outerHTML.slice(0,2400)"))
