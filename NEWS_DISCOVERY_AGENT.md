@@ -1,40 +1,37 @@
 # U.S. Publisher Discovery and Acast Show Autopilot
 
-## Priority publisher roster
+## Curated first wave
 
-The owner supplied a named roster of 112 U.S. publications across newspapers, general news, politics, business, finance, technology, entertainment, lifestyle, fashion, health, food, travel, science, sports, automotive, consumer affairs, and medical/scientific journals. The roster is stored in `publisher_roster.json`.
+The user supplied 112 U.S. publications. They have been reviewed and placed into a ranked 12-publisher first wave in `publisher_roster.json`. The remaining 100 are retained under `review_later` and are **not** in the active show-creation queue.
 
-The roster requests empty independent Acast shows. It does not store confidential permission records and does not enable uploads.
+The first wave prioritises measurable audience reach, podcast-category demand, brand recognition and category variety. It is a prioritisation estimate, not a guarantee of audience growth.
 
-## Daily discovery
+## Show creation cadence
 
-The discovery workflow searches Google Trends US and recent Google News US coverage across sports, business, economy, technology, AI, cybersecurity, finance, entertainment, health, science, politics, education, climate, energy, real estate, transportation, food, culture, travel, and local news.
+- Maximum **one new empty Acast show per Africa/Nairobi calendar day**.
+- The daily limit is stored in `publisher_permissions.json` and survives workflow runs.
+- The first wave is processed in priority order; after one show is created that day, the remaining queue waits for the next Nairobi day.
+- If the agent detects a show created earlier that day, it will not create another.
+- Each show is titled `Independent <Publisher> Audio Briefing`, has generic independent artwork, and must not imply endorsement or affiliation.
 
-It checks Apple's public podcast catalogue and publisher homepages. "LOW" is a discovery heuristic: no more than two likely Apple Podcasts matches and no podcast signal found on the publisher homepage. It is not proof that a publisher has no podcast elsewhere.
+## Content uploads
 
-## Empty Acast show flow
+Creating an empty show does not upload or copy publisher content. Every publisher's `upload_approved_by_user` switch defaults to `false`. No permission letters, contracts, confidential references, email threads, or permission terms are stored.
 
-1. The user-named roster is processed first, including publications that already have other podcasts.
-2. A separate empty show is created for each queued publisher, using an independent title and generic cover.
-3. Show URLs and status are saved in the publisher register.
-4. At most three new shows are created per 30-minute run, with at most five attempts. Remaining publishers stay queued for later runs.
-5. Low-presence discovery candidates outside the named roster are then eligible once their U.S. origin is confirmed.
+Content uploads remain disabled until the user explicitly tells the assistant to enable uploads for a named publisher. The upload workflow also requires a saved Acast show URL and a public official RSS/Atom feed for that publisher. The owner can review the empty show in Acast each morning before enabling anything.
 
-A show can be created when no official RSS/Atom feed has yet been identified. Such a show remains empty until a public official feed is available. The agent does not scrape inaccessible pages or use third-party mirrors to bypass access controls.
+## Discovery
 
-## Content upload control
+The daily discovery agent searches U.S. Google Trends and recent U.S. Google News coverage across sports, business, finance, technology, entertainment, health, science, politics, education, climate, real estate, transportation, food, culture, travel and local news. It checks Apple's public podcast catalogue and publisher homepages to estimate podcast presence.
 
-**Show creation never uploads publisher content.** Every publisher's `upload_approved_by_user` switch defaults to `false`. The workflow does not store permission letters, contracts, confidential references, email threads, or permission terms.
-
-The owner reviews each show in Acast. Content uploads remain disabled until the owner explicitly asks to enable uploads for a named publisher. Being on the roster, being discovered, or having an empty Acast show does not trigger an upload.
-
-When the owner explicitly authorizes uploads for a named publisher, only that publisher's switch can be enabled. The publisher must also have a public official feed and an Acast show URL. The workflow processes at most one newest unseen feed item per approved publisher per run, keeps separate duplicate history, and records history only after Acast reports the episode as Published.
+The `LOW` label is a discovery heuristic, not proof that no podcast exists on Spotify, YouTube or another platform. The manually prioritised first wave takes precedence over the low-presence discovery shortlist.
 
 ## Schedule
 
 - Discovery: daily at 06:00 Africa/Nairobi.
-- Acast onboarding and approved publishing: every 30 minutes.
-- Empty show creation: maximum 3 per run and 5 attempts.
+- Acast workflow checks every 30 minutes, but creates at most one new show per Nairobi calendar day.
+- Approved publishing checks remain separate from empty-show onboarding.
 - Audio encoding timeout: 30 minutes.
-- Separate history: `publisher_data/<publisher-slug>/history.json`.
-- Acast dashboard automation uses the existing `ACAST_STORAGE_STATE` secret. If an interactive login or verification challenge appears, the workflow stops rather than bypassing it.
+- Each publisher has a separate duplicate-history file under `publisher_data/<publisher-slug>/history.json`.
+
+The signed-in Acast dashboard session is stored in the existing `ACAST_STORAGE_STATE` GitHub secret. If Acast requires an interactive login or verification challenge, the workflow stops rather than attempting to bypass it.

@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.error import HTTPError
 
@@ -32,8 +33,8 @@ OUT = ROOT / "output" / "acast"
 USER_AGENT = "Mozilla/5.0 (compatible; USPublisherAcastAgent/1.0)"
 ACAST_HOME = os.getenv("ACAST_DASHBOARD_URL", "https://open.acast.com/")
 ENCODING_TIMEOUT = "1800"
-MAX_SHOW_CREATION_PER_RUN = 3
-MAX_SHOW_ATTEMPTS_PER_RUN = 5
+MAX_SHOW_CREATION_PER_RUN = 1
+MAX_SHOW_ATTEMPTS_PER_RUN = 1
 ROSTER_PATH = ROOT / "publisher_roster.json"
 US_CONFIRMED_DOMAINS = {
     "tapinto.net", "arlnow.com", "oilcity.news", "lostcoastoutpost.com",
@@ -550,6 +551,34 @@ def verify_us_headquarters(row):
 
 def onboard():
     data, rows = read_registry()
+    local_today = datetime.now(ZoneInfo("Africa/Nairobi")).date().isoformat()
+
+    # One successful show creation per Kenya calendar day, across all runs.
+    if data.get("last_empty_show_created_nairobi_date") == local_today:
+        print("Daily empty-show limit already reached in Africa/Nairobi:", local_today,
+              "|", data.get("last_empty_show_created_publisher", "publisher"))
+        return
+
+    # Recover the daily limit if a previous run created a show but only saved
+    # its publisher row before the top-level daily marker was added.
+    for existing in rows:
+        created_at = clean(existing.get("acast_created_at"))
+        if not created_at:
+            continue
+        try:
+            created_day = datetime.fromisoformat(created_at.replace("Z", "+00:00")).astimezone(
+                ZoneInfo("Africa/Nairobi")
+            ).date().isoformat()
+        except ValueError:
+            continue
+        if created_day == local_today:
+            data["last_empty_show_created_nairobi_date"] = local_today
+            data["last_empty_show_created_publisher"] = existing.get("publisher", "")
+            write_registry(data)
+            print("Daily empty-show limit already reached in Africa/Nairobi:", local_today,
+                  "|", existing.get("publisher", "publisher"))
+            return
+
     if not DISCOVERY.exists():
         print("No discovery report yet; show onboarding skipped.")
         return
@@ -728,6 +757,8 @@ def onboard():
         row["acast_show_url"] = show_url
         created_this_run += 1
         row["acast_created_at"] = datetime.now(timezone.utc).isoformat()
+        data["last_empty_show_created_nairobi_date"] = local_today
+        data["last_empty_show_created_publisher"] = publisher
         row["acast_title"] = clean(row.get("acast_title") or f"Independent {publisher} Audio Briefing")
         row["acast_category"] = category
         row["onboarding_status"] = (
