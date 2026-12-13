@@ -24,5 +24,7 @@ jobs:
           cache-dependency-path: requirements-acast.txt
       - name: Install normal public media extractors
         run: pip install -r requirements-acast.txt
-      - name: Check official public channel metadata (no download)
-        run: python auto_source_probe.py
+      - name: Validate agent syntax and check official public channel metadata (no download)
+        run: |
+          python -m py_compile auto_us_news_outlet_agent.py auto_source_probe.py acast_video_publisher.py
+          python auto_source_probe.py
