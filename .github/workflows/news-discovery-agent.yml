@@ -1,6 +1,12 @@
 name: US News Discovery Agent
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "news_discovery_agent.py"
+      - "publisher_permissions.json"
+      - ".github/workflows/news-discovery-agent.yml"
   workflow_dispatch:
   schedule:
     # 06:00 Africa/Nairobi (UTC+3)
