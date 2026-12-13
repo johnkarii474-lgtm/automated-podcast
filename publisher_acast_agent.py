@@ -575,6 +575,8 @@ def list_publishers():
     for row in rows:
         if permitted(row) and row.get("enabled", True) is True and row.get("acast_show_url") and row.get("official_feed_url"):
             included.append({"slug": publisher_slug(row), "publisher": row.get("publisher", "")})
+    if not included:
+        included = [{"slug": "__none__", "publisher": "No approved publishers"}]
     print(json.dumps({"include": included}, separators=(",", ":")))
 
 
