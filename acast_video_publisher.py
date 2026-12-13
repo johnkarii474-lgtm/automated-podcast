@@ -13,7 +13,7 @@ from yt_dlp import YoutubeDL
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output" / "acast"
-HISTORY = ROOT / "acast_video_history.json"
+HISTORY = Path(os.getenv("ACAST_HISTORY_PATH", str(ROOT / "acast_video_history.json")))
 ABC_NEWS_VIDEOS_PAGE = "https://abcnews.com/Video"
 ABC_NEWS_VIDEO_FEED = "https://abcnews.go.com/video/itemfeed?id={video_id}"
 
