@@ -484,6 +484,9 @@ def publish_one(row):
         if item_id in seen:
             continue
         item_host = host(item["link"] or item["url"])
+        media_host = host(item["url"])
+        if media_host == "youtu.be" or media_host == "youtube.com" or media_host.endswith(".youtube.com"):
+            continue
         # Enclosure media may be on a publisher's CDN; the feed itself is the official provenance.
         if item_host and item["link"] and item_host != domain and not item_host.endswith("." + domain):
             continue
@@ -590,6 +593,9 @@ def list_publishers():
 def publish_slug(slug):
     _, rows = read_registry()
     matches = [row for row in rows if publisher_slug(row) == slug]
+    if slug == "__none__":
+        print("No approved publishers are registered; nothing to publish.")
+        return
     if not matches:
         raise RuntimeError("Publisher slug is not present in publisher_permissions.json.")
     publish_one(matches[0])
