@@ -5,6 +5,7 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 from playwright.sync_api import sync_playwright
 
@@ -28,7 +29,7 @@ def load_registry():
     row = next((r for r in rows if r.get("publisher") == PUBLISHER), None)
     if not row:
         raise RuntimeError("The New York Times registry record is missing.")
-    if row.get("acast_show_url", "").rstrip("/") != SHOW_URL_EXPECTED:
+    if str(row.get("acast_show_url", "")).rstrip("/") != SHOW_URL_EXPECTED:
         raise RuntimeError("The saved Acast URL does not match the existing verified show; refusing to create or edit another show.")
     if row.get("upload_approved_by_user") is not True or row.get("us_based_confirmed") is not True:
         raise RuntimeError("The New York Times publisher record is not marked user-approved.")
@@ -36,33 +37,30 @@ def load_registry():
 
 
 def verify_audio_feed():
-    raw = agent.fetch(OFFICIAL_AUDIO_FEED, timeout=30)
-    entries = agent.parse_feed_document(raw, OFFICIAL_AUDIO_FEED)
-    if not entries:
-        raise RuntimeError("The New York Times audio feed did not contain usable RSS/Atom entries.")
+    ok, entries = agent.is_feed(OFFICIAL_AUDIO_FEED)
+    if not ok or not entries:
+        raise RuntimeError("The New York Times podcast feed could not be read as an RSS/Atom feed with direct media enclosures.")
+    newest = max(entries, key=lambda item: agent.parse_date(item.get("published_raw", "")))
+    media_url = str(newest.get("url", "")).strip()
+    if not media_url or agent.host(media_url) in ("nytimes.com", "www.nytimes.com"):
+        raise RuntimeError("The newest feed item did not resolve to a direct media enclosure; no episode will be uploaded.")
 
-    import xml.etree.ElementTree as ET
-    root = ET.fromstring(raw)
-    audio_ids = set()
-    for entry in [n for n in root.iter() if n.tag.rsplit("}", 1)[-1].lower() in ("item", "entry")]:
-        for node in entry.iter():
-            name = node.tag.rsplit("}", 1)[-1].lower()
-            mime = str(node.attrib.get("type", "")).lower()
-            media_url = str(node.attrib.get("url", ""))
-            if (name in ("enclosure", "content", "player") and media_url and
-                    (mime.startswith(("audio/", "video/")) or
-                     re.search(r"\\.(mp3|m4a|aac|wav|ogg|mp4|m4v|mov|webm|m3u8)(?:[?#]|$)", media_url, re.I))):
-                audio_ids.add(media_url)
-
-    if not audio_ids:
-        raise RuntimeError("The selected official RSS feed did not expose any audio/video enclosures. No episode will be uploaded.")
-
-    if not any(item.get("url") in audio_ids for item in entries):
-        raise RuntimeError("The feed's downloadable media enclosures could not be matched to its parsed episode items.")
+    # A one-byte range request validates that the enclosure is reachable without
+    # downloading the complete episode before the publisher's duplicate check.
+    request = Request(
+        media_url,
+        headers={"User-Agent": agent.USER_AGENT, "Range": "bytes=0-0"},
+    )
+    with urlopen(request, timeout=30) as response:
+        content_type = str(response.headers.get("Content-Type", "")).split(";", 1)[0].lower()
+        response.read(1)
+    if not (content_type.startswith("audio/") or content_type in ("application/octet-stream", "binary/octet-stream")):
+        raise RuntimeError("The latest feed enclosure did not respond with an audio media content type.")
 
     print("OFFICIAL_AUDIO_FEED_VERIFIED:", OFFICIAL_AUDIO_FEED)
-    print("FEED_ITEMS_PARSED:", len(entries))
-    print("MEDIA_ENCLOSURES_FOUND:", len(audio_ids))
+    print("FEED_ITEMS_WITH_MEDIA:", len(entries))
+    print("NEWEST_EPISODE_TITLE:", newest.get("title", ""))
+    print("NEWEST_MEDIA_CONTENT_TYPE:", content_type)
 
 
 def rename_existing_show(row):
@@ -105,9 +103,9 @@ def rename_existing_show(row):
                     raise RuntimeError("Acast settings Save button was not found.")
                 save.last.click()
                 page.wait_for_timeout(2500)
-
                 page.reload(wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(3500)
+
                 verified_title = page.locator("#general_title")
                 verified_summary = page.locator("[contenteditable='true']")
                 if not verified_title.count() or verified_title.first.input_value().strip() != NEW_TITLE:
@@ -145,7 +143,7 @@ def main():
 
     confirmation = ROOT / "output" / "acast" / "acast_published.json"
     if not confirmation.is_file():
-        raise RuntimeError("Acast did not create its publication confirmation file.")
+        raise RuntimeError("Acast did not create its publication confirmation file; check whether the newest official episode was already in history or Acast rejected the upload.")
     result = json.loads(confirmation.read_text(encoding="utf-8"))
     if result.get("status") != "published":
         raise RuntimeError("Acast did not confirm a Published episode.")
