@@ -9,7 +9,7 @@ opts = {
     "no_warnings": True,
     "ignoreerrors": True,
     "skip_download": True,
-    "extract_flat": True,
+    "extract_flat": False,
     "playlistend": 8,
     "socket_timeout": 20,
     "retries": 1,
@@ -36,6 +36,9 @@ for url in URLS:
                     "url": item.get("url") or item.get("webpage_url"),
                     "duration": item.get("duration"),
                     "timestamp": item.get("timestamp"),
+                    "upload_date": item.get("upload_date"),
+                    "channel": item.get("channel"),
+                    "channel_url": item.get("channel_url"),
                 }
                 for item in entries if isinstance(item, dict)
             ],
