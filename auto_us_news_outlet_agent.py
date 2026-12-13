@@ -552,13 +552,44 @@ def create_show(publisher, domain, niche, slug_value):
                 else:
                     raise RuntimeError("Acast English language option was not found.")
 
-            keywords = page.locator("#keywords")
-            for word in [publisher, TOPICS.get(niche, "News"), "United States"]:
-                keywords.fill(word)
-                page.keyboard.press("Enter")
-                page.wait_for_timeout(150)
-
-            page.get_by_role("button", name=re.compile("^Create my new show$", re.I)).click()
+            # Keywords are optional. Do not press Enter in the keyword input:
+            # Acast may treat Enter as the form's default submit action.
+            page.wait_for_timeout(500)
+            create_button = page.get_by_role("button", name=re.compile("^Create my new show$", re.I))
+            if not create_button.count() or not create_button.first.is_visible():
+                diag = ROOT / "output" / "auto-outlet-discovery"
+                diag.mkdir(parents=True, exist_ok=True)
+                try:
+                    page.screenshot(path=str(diag / "acast-create-form-missing-button.png"), full_page=True)
+                except Exception:
+                    pass
+                form_state = {
+                    "url": page.url,
+                    "title": page.title(),
+                    "text": page.locator("body").inner_text()[:5000],
+                    "buttons": page.locator("button").all_inner_texts()[:80],
+                    "inputs": page.locator("input").evaluate_all(
+                        "els => els.map(x => ({id:x.id,placeholder:x.placeholder,value:x.value,disabled:x.disabled}))"
+                    ),
+                }
+                save_json(diag / "acast-create-form-state.json", form_state)
+                raise RuntimeError("Acast create button was not visible after filling required fields. See discovery diagnostics.")
+            if not create_button.first.is_enabled():
+                diag = ROOT / "output" / "auto-outlet-discovery"
+                diag.mkdir(parents=True, exist_ok=True)
+                try:
+                    page.screenshot(path=str(diag / "acast-create-form-disabled.png"), full_page=True)
+                except Exception:
+                    pass
+                form_state = {
+                    "url": page.url,
+                    "title": page.title(),
+                    "text": page.locator("body").inner_text()[:5000],
+                    "buttons": page.locator("button").all_inner_texts()[:80],
+                }
+                save_json(diag / "acast-create-form-state.json", form_state)
+                raise RuntimeError("Acast Create my new show button is disabled. See discovery diagnostics.")
+            create_button.first.click(timeout=20000)
             page.wait_for_timeout(6000)
             show_url = ""
             match = re.search(r"/networks/([^/?#]+)/shows/([^/?#]+)", page.url)
