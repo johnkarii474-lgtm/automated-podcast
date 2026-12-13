@@ -46,6 +46,7 @@ SKIP_DOMAINS = {"abcnews.com", "cbsnews.com", "foxnews.com", "pbs.org"}
 EXCLUDED = {"news.google.com", "google.com", "youtube.com", "youtu.be", "facebook.com", "x.com",
             "twitter.com", "instagram.com", "tiktok.com", "reddit.com", "wikipedia.org"}
 LOCAL_OUTLETS = [
+    ("The National Desk", "thenationaldesk.com"),
     ("TAPinto", "tapinto.net"), ("ARLnow", "arlnow.com"),
     ("Oil City News", "oilcity.news"), ("Lost Coast Outpost", "lostcoastoutpost.com"),
     ("BoiseDev", "boisedev.com"), ("FFXnow", "ffxnow.com"),
@@ -511,12 +512,131 @@ def probe_archive(url):
     return isinstance(entries, list) and len([x for x in entries if isinstance(x, dict)]) >= 2
 
 
+def extract_embedded_video(page_url, body=None):
+    """Find a publicly linked video file embedded by the publisher's own article."""
+    if body is None:
+        try:
+            raw, final_url, _ = get_bytes(page_url, "text/html,application/xhtml+xml", 12)
+            body = raw[:3_000_000].decode("utf-8", errors="replace")
+        except Exception:
+            return None
+    else:
+        final_url = page_url
+
+    # Publisher-owned video embeds (including Sinclair's data-mediatype/data-url format).
+    for tag in re.findall(r"<[^>]+>", body, re.I):
+        attrs = {}
+        for key, value in re.findall(r"""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*["']([^"']*)["']""", tag):
+            attrs[key.lower()] = html.unescape(value)
+        url = attrs.get("data-url") or attrs.get("contenturl") or attrs.get("src")
+        media_type = (attrs.get("data-mediatype") or attrs.get("type") or "").lower()
+        if url and (
+            media_type == "video"
+            or re.search(r"\.(m3u8|mp4|m4v|mov)(?:$|[?#])", url, re.I)
+        ):
+            media_url = urllib.parse.urljoin(final_url, url)
+            if media_url.startswith(("https://", "http://")):
+                return {
+                    "media_url": media_url,
+                    "title": clean(attrs.get("data-title") or attrs.get("title") or ""),
+                    "description": clean(attrs.get("data-caption") or ""),
+                }
+
+    patterns = [
+        r"""<meta\b[^>]*(?:property|name)\s*=\s*["']og:video(?::url)?["'][^>]*content\s*=\s*["']([^"']+)""",
+        r"""<video\b[^>]*src\s*=\s*["']([^"']+)""",
+        r"""<source\b[^>]*src\s*=\s*["']([^"']+)""",
+    ]
+    for pattern in patterns:
+        for match in re.finditer(pattern, body, re.I):
+            url = urllib.parse.urljoin(final_url, html.unescape(match.group(1)))
+            if url.startswith(("https://", "http://")) and re.search(r"\.(m3u8|mp4|m4v|mov)(?:$|[?#])", url, re.I):
+                return {"media_url": url, "title": "", "description": ""}
+
+    # JSON-LD VideoObject contentUrl can expose a direct public media file.
+    for raw in re.findall(
+        r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>(.*?)</script>""",
+        body, re.I | re.S
+    ):
+        try:
+            data = json.loads(html.unescape(raw))
+        except Exception:
+            continue
+        stack = data if isinstance(data, list) else [data]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, list):
+                stack.extend(item)
+            elif isinstance(item, dict):
+                kind = item.get("@type", "")
+                is_video = (
+                    any(str(x).lower() == "videoobject" for x in kind)
+                    if isinstance(kind, list)
+                    else str(kind).lower() == "videoobject"
+                )
+                if is_video:
+                    for key in ("contentUrl", "embedUrl"):
+                        value = item.get(key)
+                        if isinstance(value, str):
+                            url = urllib.parse.urljoin(final_url, value)
+                            if re.search(r"\.(m3u8|mp4|m4v|mov)(?:$|[?#])", url, re.I):
+                                return {
+                                    "media_url": url,
+                                    "title": clean(item.get("name", "")),
+                                    "description": clean(item.get("description", "")),
+                                }
+                stack.extend(v for v in item.values() if isinstance(v, (dict, list)))
+    return None
+
+
+def probe_public_media_url(media_url):
+    options = {
+        "quiet": True, "no_warnings": True, "ignoreerrors": True,
+        "skip_download": True, "socket_timeout": 12,
+        "retries": 1, "extractor_retries": 1,
+    }
+    try:
+        with YoutubeDL(options) as ydl:
+            info = ydl.extract_info(media_url, download=False)
+    except Exception as exc:
+        print("Public embedded media is not normally extractable:", type(exc).__name__, str(exc)[:160])
+        return False
+    return isinstance(info, dict) and bool(info.get("formats") or info.get("url") or info.get("entries"))
+
+
+def site_search_feed(domain):
+    since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
+    query = urllib.parse.urlencode({
+        "q": "site:" + domain + " after:" + since,
+        "hl": "en-US", "gl": "US", "ceid": "US:en",
+    })
+    return "https://news.google.com/rss/search?" + query
+
+
 def detect_source(homepage, candidate):
     for feed in homepage.get("feeds", [])[:10]:
         if rss_has_media(feed) >= 2:
             return {"type": "rss_media", "url": feed}
-    # Probe only a small number of official archive links. A publisher with
-    # no recurring public archive is skipped quickly rather than slowing the scan.
+
+    # Some publishers expose video directly in their own article HTML instead of media RSS.
+    for page in candidate.get("article_urls", [])[:8]:
+        try:
+            raw, final_url, _ = get_bytes(page, "text/html,application/xhtml+xml", 12)
+        except Exception:
+            continue
+        page_domain = host(final_url)
+        if page_domain != candidate["domain"] and not page_domain.endswith("." + candidate["domain"]):
+            continue
+        body = raw[:3_000_000].decode("utf-8", errors="replace")
+        media = extract_embedded_video(final_url, body)
+        if media and probe_public_media_url(media["media_url"]):
+            return {
+                "type": "article_video",
+                "url": site_search_feed(candidate["domain"]),
+                "sample_page": final_url,
+                "sample_media": media["media_url"],
+            }
+
     pages = list(homepage.get("videos", []))[:3] + candidate.get("article_urls", [])[:2]
     checked = set()
     for page in pages[:5]:
@@ -954,6 +1074,44 @@ def rss_candidates(feed_url):
     return results
 
 
+def article_video_candidates(feed_url, publisher_domain):
+    """Resolve current Google News site-search links and extract publisher video embeds."""
+    try:
+        root = get_xml(feed_url)
+    except Exception as exc:
+        print("Could not read publisher article search feed:", type(exc).__name__, str(exc)[:160])
+        return []
+    results, seen = [], set()
+    for item in descendants(root, "item")[:100]:
+        title = txt(item, "title")
+        link = txt(item, "link")
+        if not link:
+            continue
+        try:
+            raw, final_url, _ = get_bytes(link, "text/html,application/xhtml+xml", 12)
+        except Exception:
+            continue
+        final_domain = host(final_url)
+        if final_domain != publisher_domain and not final_domain.endswith("." + publisher_domain):
+            continue
+        if final_url in seen:
+            continue
+        seen.add(final_url)
+        body = raw[:3_000_000].decode("utf-8", errors="replace")
+        media = extract_embedded_video(final_url, body)
+        if not media:
+            continue
+        results.append({
+            "id": final_url,
+            "title": media.get("title") or title or "Publisher video update",
+            "url": media["media_url"],
+            "source_url": final_url,
+            "published": 0,
+            "description": media.get("description") or "",
+        })
+    return results
+
+
 def archive_candidates(source_url):
     opts = {"quiet": True, "no_warnings": True, "ignoreerrors": True, "skip_download": True,
             "extract_flat": False, "socket_timeout": 25, "retries": 2,
@@ -1022,6 +1180,8 @@ def publish(slug_value):
     published = {str(x) for x in history.get("video_ids", [])}
     if config["source_type"] == "rss_media":
         candidates = rss_candidates(config["source_url"])
+    elif config["source_type"] == "article_video":
+        candidates = article_video_candidates(config["source_url"], config["domain"])
     else:
         candidates = archive_candidates(config["source_url"])
     item = next((x for x in candidates if str(x["id"]) not in published), None)
@@ -1032,7 +1192,8 @@ def publish(slug_value):
     out = ROOT / "output" / "auto-outlets" / slug_value
     audio = download_mp3(item, out)
     metadata = {
-        "id": str(item["id"]), "title": item["title"], "url": item["url"],
+        "id": str(item["id"]), "title": item["title"],
+        "url": item.get("source_url") or item["url"],
         "published": item.get("published") or "", "description": item.get("description") or "",
         "thumbnail": "", "publisher": config["publisher"], "niche": config["niche"],
     }
