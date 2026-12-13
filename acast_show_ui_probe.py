@@ -1,4 +1,4 @@
-"""Read-only check of the authenticated Acast account and the created show."""
+"""Read-only inspection of the existing Acast show settings controls."""
 import json
 import os
 import re
@@ -6,16 +6,16 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def clean(value, limit=2400):
-    return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
+def clean(value, limit=1200):
+    return re.sub(r"\\s+", " ", str(value or "")).strip()[:limit]
 
 
 def main():
     state = os.getenv("ACAST_STORAGE_STATE", "").strip()
     registry = json.loads(Path("publisher_permissions.json").read_text(encoding="utf-8"))
-    nytimes = next((row for row in registry.get("publishers", [])
-                    if row.get("publisher") == "The New York Times"), None)
-    target = str((nytimes or {}).get("acast_show_url", "")).strip()
+    row = next((x for x in registry.get("publishers", [])
+                if x.get("publisher") == "The New York Times"), None)
+    target = str((row or {}).get("acast_show_url", "")).strip().rstrip("/")
     if not state or not target:
         raise RuntimeError("Acast session or verified New York Times show URL is missing.")
 
@@ -29,52 +29,41 @@ def main():
             try:
                 context = browser.new_context(storage_state=str(state_path))
                 page = context.new_page()
-                page.goto("https://open.acast.com/", wait_until="domcontentloaded", timeout=60000)
+                page.goto(target + "/settings", wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(5000)
 
-                landing_text = clean(page.locator("body").inner_text(), 1500)
-                print("ACCOUNT_AUTHENTICATED:", not bool(re.search(r"sign in|log in|enter your email", landing_text, re.I)))
-                print("ACCOUNT_LANDING_URL:", page.url)
+                title = page.locator("#general_title")
+                summary = page.locator("[contenteditable='true']")
+                print("SETTINGS_URL:", page.url)
+                print("CURRENT_TITLE:", clean(title.input_value()) if title.count() else "TITLE_FIELD_NOT_FOUND")
+                print("SUMMARY_EDITOR_COUNT:", summary.count())
+                if summary.count():
+                    summary_text = clean(summary.first.inner_text())
+                    print("SUMMARY_LENGTH:", len(summary_text))
+                    print("SUMMARY_HAS_INDEPENDENT_WORDING:",
+                          bool(re.search(r"independent|not affiliated|not endorsed", summary_text, re.I)))
 
-                anchors = page.locator('a[href*="/shows/"]')
-                existing = []
-                for i in range(min(anchors.count(), 300)):
-                    a = anchors.nth(i)
-                    try:
-                        existing.append({
-                            "title": clean(a.inner_text(), 180),
-                            "href": clean(a.get_attribute("href"), 400)
-                        })
-                    except Exception:
-                        continue
-                target_path = re.sub(r"/+$", "", target).lower()
-                matched_links = [item for item in existing if target_path in str(item.get("href", "")).lower()]
-                print("ACCOUNT_SHOW_LINK_COUNT:", len(existing))
-                print("TARGET_SHOW_LISTED_IN_ACCOUNT:", bool(matched_links))
-
-                response = page.goto(target, wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_timeout(4000)
-                print("TARGET_HTTP_STATUS:", response.status if response else None)
-                print("TARGET_FINAL_URL:", page.url)
-                body = clean(page.locator("body").inner_text(), 2400)
-                print("TARGET_SHOW_REDIRECTED_TO_LOGIN:", bool(re.search(r"sign in|log in|enter your email", body, re.I)))
-                print("TARGET_SHOW_NOT_FOUND:", bool(re.search(r"not found|doesn't exist|no access|permission denied", body, re.I)))
-                print("TARGET_SHOW_TEXT_MATCH:", "The New York Times" in body)
-
-                # Read-only navigation/controls listing; no click or account change.
-                nav = page.locator("a[href]").evaluate_all(
-                    """els => els.map(a => ({
-                        text: (a.innerText || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 120),
-                        href: a.href
-                    })).filter(x => /settings|episode|distribution/i.test(x.text + ' ' + x.href)).slice(0, 60)"""
-                )
                 buttons = page.locator("button:visible").evaluate_all(
-                    "els => els.map(b => (b.innerText || b.getAttribute('aria-label') || '').trim()).filter(Boolean).slice(0, 60)"
+                    """els => els.map((b, i) => ({
+                        index: i,
+                        text: (b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ').slice(0, 160),
+                        type: b.getAttribute('type') || '',
+                        disabled: !!b.disabled,
+                        ariaDisabled: b.getAttribute('aria-disabled') || ''
+                    }))"""
                 )
-                print("SHOW_NAVIGATION_LINKS:", json.dumps(nav, ensure_ascii=False)[:6000])
-                print("SHOW_VISIBLE_BUTTONS:", json.dumps(buttons, ensure_ascii=False)[:3000])
-                print("TARGET_ACCESS_CHECK_COMPLETE")
-
+                forms = page.locator("form").evaluate_all(
+                    """els => els.map((f, i) => ({
+                        index: i,
+                        action: f.getAttribute('action') || '',
+                        method: f.getAttribute('method') || '',
+                        submitButtons: Array.from(f.querySelectorAll('button[type=submit],input[type=submit]'))
+                          .map(b => (b.innerText || b.value || b.getAttribute('aria-label') || '').trim())
+                    }))"""
+                )
+                print("SETTINGS_VISIBLE_BUTTONS:", json.dumps(buttons, ensure_ascii=False)[:6000])
+                print("SETTINGS_FORMS:", json.dumps(forms, ensure_ascii=False)[:3000])
+                print("SETTINGS_INSPECTION_COMPLETE")
                 context.close()
             finally:
                 browser.close()
