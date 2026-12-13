@@ -73,9 +73,15 @@ def main():
             print("CREATE_FORM_INSPECTION:", json.dumps(info, ensure_ascii=False))
             combo = page.locator('input[role="combobox"]')
             if combo.count():
-                combo.first.click()
+                combo.first.fill("News")
+                page.wait_for_timeout(1000)
+                print("CATEGORY_OPTIONS:", json.dumps(page.locator('[role="option"]').all_inner_texts(), ensure_ascii=False))
+                print("CATEGORY_DROPDOWN_TEXT:", page.locator("body").inner_text()[-1800:])
+            language = page.locator("#lang")
+            if language.count():
+                language.fill("English")
                 page.wait_for_timeout(800)
-                print("FIRST_COMBO_OPTIONS:", page.locator("body").inner_text()[-1800:])
+                print("LANGUAGE_OPTIONS:", json.dumps(page.locator('[role="option"]').all_inner_texts(), ensure_ascii=False))
             context.close()
         finally:
             browser.close()
