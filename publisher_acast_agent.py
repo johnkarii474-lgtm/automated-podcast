@@ -119,6 +119,13 @@ def parse_feed_document(raw, base_url=""):
     root = ET.fromstring(raw)
     def lname(tag):
         return tag.rsplit("}", 1)[-1].split(":")[-1].lower()
+    def is_audio_video(node):
+        url = node.attrib.get("url", "")
+        mime = node.attrib.get("type", "").lower()
+        return (
+            mime.startswith("audio/") or mime.startswith("video/")
+            or bool(re.search(r"\\.(mp3|m4a|aac|wav|ogg|mp4|m4v|mov|webm|m3u8)(?:[?#]|$)", url, re.I))
+        )
     entries = [node for node in root.iter() if lname(node.tag) in ("item", "entry")]
     result = []
     for entry in entries:
@@ -135,13 +142,13 @@ def parse_feed_document(raw, base_url=""):
                 rel = node.attrib.get("rel", "alternate").lower()
                 if href and rel in ("alternate", "") and not item_link:
                     item_link = href
-            if name == "enclosure" and node.attrib.get("url"):
+            if name == "enclosure" and node.attrib.get("url") and is_audio_video(node):
                 media_urls.append(node.attrib["url"])
-            if name in ("content", "thumbnail") and node.attrib.get("url"):
+            if name == "content" and node.attrib.get("url") and is_audio_video(node):
                 media_urls.append(node.attrib["url"])
         for node in entry.iter():
             name = lname(node.tag)
-            if name in ("content", "player") and node.attrib.get("url"):
+            if name in ("content", "player") and node.attrib.get("url") and is_audio_video(node):
                 media_urls.append(node.attrib["url"])
         media_urls = list(dict.fromkeys(media_urls))
         guid = fields.get("guid") or fields.get("id") or item_link or (media_urls[0] if media_urls else "")
@@ -340,7 +347,7 @@ def create_acast_show(row, category):
             create_cover(cover_page, cover_path, title, category)
             cover_page.close()
 
-            title_filled = fill_matching_field(page, [r"title", r"show.?name"], title, exclude=("email", "username"))
+            title_filled = fill_matching_field(page, [r"title", r"show.?name", r"podcast.?name"], title, exclude=("email", "username"))
             summary_filled = fill_matching_field(page, [r"summary", r"description"], summary)
             fill_matching_field(page, [r"copyright"], "Copyright remains with the respective rights holders; audio republished with permission.")
             fill_matching_field(page, [r"author"], row["publisher"])
