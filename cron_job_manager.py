@@ -3,7 +3,7 @@
 
 Secrets are read only from the runner environment:
   CRONJOB_API_KEY        cron-job.org API bearer key
-  GITHUB_DISPATCH_TOKEN fine-grained GitHub token with Actions: write on this repo
+  ACTIONS_DISPATCH_TOKEN fine-grained GitHub token with Actions: write on this repo
 
 The GitHub token is sent to cron-job.org as a private request header so each
 cron entry can dispatch only the publisher-specific workflow. Never log tokens.
@@ -175,12 +175,12 @@ def sync():
         return
 
     api_key = os.getenv("CRONJOB_API_KEY", "").strip()
-    dispatch_token = os.getenv("GITHUB_DISPATCH_TOKEN", "").strip()
+    dispatch_token = os.getenv("ACTIONS_DISPATCH_TOKEN", "").strip()
     missing = []
     if not api_key:
         missing.append("CRONJOB_API_KEY")
     if not dispatch_token:
-        missing.append("GITHUB_DISPATCH_TOKEN")
+        missing.append("ACTIONS_DISPATCH_TOKEN")
     if missing:
         for row in pending:
             row["cron_job_status"] = "WAITING_FOR_REQUIRED_GITHUB_SECRETS"
