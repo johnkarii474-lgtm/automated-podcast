@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "acast_show_ui_probe.py"
+      - "auto_us_news_outlet_agent.py"
       - ".github/workflows/acast-show-form-inspection.yml"
   workflow_dispatch:
 
