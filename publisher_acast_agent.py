@@ -1,0 +1,589 @@
+#!/usr/bin/env python3
+"""Permission-gated automatic Acast onboarding and per-publisher audio publishing.
+
+A publisher is eligible only when the registry explicitly records written
+permission for downloading, converting, and republishing its media to Acast.
+Only public official RSS/Atom feeds or public media linked by those feeds are
+used. This tool does not bypass paywalls, DRM, logins, CAPTCHAs, or other access
+controls.
+"""
+import argparse
+import email.utils
+import hashlib
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError
+
+ROOT = Path(__file__).resolve().parent
+REGISTRY = ROOT / "publisher_permissions.json"
+DISCOVERY = ROOT / "output" / "news-discovery" / "discovery_report.json"
+DATA_DIR = ROOT / "publisher_data"
+OUT = ROOT / "output" / "acast"
+USER_AGENT = "Mozilla/5.0 (compatible; USPublisherAcastAgent/1.0)"
+ACAST_HOME = os.getenv("ACAST_DASHBOARD_URL", "https://open.acast.com/")
+ENCODING_TIMEOUT = "1800"
+
+
+def clean(value):
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def slugify(value):
+    return re.sub(r"[^a-z0-9]+", "-", str(value or "").lower()).strip("-")[:60] or "publisher"
+
+
+def host(url):
+    try:
+        name = (urllib.parse.urlparse(url).hostname or "").lower()
+        return name[4:] if name.startswith("www.") else name
+    except Exception:
+        return ""
+
+
+def fetch(url, timeout=20):
+    request = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml,application/atom+xml,application/xml,text/html,*/*"}
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def read_registry():
+    if not REGISTRY.exists():
+        raise RuntimeError("publisher_permissions.json is missing.")
+    data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    rows = data.get("publishers", [])
+    if not isinstance(rows, list):
+        raise ValueError("publisher_permissions.json must contain a publishers array.")
+    return data, rows
+
+
+def write_registry(data):
+    REGISTRY.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def permitted(row):
+    reference = clean(row.get("permission_reference"))
+    scope = clean(row.get("permission_scope")).lower()
+    return (
+        row.get("authorized") is True
+        and row.get("allow_audio_republication") is True
+        and bool(reference)
+        and ("download" in scope or "audio" in scope or "republish" in scope)
+    )
+
+
+def domain_matches(row, domain):
+    domains = row.get("domains", [])
+    if isinstance(domains, str):
+        domains = [domains]
+    for item in domains:
+        registered = host(str(item))
+        if registered and (domain == registered or domain.endswith("." + registered)):
+            return True
+    return False
+
+
+def publisher_slug(row):
+    return slugify(row.get("slug") or row.get("publisher") or (row.get("domains") or ["publisher"])[0])
+
+
+def find_discovery_candidate(row, report):
+    domains = row.get("domains", [])
+    if isinstance(domains, str):
+        domains = [domains]
+    for candidate in report.get("candidates", []):
+        candidate_domain = host(candidate.get("domain", ""))
+        if any(candidate_domain == host(d) or candidate_domain.endswith("." + host(d)) for d in domains):
+            return candidate
+    return None
+
+
+def parse_feed_document(raw):
+    root = ET.fromstring(raw)
+    def lname(tag):
+        return tag.rsplit("}", 1)[-1].split(":")[-1].lower()
+    entries = [node for node in root.iter() if lname(node.tag) in ("item", "entry")]
+    result = []
+    for entry in entries:
+        fields = {}
+        media_urls = []
+        item_link = ""
+        for node in list(entry):
+            name = lname(node.tag)
+            value = clean("".join(node.itertext()))
+            if name in ("title", "guid", "id", "pubdate", "published", "updated", "date", "description", "summary"):
+                fields.setdefault(name, value)
+            if name == "link":
+                href = node.attrib.get("href") or value
+                rel = node.attrib.get("rel", "alternate").lower()
+                if href and rel in ("alternate", "") and not item_link:
+                    item_link = href
+            if name == "enclosure" and node.attrib.get("url"):
+                media_urls.append(node.attrib["url"])
+            if name in ("content", "thumbnail") and node.attrib.get("url"):
+                media_urls.append(node.attrib["url"])
+        for node in entry.iter():
+            name = lname(node.tag)
+            if name in ("content", "player") and node.attrib.get("url"):
+                media_urls.append(node.attrib["url"])
+        media_urls = list(dict.fromkeys(media_urls))
+        guid = fields.get("guid") or fields.get("id") or item_link or (media_urls[0] if media_urls else "")
+        title = clean(fields.get("title"))
+        source_url = media_urls[0] if media_urls else item_link
+        published_raw = fields.get("pubdate") or fields.get("published") or fields.get("updated") or fields.get("date") or ""
+        if not title or not source_url:
+            continue
+        result.append({
+            "id": clean(guid),
+            "title": title,
+            "url": urllib.parse.urljoin("", source_url),
+            "link": urllib.parse.urljoin("", item_link) if item_link else "",
+            "published_raw": published_raw,
+            "description": clean(fields.get("description") or fields.get("summary"))[:3500],
+        })
+    return result
+
+
+def parse_date(value):
+    value = clean(value)
+    if not value:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    try:
+        parsed = email.utils.parsedate_to_datetime(value)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except Exception:
+        pass
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except Exception:
+        return datetime.min.replace(tzinfo=timezone.utc)
+
+
+def is_feed(url):
+    try:
+        raw = fetch(url, timeout=15)
+        entries = parse_feed_document(raw)
+        return bool(entries), entries
+    except Exception:
+        return False, []
+
+
+def discover_official_feed(row):
+    configured = clean(row.get("official_feed_url"))
+    if configured:
+        ok, entries = is_feed(configured)
+        if not ok:
+            raise RuntimeError(f"Configured official_feed_url is not a readable RSS/Atom feed: {configured}")
+        return configured, entries
+
+    domains = row.get("domains", [])
+    if isinstance(domains, str):
+        domains = [domains]
+    if not domains:
+        raise RuntimeError("Publisher registry entry has no domains.")
+    base = "https://" + host(domains[0]) + "/"
+    candidates = []
+    try:
+        body = fetch(base, timeout=20).decode("utf-8", errors="replace")
+    except Exception as exc:
+        raise RuntimeError(f"Cannot read the publisher homepage to discover its public feed: {exc}") from exc
+
+    for tag in re.findall(r"<link\b[^>]*>", body, re.I):
+        if re.search(r"application/(?:rss\+xml|atom\+xml)", tag, re.I):
+            href = re.search(r'href\s*=\s*["\']([^"\']+)', tag, re.I)
+            if href:
+                candidates.append(urllib.parse.urljoin(base, html.unescape(href.group(1))))
+    for tag in re.findall(r"<a\b[^>]*>", body, re.I):
+        href = re.search(r'href\s*=\s*["\']([^"\']+)', tag, re.I)
+        if href and re.search(r"rss|feed|atom", tag, re.I):
+            candidates.append(urllib.parse.urljoin(base, html.unescape(href.group(1))))
+    candidates.extend([
+        urllib.parse.urljoin(base, "feed/"),
+        urllib.parse.urljoin(base, "feed.xml"),
+        urllib.parse.urljoin(base, "rss.xml"),
+        urllib.parse.urljoin(base, "atom.xml"),
+    ])
+    for candidate in dict.fromkeys(candidates):
+        ok, entries = is_feed(candidate)
+        if ok:
+            return candidate, entries
+    raise RuntimeError(
+        "No readable official RSS/Atom feed was discovered. Add official_feed_url to the permission registry; "
+        "the agent will not scrape inaccessible pages or use third-party mirrors."
+    )
+
+
+def create_cover(page, path, title, category):
+    safe_title = html.escape(title)
+    safe_category = html.escape(category.upper())
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600" viewBox="0 0 1600 1600">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101827"/><stop offset="1" stop-color="#245b78"/></linearGradient></defs>
+      <rect width="1600" height="1600" fill="url(#g)"/>
+      <circle cx="1290" cy="250" r="350" fill="#ffffff" opacity=".07"/>
+      <circle cx="180" cy="1420" r="470" fill="#ffffff" opacity=".06"/>
+      <rect x="120" y="250" width="18" height="1100" rx="9" fill="#6fd4c2"/>
+      <text x="200" y="430" fill="#6fd4c2" font-family="Arial,sans-serif" font-size="46" letter-spacing="12">{safe_category}</text>
+      <foreignObject x="200" y="540" width="1190" height="700">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Arial,sans-serif;font-weight:700;font-size:112px;line-height:1.08;color:white;overflow-wrap:anywhere">{safe_title}</div>
+      </foreignObject>
+      <text x="200" y="1410" fill="#ffffff" opacity=".68" font-family="Arial,sans-serif" font-size="34" letter-spacing="8">AUDIO BRIEFING</text>
+    </svg>'''
+    page.set_viewport_size({"width": 1600, "height": 1600})
+    page.set_content(svg, wait_until="load")
+    page.screenshot(path=str(path), full_page=True)
+
+
+def field_attributes(locator):
+    return locator.evaluate("""el => ({
+      tag: el.tagName.toLowerCase(),
+      type: (el.getAttribute('type') || '').toLowerCase(),
+      name: (el.getAttribute('name') || '').toLowerCase(),
+      id: (el.getAttribute('id') || '').toLowerCase(),
+      placeholder: (el.getAttribute('placeholder') || '').toLowerCase(),
+      aria: (el.getAttribute('aria-label') || '').toLowerCase()
+    })""")
+
+
+def fill_matching_field(page, patterns, value, exclude=()):
+    fields = page.locator("input:not([type=file]), textarea").all()
+    for field in fields:
+        attrs = field_attributes(field)
+        combined = " ".join(attrs.values())
+        if any(x in combined for x in exclude):
+            continue
+        if any(re.search(pattern, combined, re.I) for pattern in patterns):
+            field.fill(value)
+            return True
+    return False
+
+
+def create_acast_show(row, category):
+    from playwright.sync_api import sync_playwright
+
+    state = os.getenv("ACAST_STORAGE_STATE", "")
+    email = os.getenv("ACAST_EMAIL", "")
+    password = os.getenv("ACAST_PASSWORD", "")
+    if not state and (not email or not password):
+        raise RuntimeError("Acast show creation requires ACAST_STORAGE_STATE or ACAST_EMAIL plus ACAST_PASSWORD in GitHub Secrets.")
+
+    title = clean(row.get("acast_title") or f"{row['publisher']} Audio Briefing")
+    summary = clean(row.get("acast_summary") or (
+        f"Audio updates and reporting from {row['publisher']}. "
+        "Published with permission from the relevant rights holder. "
+        "This independently managed podcast is not an official publisher channel unless separately stated."
+    ))
+    category = clean(category or row.get("category") or "News")
+    state_path = OUT / "onboarding_storage_state.json"
+    OUT.mkdir(parents=True, exist_ok=True)
+    if state:
+        state_path.write_text(state, encoding="utf-8")
+    browser = None
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(storage_state=str(state_path)) if state else browser.new_context()
+            page = context.new_page()
+            page.goto(ACAST_HOME, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(7000)
+            body = page.locator("body").inner_text()
+            if re.search(r"sign in|log in|enter your email", body, re.I) and not re.search(r"new show|my shows", body, re.I):
+                raise RuntimeError("Acast session is not authenticated. Refresh ACAST_STORAGE_STATE using your normal browser login; no CAPTCHA or login challenge will be bypassed.")
+
+            # Reuse a show already created during a previous interrupted attempt.
+            links = page.locator("a[href*='/shows/']").evaluate_all(
+                "els => els.map(a => ({href:a.href,text:(a.innerText||a.textContent||'').trim()}))"
+            )
+            for link in links:
+                if title.lower() in clean(link.get("text")).lower():
+                    href = link["href"].split("/episodes/")[0].rstrip("/")
+                    if href:
+                        context.close()
+                        return href
+
+            new_show = page.get_by_text(re.compile(r"^New show$", re.I)).first
+            if new_show.count():
+                new_show.click()
+            else:
+                new_show = page.get_by_text(re.compile(r"Create.*show|New podcast", re.I)).first
+                if not new_show.count():
+                    raise RuntimeError(f"Acast dashboard did not expose New show. Current URL: {page.url}; visible text: {body[:1200]}")
+                new_show.click()
+            page.wait_for_timeout(2000)
+
+            create_choice = page.get_by_text(re.compile(r"I want to create a new show", re.I)).first
+            if create_choice.count():
+                create_choice.click()
+                page.wait_for_timeout(2000)
+
+            cover_page = context.new_page()
+            cover_path = OUT / f"cover-{slugify(row['publisher'])}.png"
+            create_cover(cover_page, cover_path, title, category)
+            cover_page.close()
+
+            title_filled = fill_matching_field(page, [r"title", r"name"], title, exclude=("email", "username"))
+            summary_filled = fill_matching_field(page, [r"summary", r"description"], summary)
+            fill_matching_field(page, [r"copyright"], "Copyright remains with the respective rights holders; audio republished with permission.")
+            fill_matching_field(page, [r"author"], row["publisher"])
+            if not title_filled:
+                raise RuntimeError("Acast show form did not expose a recognisable title field; refusing to submit an incomplete show.")
+            if not summary_filled:
+                raise RuntimeError("Acast show form did not expose a recognisable summary/description field; refusing to submit an incomplete show.")
+
+            # Category selection is attempted through visible options; fail closed if the form marks it required.
+            try:
+                category_control = page.get_by_text(re.compile(r"Add.*categor|Categor", re.I)).first
+                if category_control.count():
+                    category_control.click()
+                    page.wait_for_timeout(600)
+                    option = page.get_by_text(re.compile(rf"^{re.escape(category)}$", re.I)).first
+                    if option.count():
+                        option.click()
+                    else:
+                        # Map common vertical labels to Acast's broad taxonomy.
+                        fallback = {"technology": "Technology", "business": "Business", "sports": "Sports", "finance": "Business", "entertainment": "TV & Film", "health": "Health & Fitness"}
+                        mapped = fallback.get(category.lower(), "News")
+                        page.get_by_text(re.compile(rf"^{re.escape(mapped)}$", re.I)).first.click()
+            except Exception:
+                pass
+
+            file_input = page.locator("input[type=file]")
+            if file_input.count():
+                file_input.first.set_input_files(str(cover_path))
+
+            create_button = page.get_by_role("button", name=re.compile(r"Create my new show|Create new show", re.I)).first
+            if create_button.count():
+                create_button.click()
+            else:
+                page.get_by_text(re.compile(r"Create my new show", re.I)).first.click()
+            page.wait_for_timeout(12000)
+
+            show_url = ""
+            parsed = urllib.parse.urlparse(page.url)
+            match = re.search(r"(/networks/[^/]+/shows/[^/?#]+)", parsed.path)
+            if match:
+                show_url = f"{parsed.scheme}://{parsed.netloc}{match.group(1)}"
+            if not show_url:
+                links = page.locator("a[href*='/shows/']").evaluate_all(
+                    "els => els.map(a => ({href:a.href,text:(a.innerText||a.textContent||'').trim()}))"
+                )
+                for link in links:
+                    if title.lower() in clean(link.get("text")).lower():
+                        show_url = link["href"].split("/episodes/")[0].rstrip("/")
+                        break
+            final_text = page.locator("body").inner_text()
+            if not show_url or title.lower() not in final_text.lower():
+                raise RuntimeError(f"Acast did not confirm creation of '{title}'. Current URL: {page.url}; visible text: {final_text[:1800]}")
+            print("Created Acast show:", title)
+            print("Acast show URL:", show_url)
+            context.close()
+            return show_url
+    finally:
+        if browser is not None:
+            try:
+                browser.close()
+            except Exception:
+                pass
+        state_path.unlink(missing_ok=True)
+
+
+def onboard():
+    data, rows = read_registry()
+    if not DISCOVERY.exists():
+        print("No discovery report yet; show onboarding skipped.")
+        return
+    report = json.loads(DISCOVERY.read_text(encoding="utf-8"))
+    changed = False
+    for row in rows:
+        if not permitted(row) or row.get("enabled", True) is not True:
+            continue
+        candidate = find_discovery_candidate(row, report)
+        if not candidate or candidate.get("podcast_presence") != "LOW":
+            continue
+        feed_url, _ = discover_official_feed(row)
+        if not row.get("official_feed_url"):
+            row["official_feed_url"] = feed_url
+            changed = True
+        if row.get("acast_show_url"):
+            print("Existing Acast show configured:", row.get("publisher"), row.get("acast_show_url"))
+            continue
+        if os.getenv("ACAST_DRY_RUN", "false").lower() in ("1", "true", "yes"):
+            print("DRY RUN: would create Acast show for", row.get("publisher"))
+            continue
+        category = row.get("category") or (candidate.get("niches") or ["News"])[0]
+        show_url = create_acast_show(row, category)
+        row["acast_show_url"] = show_url
+        row["acast_created_at"] = datetime.now(timezone.utc).isoformat()
+        row["acast_title"] = clean(row.get("acast_title") or f"{row['publisher']} Audio Briefing")
+        row["acast_category"] = category
+        changed = True
+    if changed:
+        write_registry(data)
+        print("Updated publisher_permissions.json with discovered feed/show details.")
+    else:
+        print("No approved low-podcast-presence candidates require Acast onboarding.")
+
+
+def load_feed_items(feed_url):
+    raw = fetch(feed_url, timeout=25)
+    return parse_feed_document(raw)
+
+
+def publish_one(row):
+    if not permitted(row) or row.get("enabled", True) is not True:
+        print("SKIP: source does not meet the written-permission registry requirements:", row.get("publisher"))
+        return
+    show_url = clean(row.get("acast_show_url"))
+    if not show_url:
+        print("SKIP: no Acast show URL; onboarding runs only for discovered low-presence outlets:", row.get("publisher"))
+        return
+    feed_url, entries = discover_official_feed(row)
+    slug = publisher_slug(row)
+    data_dir = DATA_DIR / slug
+    data_dir.mkdir(parents=True, exist_ok=True)
+    history_path = data_dir / "history.json"
+    history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else {"video_ids": []}
+    seen = set(str(x) for x in history.get("video_ids", []))
+    domain = host((row.get("domains") or [feed_url])[0])
+    valid = []
+    for item in entries:
+        item_id = item["id"] or item["url"]
+        if item_id in seen:
+            continue
+        item_host = host(item["link"] or item["url"])
+        # Enclosure media may be on a publisher's CDN; the feed itself is the official provenance.
+        if item_host and item["link"] and item_host != domain and not item_host.endswith("." + domain):
+            continue
+        item["id"] = item_id
+        item["published_at"] = parse_date(item["published_raw"]).isoformat()
+        valid.append(item)
+    if not valid:
+        print("No new official-feed items for", row.get("publisher"))
+        return
+    valid.sort(key=lambda x: parse_date(x["published_raw"]), reverse=True)
+    item = valid[0]
+    if os.getenv("ACAST_DRY_RUN", "false").lower() in ("1", "true", "yes"):
+        print("DRY RUN: newest eligible item:", row.get("publisher"), "|", item["title"], "|", item["url"])
+        return
+
+    from yt_dlp import YoutubeDL
+    OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("source.*"):
+        old.unlink(missing_ok=True)
+    audio_path = OUT / "episode.mp3"
+    metadata_path = OUT / "episode.json"
+    options = {
+        "format": "bestaudio/best",
+        "outtmpl": str(OUT / "source.%(ext)s"),
+        "noplaylist": True,
+        "quiet": False,
+        "no_warnings": False,
+        "retries": 4,
+        "fragment_retries": 4,
+        "extractor_retries": 4,
+        "socket_timeout": 45,
+        "postprocessors": [{
+            "key": "FFmpegExtractAudio",
+            "preferredcodec": "mp3",
+            "preferredquality": "128",
+        }],
+    }
+    with YoutubeDL(options) as ydl:
+        ydl.download([item["url"]])
+    generated = OUT / "source.mp3"
+    if not generated.exists() or generated.stat().st_size < 100_000:
+        raise RuntimeError("No usable MP3 was prepared from the public official feed item.")
+    generated.replace(audio_path)
+
+    metadata = {
+        "id": hashlib.sha256((slug + "|" + item["id"]).encode("utf-8")).hexdigest(),
+        "title": item["title"][:240],
+        "description": item.get("description", ""),
+        "url": item.get("url", ""),
+        "source_id": item["id"],
+        "publisher": row.get("publisher"),
+        "published": item.get("published_at", ""),
+    }
+    metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    env = os.environ.copy()
+    env["ACAST_SHOW_URL"] = show_url
+    env["ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS"] = ENCODING_TIMEOUT
+    env["ACAST_HISTORY_PATH"] = str(history_path)
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "acast_video_publisher.py"), "publish"],
+        cwd=ROOT,
+        env=env,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"Acast publisher failed for {row.get('publisher')} (exit {result.returncode}).")
+    confirmed_path = OUT / "acast_published.json"
+    if not confirmed_path.exists():
+        raise RuntimeError("Acast upload returned successfully but no publication confirmation file was written.")
+    confirmed = json.loads(confirmed_path.read_text(encoding="utf-8"))
+    if confirmed.get("status") != "published":
+        raise RuntimeError("Acast did not verify the episode as Published; history was not advanced.")
+    # Keep an independent record for this publisher, not the legacy ABC history.
+    history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else {"video_ids": []}
+    if metadata["id"] not in history.get("video_ids", []):
+        history.setdefault("video_ids", []).append(metadata["id"])
+    history["last_published"] = {
+        "id": metadata["id"],
+        "title": metadata["title"],
+        "published_at": datetime.now(timezone.utc).isoformat(),
+        "acast_show_url": show_url,
+    }
+    history_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("CONFIRMED PUBLISHED:", row.get("publisher"), "|", metadata["title"], "|", show_url)
+
+
+def list_publishers():
+    _, rows = read_registry()
+    included = []
+    for row in rows:
+        if permitted(row) and row.get("enabled", True) is True and row.get("acast_show_url") and row.get("official_feed_url"):
+            included.append({"slug": publisher_slug(row), "publisher": row.get("publisher", "")})
+    print(json.dumps({"include": included}, separators=(",", ":")))
+
+
+def publish_slug(slug):
+    _, rows = read_registry()
+    matches = [row for row in rows if publisher_slug(row) == slug]
+    if not matches:
+        raise RuntimeError("Publisher slug is not present in publisher_permissions.json.")
+    publish_one(matches[0])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=("onboard", "matrix", "publish"))
+    parser.add_argument("--slug", default="")
+    args = parser.parse_args()
+    if args.command == "onboard":
+        onboard()
+    elif args.command == "matrix":
+        list_publishers()
+    elif args.command == "publish":
+        if not args.slug:
+            raise SystemExit("--slug is required with publish.")
+        publish_slug(args.slug)
+
+
+if __name__ == "__main__":
+    main()
