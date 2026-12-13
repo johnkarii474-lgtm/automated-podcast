@@ -509,7 +509,8 @@ def discover():
         break
 
     created = None
-    if selected:
+    create_enabled = os.getenv("AUTO_CREATE_SHOWS", "false").strip().lower() in {"1", "true", "yes"}
+    if selected and create_enabled:
         show_title = f"{selected['publisher']} — {TOPICS.get(selected['niche'], 'News')} Audio"
         show_url = create_show(selected["publisher"], selected["domain"], selected["niche"], selected["slug"])
         config = {
@@ -538,8 +539,9 @@ def discover():
         save_json(REGISTRY, registry)
         created = config
         print("Registered new publisher:", selected["publisher"], selected["domain"], selected["niche"], show_url)
-    else:
-        print("No new publisher met all checks (US coverage, low podcast footprint, official media feed).")
+    elif selected:
+        print("DRY SCAN ONLY. Qualifying publisher:", selected["publisher"], selected["domain"],
+              selected["niche"], selected["source_type"], selected["source_url"])
 
     report = {
         "generated_at": now_iso(),
@@ -547,7 +549,9 @@ def discover():
         "feed_counts": counts,
         "unique_publishers_observed": len(observed),
         "apple_podcast_checks": checked,
+        "selected_candidate": selected,
         "selected_and_created": created,
+        "auto_create_enabled": create_enabled,
         "active_auto_shows": len(registry["publishers"]),
     }
     save_json(report_dir / "latest_report.json", report)
