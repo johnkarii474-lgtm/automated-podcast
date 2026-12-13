@@ -1,0 +1,4 @@
+This is a one-time live integration test requested by the repository owner.
+Target publisher: The New York Times.
+Expected behaviour: create no more than one empty Acast show today; verify its Acast URL; provision one individual cron-job.org trigger if both required GitHub Actions secrets are configured.
+The publisher workflow must wait without upload if an official RSS/Atom feed is unavailable.
