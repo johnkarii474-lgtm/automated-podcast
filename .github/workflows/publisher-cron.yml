@@ -49,6 +49,7 @@ jobs:
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
           ACAST_DRY_RUN: "false"
+          ACAST_DIRECT_PUBLISH: "true"
         run: python publisher_acast_agent.py publish --slug "${{ inputs.publisher_slug }}"
       - name: Commit this show's verified feed and duplicate history
         if: success()
