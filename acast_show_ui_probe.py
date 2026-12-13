@@ -19,6 +19,19 @@ def main():
             page = context.new_page()
             page.goto("https://open.acast.com/", wait_until="domcontentloaded", timeout=60000)
             page.wait_for_timeout(5000)
+            print("ACCOUNT_PAGE:", page.title(), page.url)
+            anchors = page.locator('a[href*="/shows/"]')
+            existing = []
+            for i in range(min(anchors.count(), 300)):
+                a = anchors.nth(i)
+                try:
+                    existing.append({
+                        "title": (a.inner_text() or "").strip(),
+                        "href": a.get_attribute("href") or ""
+                    })
+                except Exception:
+                    continue
+            print("EXISTING_SHOW_LINKS:", json.dumps(existing, ensure_ascii=False))
             new_show = page.get_by_text("New show", exact=True)
             if not new_show.count():
                 new_show = page.get_by_role("button", name="New show")
