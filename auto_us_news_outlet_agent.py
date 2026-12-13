@@ -407,7 +407,7 @@ def rss_has_media(feed_url):
 
 def probe_archive(url):
     opts = {"quiet": True, "no_warnings": True, "ignoreerrors": True, "skip_download": True,
-            "extract_flat": False, "socket_timeout": 15, "retries": 1, "extractor_retries": 1, "playlistend": 5}
+            "extract_flat": False, "socket_timeout": 10, "retries": 1, "extractor_retries": 1, "playlistend": 5}
     try:
         with YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -422,9 +422,11 @@ def detect_source(homepage, candidate):
     for feed in homepage.get("feeds", [])[:10]:
         if rss_has_media(feed) >= 2:
             return {"type": "rss_media", "url": feed}
-    pages = list(homepage.get("videos", [])) + candidate.get("article_urls", [])[:6]
+    # Probe only a small number of official archive links. A publisher with
+    # no recurring public archive is skipped quickly rather than slowing the scan.
+    pages = list(homepage.get("videos", []))[:3] + candidate.get("article_urls", [])[:2]
     checked = set()
-    for page in pages[:12]:
+    for page in pages[:5]:
         if page in checked:
             continue
         checked.add(page)
