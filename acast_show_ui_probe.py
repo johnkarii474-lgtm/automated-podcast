@@ -194,6 +194,29 @@ def main():
                     except Exception as exc:
                         user_management_views.append({"url": url, "error": type(exc).__name__})
                 print("ACAST_USER_MANAGEMENT_VIEWS:", json.dumps(user_management_views, ensure_ascii=False)[:14000])
+                try:
+                    page.goto(
+                        f"https://user-management.acast.com/shows/{SHOW_ID}",
+                        wait_until="domcontentloaded",
+                        timeout=60000,
+                    )
+                    page.wait_for_timeout(2500)
+                    controls = page.evaluate("""() => ({
+                      body: (document.body?.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 2500),
+                      buttons: [...document.querySelectorAll('button,[role="button"]')].map((b, i) => ({
+                        i,
+                        text: (b.innerText || b.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
+                        aria: b.getAttribute('aria-label'),
+                        title: b.getAttribute('title'),
+                        testid: b.getAttribute('data-testid'),
+                        disabled: !!b.disabled
+                      })).slice(0, 100),
+                      dialogs: [...document.querySelectorAll('[role="dialog"]')].map(d => (d.innerText || '').slice(0, 1000))
+                    })""")
+                    print("ACAST_SHOW_USER_MANAGEMENT_CONTROLS:", json.dumps(controls, ensure_ascii=False)[:10000])
+                except Exception as exc:
+                    print("ACAST_SHOW_USER_MANAGEMENT_CONTROLS_ERROR:", type(exc).__name__)
+
                 print("CONFIRMED_ACCOUNT_EMAIL_WAS_NOT_EMITTED:", mask_email(CONFIRMED_ACCOUNT_EMAIL))
                 print("ACAST_SESSION_AND_ACCESS_AUDIT_COMPLETE")
                 context.close()
