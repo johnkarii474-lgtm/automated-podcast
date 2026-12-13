@@ -81,6 +81,7 @@ def permitted(row):
     return (
         row.get("authorized") is True
         and row.get("allow_audio_republication") is True
+        and row.get("us_based_confirmed") is True
         and bool(reference)
         and ("download" in scope or "audio" in scope or "republish" in scope)
     )
