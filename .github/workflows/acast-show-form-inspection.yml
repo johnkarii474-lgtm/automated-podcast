@@ -1,6 +1,11 @@
 name: Acast New Show Form Inspection
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "acast_show_ui_probe.py"
+      - ".github/workflows/acast-show-form-inspection.yml"
   workflow_dispatch:
 
 permissions:
