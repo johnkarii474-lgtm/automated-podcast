@@ -387,8 +387,9 @@ def create_acast_show(row, category):
                 print("Acast did not expose a recognisable show-summary field; continuing with the independent show title and required fields.")
 
 
-            # Acast's new-show checklist includes categories. Target its actual
-            # placeholder first, then choose a broad matching Apple Podcasts category.
+            # Select the exact Acast form controls. Acast's category and
+            # language are required, and text-placeholder clicks did not persist
+            # selections in the earlier live test.
             fallback = {
                 "news": "News", "politics": "News", "business": "Business",
                 "finance": "Business", "sports": "Sports", "technology": "Technology",
@@ -398,34 +399,64 @@ def create_acast_show(row, category):
                 "lifestyle": "Leisure",
             }
             mapped = fallback.get(category.lower(), "News")
-            category_prompt = page.get_by_text(
-                re.compile(r"Select up to three categories|Add categories|Add category", re.I)
-            ).first
-            if category_prompt.count() and category_prompt.is_visible():
-                category_prompt.click()
-                page.wait_for_timeout(500)
-                option = page.get_by_text(re.compile(rf"^{re.escape(mapped)}$", re.I)).last
-                if option.count() and option.is_visible():
-                    option.click()
-                    print("Selected Acast show category:", mapped)
-                else:
-                    print("Acast category option not found:", mapped,
-                          "| visible category text:", page.locator("body").inner_text()[-1000:])
-            else:
-                print("Acast category selector placeholder was not recognised.")
 
-            # Set English when Acast exposes a language selector; this also
-            # avoids leaving a required first-step field blank.
-            language_prompt = page.get_by_text(re.compile(r"^Select language$", re.I)).first
-            if language_prompt.count() and language_prompt.is_visible():
-                language_prompt.click()
-                page.wait_for_timeout(400)
-                english_option = page.get_by_text(re.compile(r"^English$", re.I)).last
-                if english_option.count() and english_option.is_visible():
-                    english_option.click()
-                    print("Selected Acast show language: English")
-                else:
-                    print("Acast language selector opened but English was not visible.")
+            # The Acast show RSS alias is required by the form; keep it unique
+            # and stable for this publisher.
+            alias = page.locator('input[data-testid="alias-input"]')
+            if alias.count() and alias.first.is_visible():
+                alias.first.fill(slugify(row["publisher"])[:48])
+                print("Filled Acast show RSS alias for:", row["publisher"])
+
+            category_input = page.locator(".ant-tree-select input[role='combobox']")
+            if not category_input.count():
+                raise RuntimeError("Acast category selector was not found.")
+            category_input.first.fill(mapped)
+            page.wait_for_timeout(700)
+            category_option = page.get_by_text(mapped, exact=True).last
+            if not category_option.count() or not category_option.is_visible():
+                raise RuntimeError(
+                    "Acast category option was not visible after searching for "
+                    + mapped + ". Visible form text: " + page.locator("body").inner_text()[-1200:]
+                )
+            category_option.click()
+            page.wait_for_timeout(350)
+            selected_category_text = page.locator(".ant-tree-select").first.inner_text()
+            if mapped.lower() not in selected_category_text.lower():
+                raise RuntimeError(
+                    "Acast category selection did not persist. Selector text: "
+                    + selected_category_text[:500]
+                )
+            print("Selected Acast show category:", mapped)
+
+            language_input = page.locator("#lang")
+            if not language_input.count():
+                raise RuntimeError("Acast language selector was not found.")
+            language_parent = language_input.locator("xpath=../..")
+            language_parent.click()
+            page.wait_for_timeout(350)
+            language_input.fill("English")
+            page.wait_for_timeout(700)
+            english_option = page.get_by_text("English", exact=True).last
+            if not english_option.count() or not english_option.is_visible():
+                raise RuntimeError(
+                    "Acast English language option was not visible. Selector text: "
+                    + language_parent.inner_text()[:500]
+                )
+            english_option.click()
+            page.wait_for_timeout(350)
+            selected_language_text = language_parent.inner_text()
+            if "english" not in selected_language_text.lower():
+                raise RuntimeError(
+                    "Acast language selection did not persist. Selector text: "
+                    + selected_language_text[:500]
+                )
+            print("Selected Acast show language: English")
+            # Explicitly refill the title and summary through Acast's exact DOM
+            # selectors to avoid mismatches from generic label matching.
+            page.locator("#title").fill(title)
+            description = page.locator(".ql-editor[contenteditable='true']")
+            if description.count():
+                description.first.fill(summary)
 
             file_input = page.locator("input[type=file]")
             if file_input.count():
