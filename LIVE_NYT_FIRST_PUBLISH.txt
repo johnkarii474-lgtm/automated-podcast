@@ -9,3 +9,5 @@ User-approved one-time live operation, 2026-12-13:
 Retry authorized after correcting the Acast settings Save selector. Keep the same one-time safeguards.
 
 Retry 3: use the direct visible-button click implementation verified in the latest main commit.
+
+Retry 4: use the real Playwright Save-button click with Acast response verification.
