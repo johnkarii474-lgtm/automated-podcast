@@ -910,15 +910,32 @@ def load_feed_items(feed_url):
     return parse_feed_document(raw)
 
 
-def publish_one(row):
+def publish_one(row, registry_data=None):
     if not permitted(row) or row.get("enabled", True) is not True:
         print("SKIP: publisher is not marked as user-approved and enabled:", row.get("publisher"))
         return
     show_url = clean(row.get("acast_show_url"))
     if not show_url:
-        print("SKIP: no Acast show URL; onboarding runs only for discovered low-presence outlets:", row.get("publisher"))
+        print("SKIP: no Acast show URL; onboarding has not verified a show for:", row.get("publisher"))
         return
-    feed_url, entries = discover_official_feed(row)
+    try:
+        feed_url, entries = discover_official_feed(row)
+    except Exception as exc:
+        # A created show can exist before its official public feed is available.
+        # Treat this as a waiting state, not a failed publishing run, and never
+        # substitute scraping or third-party mirrors.
+        print("WAITING_FOR_OFFICIAL_FEED:", row.get("publisher"), "|", clean(exc),
+              "| no episode uploaded.")
+        row["onboarding_status"] = "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED"
+        if registry_data is not None:
+            write_registry(registry_data)
+        return
+    if not row.get("official_feed_url"):
+        row["official_feed_url"] = feed_url
+        row["onboarding_status"] = "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE"
+        if registry_data is not None:
+            write_registry(registry_data)
+        print("Saved newly discovered official feed:", row.get("publisher"), feed_url)
     slug = publisher_slug(row)
     data_dir = DATA_DIR / slug
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -1042,14 +1059,14 @@ def list_publishers():
 
 
 def publish_slug(slug):
-    _, rows = read_registry()
+    data, rows = read_registry()
     matches = [row for row in rows if publisher_slug(row) == slug]
     if slug == "__none__":
-        print("No user-approved publishers with a saved Acast show and official feed are registered; nothing to publish.")
+        print("No user-approved publisher has a verified Acast show; nothing to publish.")
         return
     if not matches:
         raise RuntimeError("Publisher slug is not present in publisher_permissions.json.")
-    publish_one(matches[0])
+    publish_one(matches[0], registry_data=data)
 
 
 def main():
