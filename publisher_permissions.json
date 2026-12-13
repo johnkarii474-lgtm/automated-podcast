@@ -20,7 +20,8 @@
     "official_feed_url": "",
     "acast_show_url": "",
     "acast_title": "Example US Publisher Audio Briefing",
-    "acast_summary": "Audio updates from Example US Publisher, republished with permission."
+    "acast_summary": "Audio updates from Example US Publisher, republished with permission.",
+    "us_based_confirmed": true
   },
   "publishers": []
 }
