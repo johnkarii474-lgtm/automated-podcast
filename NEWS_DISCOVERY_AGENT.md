@@ -44,15 +44,17 @@ Acast's dashboard supports creating a new show from the New show flow with title
 
 ## Permission gate — required
 
-The agent does not infer permission from discovery, a publisher appearing in Google News, or an Acast account secret. A publisher is eligible only if its registry entry includes all of:
+The agent does not infer permission from discovery, a publisher appearing in Google News, or an Acast account secret. The agent can create a clearly labelled, empty independent Acast show for a low-podcast-presence outlet after its US base is confirmed. Creating an empty show does not authorize copying its work. The show's name and description state that it is independent and not affiliated with the publisher; it does not use the publisher's logo.
+
+The publishing gate remains separate and strict. An outlet can receive episodes only after the user updates its registry record with all of:
 - authorized: true
 - allow_audio_republication: true
 - permission_reference: a non-empty reference to the written permission on file
-- permission_scope: describes permission to download, convert to audio, and republish on Acast
+- permission_scope: explicitly covers downloading, audio conversion, and republication on Acast
 - domains: the official publisher domain(s)
-- us_based_confirmed: true, after checking the publisher is US-based
+- us_based_confirmed: true
 
-No show is created and no media is downloaded or published for an outlet without these values. Add an outlet only after its written permission covers the exact use. For a publisher that has not granted permission, leave it out until permission is obtained.
+Until those fields are set, the newly created Acast show stays empty and the multi-publisher publisher matrix excludes it. If permission is unavailable, request it first; do not publish first and seek permission afterwards.
 
 Example registry entry (replace the example values; do not copy it as an actual approval without written permission):
 
@@ -84,6 +86,6 @@ The existing ACAST_EMAIL and ACAST_PASSWORD may remain for the other workflows. 
 ## Useful workflows
 
 - US Niche News Discovery Agent — daily discovery report.
-- Multi-publisher Acast Autopilot — show onboarding for registry-approved candidates and 30-minute episode publishing.
+- Multi-publisher Acast Autopilot — every 30 minutes, creates empty independent shows for confirmed-US low-presence candidates, and publishes episodes only for outlets whose written permission has been recorded.
 
 Manual dispatch of the autopilot defaults to dry-run. Scheduled runs perform live show onboarding and publishing for registry-approved publishers.
