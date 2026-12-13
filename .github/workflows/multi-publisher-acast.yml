@@ -68,7 +68,7 @@ jobs:
       - name: Create or reconcile one Cron-job.org trigger per verified show
         env:
           CRONJOB_API_KEY: ${{ secrets.CRONJOB_API_KEY }}
-          GITHUB_DISPATCH_TOKEN: ${{ secrets.GITHUB_DISPATCH_TOKEN }}
+          ACTIONS_DISPATCH_TOKEN: ${{ secrets.ACTIONS_DISPATCH_TOKEN }}
         run: python cron_job_manager.py sync
       - name: Commit publisher feeds, show URLs and cron job IDs
         run: |
