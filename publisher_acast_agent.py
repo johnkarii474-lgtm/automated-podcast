@@ -32,6 +32,13 @@ OUT = ROOT / "output" / "acast"
 USER_AGENT = "Mozilla/5.0 (compatible; USPublisherAcastAgent/1.0)"
 ACAST_HOME = os.getenv("ACAST_DASHBOARD_URL", "https://open.acast.com/")
 ENCODING_TIMEOUT = "1800"
+US_CONFIRMED_DOMAINS = {
+    "tapinto.net", "arlnow.com", "oilcity.news", "lostcoastoutpost.com",
+    "boisedev.com", "ffxnow.com", "lawrencekstimes.com", "universalhub.com",
+    "edhat.com", "muddyrivernews.com", "richlandsource.com",
+    "greaterlongisland.com", "statecollege.com", "columbusunderground.com",
+    "roughdraftatlanta.com", "usnews.com",
+}
 
 
 def clean(value):
@@ -299,11 +306,11 @@ def create_acast_show(row, category):
     if not state:
         raise RuntimeError("Acast show creation requires ACAST_STORAGE_STATE in GitHub Secrets. Refresh the session through a normal browser login; no login challenge is bypassed.")
 
-    title = clean(row.get("acast_title") or f"{row['publisher']} Audio Briefing")
+    title = clean(row.get("acast_title") or f"Independent {row['publisher']} Audio Briefing")
     summary = clean(row.get("acast_summary") or (
-        f"Audio updates and reporting from {row['publisher']}. "
-        "Published with permission from the relevant rights holder. "
-        "This independently managed podcast is not an official publisher channel unless separately stated."
+        f"An independently managed audio briefing covering publicly available reporting from {row['publisher']}. "
+        f"This show is not affiliated with, endorsed by, or operated by {row['publisher']}. "
+        "No source material is republished here unless and until separate written permission is confirmed."
     ))
     category = clean(category or row.get("category") or "News")
     state_path = OUT / "onboarding_storage_state.json"
@@ -355,8 +362,8 @@ def create_acast_show(row, category):
 
             title_filled = fill_matching_field(page, [r"title", r"show.?name", r"podcast.?name"], title, exclude=("email", "username"))
             summary_filled = fill_matching_field(page, [r"summary", r"description"], summary)
-            fill_matching_field(page, [r"copyright"], "Copyright remains with the respective rights holders; audio republished with permission.")
-            fill_matching_field(page, [r"author"], row["publisher"])
+            fill_matching_field(page, [r"copyright"], "Copyright remains with the respective rights holders. Independent show; no affiliation or endorsement implied.")
+            fill_matching_field(page, [r"author"], "Independent audio publisher")
             if not title_filled:
                 raise RuntimeError("Acast show form did not expose a recognisable title field; refusing to submit an incomplete show.")
             if not summary_filled:
@@ -426,38 +433,104 @@ def onboard():
         return
     report = json.loads(DISCOVERY.read_text(encoding="utf-8"))
     changed = False
+    by_domain = {}
     for row in rows:
-        if not permitted(row) or row.get("enabled", True) is not True:
+        domains = row.get("domains", [])
+        if isinstance(domains, str):
+            domains = [domains]
+        for value in domains:
+            registered = host(value)
+            if registered:
+                by_domain[registered] = row
+
+    # Create clearly labelled, empty independent shows for verified US outlets.
+    # Copyright permission is a separate gate: no source media is downloaded or
+    # published until the owner manually records the required written permission.
+    for candidate in report.get("candidates", []):
+        if candidate.get("podcast_presence") != "LOW":
             continue
-        candidate = find_discovery_candidate(row, report)
-        if not candidate or candidate.get("podcast_presence") != "LOW":
+        domain = host(candidate.get("domain", ""))
+        publisher = clean(candidate.get("publisher"))
+        if not domain or not publisher:
             continue
+
+        row = by_domain.get(domain)
+        us_confirmed = (
+            candidate.get("us_origin_status") == "US_BASED_DOMAIN_SUFFIX_SIGNAL"
+            or domain in US_CONFIRMED_DOMAINS
+        )
+        if row is None:
+            niche = (candidate.get("niches") or ["News"])[0]
+            row = {
+                "publisher": publisher,
+                "domains": [domain],
+                "category": niche,
+                "us_based_confirmed": bool(us_confirmed),
+                "authorized": False,
+                "allow_audio_republication": False,
+                "permission_reference": "",
+                "permission_scope": "",
+                "enabled": True,
+                "onboarding_status": "PENDING_PERMISSION",
+                "official_feed_url": "",
+                "acast_show_url": "",
+                "acast_title": f"Independent {publisher} Audio Briefing",
+                "acast_summary": (
+                    f"An independent audio briefing about reporting from {publisher}. "
+                    f"Not affiliated with, endorsed by, or operated by {publisher}. "
+                    "No publisher material is republished unless written permission is confirmed."
+                ),
+                "discovery_type": candidate.get("discovery_type", ""),
+                "discovered_at": datetime.now(timezone.utc).isoformat(),
+            }
+            rows.append(row)
+            by_domain[domain] = row
+            changed = True
+            print("Added publisher to review register:", publisher, "|", domain)
+
+        if not us_confirmed and row.get("us_based_confirmed") is not True:
+            row["onboarding_status"] = "PENDING_US_HEADQUARTERS_CHECK"
+            print("SHOW NOT CREATED: US headquarters not confirmed:", publisher, domain)
+            changed = True
+            continue
+        row["us_based_confirmed"] = True
+
+        if row.get("acast_show_url"):
+            if not permitted(row):
+                row["onboarding_status"] = "SHOW_CREATED_PENDING_PERMISSION"
+                print("Existing independent show pending permission:", publisher, row["acast_show_url"])
+            continue
+
         try:
             feed_url, _ = discover_official_feed(row)
+            if not row.get("official_feed_url"):
+                row["official_feed_url"] = feed_url
+                changed = True
         except Exception as exc:
-            print("ONBOARD SKIP:", row.get("publisher"), "|", clean(exc))
-            continue
-        if not row.get("official_feed_url"):
-            row["official_feed_url"] = feed_url
+            print("OFFICIAL FEED NOT READY:", publisher, "|", clean(exc))
+            row["onboarding_status"] = "SHOW_PENDING_OFFICIAL_FEED"
             changed = True
-        if row.get("acast_show_url"):
-            print("Existing Acast show configured:", row.get("publisher"), row.get("acast_show_url"))
             continue
+
         if os.getenv("ACAST_DRY_RUN", "false").lower() in ("1", "true", "yes"):
-            print("DRY RUN: would create Acast show for", row.get("publisher"))
+            print("DRY RUN: would create an empty independent show for", publisher)
             continue
+
         category = row.get("category") or (candidate.get("niches") or ["News"])[0]
         show_url = create_acast_show(row, category)
         row["acast_show_url"] = show_url
         row["acast_created_at"] = datetime.now(timezone.utc).isoformat()
-        row["acast_title"] = clean(row.get("acast_title") or f"{row['publisher']} Audio Briefing")
+        row["acast_title"] = clean(row.get("acast_title") or f"Independent {publisher} Audio Briefing")
         row["acast_category"] = category
+        row["onboarding_status"] = "SHOW_CREATED_PENDING_PERMISSION"
         changed = True
+        print("EMPTY SHOW CREATED; content publishing remains disabled pending permission:", publisher)
+
     if changed:
         write_registry(data)
-        print("Updated publisher_permissions.json with discovered feed/show details.")
+        print("Saved discoveries and show URLs to publisher_permissions.json.")
     else:
-        print("No approved low-podcast-presence candidates require Acast onboarding.")
+        print("No new verified-US low-podcast-presence shows require onboarding.")
 
 
 def load_feed_items(feed_url):
