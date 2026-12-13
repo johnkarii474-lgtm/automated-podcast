@@ -112,7 +112,8 @@ def main():
             option_html = page.locator('[role="option"]').evaluate_all("(els) => els.map(el => ({text:el.innerText, html:el.outerHTML.slice(0,700), rect:(() => {const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})(), display:getComputedStyle(el).display, visibility:getComputedStyle(el).visibility}))")
             print("ALL_OPTION_DOM:", json.dumps(option_html, ensure_ascii=False))
             print("LANG_SELECTOR_HTML:", language.locator("xpath=../..").evaluate("(el) => el.outerHTML.slice(0,2400)"))
-            print("LANGUAGE_SELECTED_TEXT:", language.locator("xpath=../..").inner_text())            page.wait_for_timeout(1000)
+            print("LANGUAGE_SELECTED_TEXT:", language.locator("xpath=../..").inner_text())
+            page.wait_for_timeout(1000)
             create = page.locator("button").filter(has_text=__import__("re").compile("Create my new show", __import__("re").I)).last
             print("FORM_CREATE_BUTTON_COUNT:", create.count())
             if create.count():
