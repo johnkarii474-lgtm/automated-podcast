@@ -12,9 +12,12 @@ def clean(value, limit=2400):
 
 def main():
     state = os.getenv("ACAST_STORAGE_STATE", "").strip()
-    target = os.getenv("ACAST_SHOW_URL", "").strip()
+    registry = json.loads(Path("publisher_permissions.json").read_text(encoding="utf-8"))
+    nytimes = next((row for row in registry.get("publishers", [])
+                    if row.get("publisher") == "The New York Times"), None)
+    target = str((nytimes or {}).get("acast_show_url", "")).strip()
     if not state or not target:
-        raise RuntimeError("ACAST_STORAGE_STATE and ACAST_SHOW_URL are required.")
+        raise RuntimeError("Acast session or verified New York Times show URL is missing.")
 
     temp = Path("output/acast-show-probe")
     temp.mkdir(parents=True, exist_ok=True)
