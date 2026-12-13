@@ -1,0 +1,185 @@
+name: Multi-publisher Acast Autopilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview publisher onboarding and uploads without creating shows or publishing"
+        required: true
+        type: boolean
+        default: true
+  schedule:
+    - cron: "0,30 * * * *"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: multi-publisher-acast-autopilot
+  cancel-in-progress: false
+
+jobs:
+  onboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements-acast.txt
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Validate automation scripts
+        run: |
+          python -m py_compile news_discovery_agent.py publisher_acast_agent.py acast_video_publisher.py
+      - name: Create Acast shows for newly discovered, explicitly authorized publishers
+        env:
+          ACAST_EMAIL: \${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: \${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: \${{ secrets.ACAST_STORAGE_STATE }}
+          ACAST_DRY_RUN: \${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: python publisher_acast_agent.py onboard
+      - name: Commit discovered official feeds and newly created show URLs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publisher_permissions.json
+          if git diff --cached --quiet; then
+            echo "No publisher onboarding metadata changed."
+            exit 0
+          fi
+          git commit -m "Record approved publisher Acast onboarding"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "Publisher onboarding metadata saved."
+              exit 0
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not push publisher onboarding metadata after five attempts."
+          exit 1
+
+  matrix:
+    needs: onboard
+    runs-on: ubuntu-latest
+    outputs:
+      publishers: \${{ steps.set-matrix.outputs.publishers }}
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build matrix from authorized, onboarded publishers
+        id: set-matrix
+        run: |
+          echo "publishers=$(python publisher_acast_agent.py matrix)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: matrix
+    if: \${{ needs.matrix.outputs.publishers != '' && needs.matrix.outputs.publishers != '{"include":[]}' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: \${{ fromJSON(needs.matrix.outputs.publishers) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements-acast.txt
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Publish one newest eligible item for this publisher
+        env:
+          ACAST_EMAIL: \${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: \${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: \${{ secrets.ACAST_STORAGE_STATE }}
+          ACAST_DRY_RUN: \${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+          ACAST_AUDIO_ENCODING_TIMEOUT_SECONDS: "1800"
+        run: python publisher_acast_agent.py publish --slug "\${{ matrix.slug }}"
+      - name: Commit this publisher's confirmed duplicate history
+        if: success()
+        env:
+          PUBLISHER_SLUG: \${{ matrix.slug }}
+        run: |
+          set -euo pipefail
+          HISTORY="publisher_data/\${PUBLISHER_SLUG}/history.json"
+          if [[ ! -f "$HISTORY" ]]; then
+            echo "No history file was created; nothing to commit."
+            exit 0
+          fi
+          cp "$HISTORY" "$RUNNER_TEMP/generated-history.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p "publisher_data/\${PUBLISHER_SLUG}"
+            python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          target = Path("publisher_data") / os.environ["PUBLISHER_SLUG"] / "history.json"
+          generated = Path(os.environ["RUNNER_TEMP"]) / "generated-history.json"
+          remote = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
+          fresh = json.loads(generated.read_text(encoding="utf-8"))
+          remote["video_ids"] = list(dict.fromkeys(
+              str(value) for value in remote.get("video_ids", []) + fresh.get("video_ids", [])
+          ))
+          if fresh.get("last_published"):
+              remote["last_published"] = fresh["last_published"]
+          target.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+            git add "$HISTORY"
+            if git diff --cached --quiet; then
+              echo "Publisher history is already current."
+              exit 0
+            fi
+            git commit -m "Record confirmed Acast publication for \${PUBLISHER_SLUG}"
+            if git push origin HEAD:main; then
+              echo "Confirmed publisher history committed."
+              exit 0
+            fi
+          done
+          echo "Could not commit publisher history after five attempts."
+          exit 1
+      - name: Upload redacted Acast diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publisher-acast-diagnostics-\${{ matrix.slug }}-\${{ github.run_number }}
+          path: output/acast/diagnostics/
+          retention-days: 3
+          if-no-files-found: ignore
