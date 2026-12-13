@@ -124,7 +124,7 @@ def parse_feed_document(raw, base_url=""):
         mime = node.attrib.get("type", "").lower()
         return (
             mime.startswith("audio/") or mime.startswith("video/")
-            or bool(re.search(r"\\.(mp3|m4a|aac|wav|ogg|mp4|m4v|mov|webm|m3u8)(?:[?#]|$)", url, re.I))
+            or bool(re.search(r"\.(mp3|m4a|aac|wav|ogg|mp4|m4v|mov|webm|m3u8)(?:[?#]|$)", url, re.I))
         )
     entries = [node for node in root.iter() if lname(node.tag) in ("item", "entry")]
     result = []
