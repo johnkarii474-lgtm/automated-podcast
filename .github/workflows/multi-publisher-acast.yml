@@ -11,6 +11,7 @@ on:
       - acast_video_publisher.py
       - .github/workflows/multi-publisher-acast.yml
       - .github/workflows/publisher-cron.yml
+      - LIVE_ACAST_TEST.txt
   workflow_dispatch:
     inputs:
       dry_run:
@@ -60,7 +61,7 @@ jobs:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
-          ACAST_DRY_RUN: ${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.dry_run) }}
+          ACAST_DRY_RUN: ${{ !(github.event_name == 'schedule' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[LIVE ACAST TEST]')) || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) }}
           MAX_SHOW_CREATION_PER_RUN: "1"
           MAX_SHOW_ATTEMPTS_PER_RUN: "1"
         run: python publisher_acast_agent.py onboard
