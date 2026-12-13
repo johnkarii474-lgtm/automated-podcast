@@ -204,8 +204,7 @@
       "acast_category": "news",
       "cron_job_status": "WAITING_FOR_REQUIRED_GITHUB_SECRETS",
       "cron_job_missing_secrets": [
-        "CRONJOB_API_KEY",
-        "GITHUB_DISPATCH_TOKEN"
+        "ACTIONS_DISPATCH_TOKEN"
       ],
       "last_show_settings_verified_at": "2026-12-13T06:33:46.121054+00:00"
     },
