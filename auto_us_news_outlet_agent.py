@@ -552,15 +552,20 @@ def create_show(publisher, domain, niche, slug_value):
                 else:
                     raise RuntimeError("Acast English language option was not found.")
 
-            # Keywords are optional. Do not press Enter in the keyword input:
-            # Acast may treat Enter as the form's default submit action.
+            # Keywords are optional. Do not send Enter to this field because
+            # Acast may treat it as the form's default submit action.
             page.wait_for_timeout(500)
-            create_button = page.get_by_role("button", name=re.compile("^Create my new show$", re.I))
-            if not create_button.count() or not create_button.first.is_visible():
-                diag = ROOT / "output" / "auto-outlet-discovery"
-                diag.mkdir(parents=True, exist_ok=True)
+            create_button = page.locator("button").filter(
+                has_text=re.compile("Create my new show", re.I)
+            ).last
+            if not create_button.count():
+                create_button = page.get_by_text("Create my new show", exact=True).last
+
+            form_diag = ROOT / "output" / "auto-outlet-discovery"
+            form_diag.mkdir(parents=True, exist_ok=True)
+            if not create_button.count() or not create_button.is_visible():
                 try:
-                    page.screenshot(path=str(diag / "acast-create-form-missing-button.png"), full_page=True)
+                    page.screenshot(path=str(form_diag / "acast-create-form-missing-button.png"), full_page=True)
                 except Exception:
                     pass
                 form_state = {
@@ -569,16 +574,14 @@ def create_show(publisher, domain, niche, slug_value):
                     "text": page.locator("body").inner_text()[:5000],
                     "buttons": page.locator("button").all_inner_texts()[:80],
                     "inputs": page.locator("input").evaluate_all(
-                        "els => els.map(x => ({id:x.id,placeholder:x.placeholder,value:x.value,disabled:x.disabled}))"
+                        "els => els.map(x => ({id:x.id,placeholder:x.placeholder,disabled:x.disabled}))"
                     ),
                 }
-                save_json(diag / "acast-create-form-state.json", form_state)
-                raise RuntimeError("Acast create button was not visible after filling required fields. See discovery diagnostics.")
-            if not create_button.first.is_enabled():
-                diag = ROOT / "output" / "auto-outlet-discovery"
-                diag.mkdir(parents=True, exist_ok=True)
+                save_json(form_diag / "acast-create-form-state.json", form_state)
+                raise RuntimeError("Acast Create my new show control was not visible. See discovery diagnostics.")
+            if not create_button.is_enabled():
                 try:
-                    page.screenshot(path=str(diag / "acast-create-form-disabled.png"), full_page=True)
+                    page.screenshot(path=str(form_diag / "acast-create-form-disabled.png"), full_page=True)
                 except Exception:
                     pass
                 form_state = {
@@ -587,9 +590,10 @@ def create_show(publisher, domain, niche, slug_value):
                     "text": page.locator("body").inner_text()[:5000],
                     "buttons": page.locator("button").all_inner_texts()[:80],
                 }
-                save_json(diag / "acast-create-form-state.json", form_state)
-                raise RuntimeError("Acast Create my new show button is disabled. See discovery diagnostics.")
-            create_button.first.click(timeout=20000)
+                save_json(form_diag / "acast-create-form-state.json", form_state)
+                raise RuntimeError("Acast Create my new show control is disabled. See discovery diagnostics.")
+            create_button.scroll_into_view_if_needed()
+            create_button.click(timeout=20000)
             page.wait_for_timeout(6000)
             show_url = ""
             match = re.search(r"/networks/([^/?#]+)/shows/([^/?#]+)", page.url)
