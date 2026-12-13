@@ -98,15 +98,18 @@ def rename_existing_show(row):
                 if current_summary != NEW_SUMMARY:
                     summary.first.fill(NEW_SUMMARY)
 
-                # Use the rendered button text rather than the accessibility tree;
-                # Acast exposes this control as a visible button in this settings UI.
-                save = page.locator("button:visible").filter(has_text=re.compile(r"^\\s*Save\\s*$", re.I))
-                if not save.count():
-                    labels = page.locator("button:visible").evaluate_all(
-                        "els => els.map(b => (b.innerText || b.getAttribute('aria-label') || '').trim()).filter(Boolean)"
-                    )
-                    raise RuntimeError("Acast settings Save button was not found. Visible button labels: " + json.dumps(labels[:60]))
-                save.last.click()
+                # Select the button by its exact visible text; the Acast page's
+                # accessible-role lookup does not expose this control consistently.
+                button_labels = page.locator("button:visible").evaluate_all(
+                    "els => els.map(b => (b.innerText || b.getAttribute('aria-label') || '').trim())"
+                )
+                save_matches = [
+                    index for index, label in enumerate(button_labels)
+                    if label.strip().lower() == "save"
+                ]
+                if not save_matches:
+                    raise RuntimeError("Acast settings Save button was not found. Visible button labels: " + json.dumps(button_labels[:60]))
+                page.locator("button:visible").nth(save_matches[-1]).click()
                 page.wait_for_timeout(2500)
                 page.reload(wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(3500)
