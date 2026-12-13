@@ -149,8 +149,18 @@ def normalize_video_info(info, fallback_url=""):
         return None
 
     duration = info.get("duration")
-    if duration is not None and duration < 30:
-        return None
+    if duration is not None:
+        minimum_duration = 60 if PUBLISHER == "fox" else 30
+        try:
+            duration_seconds = float(duration)
+        except (TypeError, ValueError):
+            duration_seconds = None
+        if duration_seconds is not None and duration_seconds < minimum_duration:
+            print(
+                f"Skipping {LABEL} video shorter than {minimum_duration} seconds: "
+                f"{info.get('title', 'Untitled')} ({duration_seconds:.1f}s)."
+            )
+            return None
 
     return {
         "id": video_id or webpage,
