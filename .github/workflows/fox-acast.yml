@@ -76,7 +76,7 @@ jobs:
         run: python multi_source_acast_publisher.py publish
 
       - name: Commit only this show's published video history (retry-safe)
-        if: success() && steps.acast_publish.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-publishers-retry]')))
+        if: success() && (steps.acast_publish.outcome == 'success' || (steps.discover.outputs.new_video == 'false' && github.event_name == 'schedule')) && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-publishers-retry]')))
         env:
           HISTORY_FILE: ${{ env.HISTORY_FILE }}
         run: |
