@@ -103,6 +103,11 @@ jobs:
           remote["video_ids"] = list(dict.fromkeys(
               str(value) for value in remote_ids + saved_ids if str(value).strip()
           ))
+          remote_short = remote.get("skipped_short_ids", [])
+          saved_short = saved.get("skipped_short_ids", [])
+          remote["skipped_short_ids"] = list(dict.fromkeys(
+              str(value) for value in remote_short + saved_short if str(value).strip()
+          ))
           target.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
 
