@@ -968,8 +968,12 @@ def publish_one(row, registry_data=None):
     domain = host((domains or [feed_url])[0])
     valid = []
     for item in entries:
-        item_id = item["id"] or item["url"]
-        if item_id in seen:
+        item_id = str(item["id"] or item["url"])
+        # This publisher stores a namespaced SHA-256 key after publication.
+        # Compare both the raw feed ID and that stored key so the same newest
+        # RSS episode is not selected on every 30-minute run.
+        history_id = hashlib.sha256((slug + "|" + item_id).encode("utf-8")).hexdigest()
+        if item_id in seen or history_id in seen:
             continue
         item_host = host(item["link"] or item["url"])
         media_host = host(item["url"])
