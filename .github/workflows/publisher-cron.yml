@@ -125,3 +125,12 @@ jobs:
           done
           echo "Could not commit publisher feed/history after five attempts."
           exit 1
+
+      - name: Upload redacted Acast failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publisher-acast-diagnostics-${{ inputs.publisher_slug }}-${{ github.run_number }}
+          path: output/acast/diagnostics/
+          retention-days: 3
+          if-no-files-found: warn
