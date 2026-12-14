@@ -1,4 +1,5 @@
 import hashlib
+import html
 import json
 import os
 import re
@@ -20,9 +21,14 @@ ABC_NEWS_VIDEO_FEED = "https://abcnews.go.com/video/itemfeed?id={video_id}"
 
 def load_history():
     if not HISTORY.exists():
-        return {"video_ids": []}
+        return {"video_ids": [], "skipped_short_ids": []}
     data = json.loads(HISTORY.read_text(encoding="utf-8"))
-    return {"video_ids": list(dict.fromkeys(data.get("video_ids", [])))}
+    return {
+        "video_ids": list(dict.fromkeys(str(value) for value in data.get("video_ids", []))),
+        "skipped_short_ids": list(dict.fromkeys(
+            str(value) for value in data.get("skipped_short_ids", [])
+        )),
+    }
 
 
 class ABCVideoPageParser(HTMLParser):
@@ -1036,6 +1042,8 @@ def repair_unavailable_episode_alias(page, metadata, title):
     unique_alias = title_slug[:60 - len(suffix)].rstrip("-") + suffix
 
     alias_field.first.fill(unique_alias)
+    alias_field.first.press("Tab")
+    page.wait_for_timeout(1000)
     alias_error = page.get_by_text("This alias is not available", exact=True)
     try:
         alias_error.wait_for(state="hidden", timeout=12000)
@@ -1055,11 +1063,63 @@ def repair_unavailable_episode_alias(page, metadata, title):
     return page
 
 
+def fill_episode_metadata(page, metadata, title):
+    """Fill the episode summary from the official feed before Acast validates publication."""
+    title_field = page.locator('input[placeholder="Episode Title"]')
+    if title_field.count() and title_field.first.is_visible():
+        current_title = title_field.first.input_value().strip()
+        if current_title != title:
+            title_field.first.fill(title)
+            title_field.first.press("Tab")
+
+    raw_summary = str(metadata.get("description") or metadata.get("summary") or "").strip()
+    summary = html.unescape(re.sub(r"<[^>]+>", " ", raw_summary))
+    summary = re.sub(r"\s+", " ", summary).strip()
+    if not summary:
+        publisher = str(metadata.get("publisher") or "the publisher").strip()
+        summary = f"Audio episode from {publisher}: {title}."
+    summary = summary[:3500]
+
+    fields = page.locator('textarea, [contenteditable="true"], [role="textbox"]')
+    for field in fields.all():
+        try:
+            if not field.is_visible() or not field.is_enabled():
+                continue
+            attrs = field.evaluate("""el => {
+                const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+                const parent = el.closest('.ant-form-item,.form-group,[data-field],label') || el.parentElement;
+                return {
+                    placeholder: clean(el.getAttribute('placeholder')),
+                    aria: clean(el.getAttribute('aria-label')),
+                    name: clean(el.getAttribute('name')),
+                    label: clean(parent ? (parent.innerText || parent.textContent) : '')
+                };
+            }""")
+            evidence = " ".join(str(value) for value in attrs.values()).lower()
+            if not re.search(r"\b(summary|description)\b", evidence):
+                continue
+            current = field.input_value() if field.evaluate("el => el.tagName.toLowerCase() === 'textarea'") else field.inner_text()
+            if not current.strip():
+                field.fill(summary)
+                field.press("Tab")
+                page.wait_for_timeout(500)
+                print("Filled the Acast episode Summary from the official feed metadata.")
+            else:
+                print("Acast episode Summary is already populated; leaving it unchanged.")
+            return True
+        except Exception as exc:
+            print(f"Could not populate the Acast episode Summary field: {exc}")
+    print("Acast episode Summary field was not exposed; continuing with Acast's own validation.")
+    return False
+
+
 def publish_now_and_verify(page, show_url, title, metadata):
     page = repair_unavailable_episode_alias(page, metadata, title)
     settings_text = page.locator("body").inner_text()
     if not re.search(r"Publish Date\s+Now", settings_text, re.I):
-        next_button = page.locator("button").filter(has_text=re.compile("Next: Publish Settings", re.I))
+        next_button = page.locator("button").filter(
+            has_text=re.compile(r"Next:\s*Publish Settings", re.I)
+        )
         if not next_button.count() or next_button.first.is_disabled():
             raise RuntimeError("Acast's Next: Publish Settings button is missing or disabled.")
         next_button.first.click()
@@ -1072,148 +1132,144 @@ def publish_now_and_verify(page, show_url, title, metadata):
             "Refusing to schedule the episode instead."
         )
 
-    button_state = page.evaluate("""() => {
-        const visible = el => {
-            const r = el.getBoundingClientRect();
-            const s = getComputedStyle(el);
-            return r.width > 0 && r.height > 0 &&
-                s.display !== 'none' && s.visibility !== 'hidden';
-        };
-        return [...document.querySelectorAll('button')].map((el, index) => ({
-            index,
-            text: (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim(),
-            disabled: !!el.disabled,
-            ariaDisabled: el.getAttribute('aria-disabled') || '',
-            visible: visible(el),
-            className: typeof el.className === 'string' ? el.className : ''
-        })).filter(item => item.visible && /^Publish$/i.test(item.text));
-    }""")
+    def visible_publish_buttons():
+        return page.evaluate("""() => {
+            const visible = el => {
+                const r = el.getBoundingClientRect();
+                const s = getComputedStyle(el);
+                return r.width > 0 && r.height > 0 &&
+                    s.display !== 'none' && s.visibility !== 'hidden';
+            };
+            return [...document.querySelectorAll('button')].map((el, index) => ({
+                index,
+                text: (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim(),
+                disabled: !!el.disabled,
+                ariaDisabled: el.getAttribute('aria-disabled') || '',
+                visible: visible(el),
+                className: typeof el.className === 'string' ? el.className : ''
+            })).filter(item => item.visible && /^Publish$/i.test(item.text));
+        }""")
+
+    button_state = visible_publish_buttons()
     enabled_candidates = [
         item for item in button_state
         if not item.get("disabled") and item.get("ariaDisabled", "").lower() != "true"
     ]
+
     if not enabled_candidates:
-        validation = {"publish_buttons": button_state}
         back_button = page.get_by_role(
             "button", name=re.compile(r"Back:\s*Episode details", re.I)
         )
-        if back_button.count() and not back_button.first.is_disabled():
-            back_button.first.click()
-            page.wait_for_timeout(1200)
-            details_text = page.locator("body").inner_text()
-
-            # Acast can reveal the unavailable auto-generated alias only after
-            # validating the Publish Settings step. Correct it on the details page,
-            # then re-enter Publish Settings and re-check the real Publish control.
-            if re.search(r"This alias is not available", details_text, re.I):
-                page = repair_unavailable_episode_alias(page, metadata, title)
-                next_button = page.get_by_role(
-                    "button", name=re.compile("Next: Publish Settings", re.I)
-                )
-                if not next_button.count() or next_button.first.is_disabled():
-                    raise RuntimeError(
-                        "The episode alias was corrected, but Acast would not reopen "
-                        "Publish Settings for the Fox episode."
-                    )
-                next_button.first.click()
-                page.wait_for_timeout(2500)
-                settings_text = page.locator("body").inner_text()
-                if not re.search(r"Publish Date\s+Now", settings_text, re.I):
-                    raise RuntimeError(
-                        "After correcting the episode alias, Acast no longer confirmed "
-                        "Publish Date Now. Refusing to publish on a different schedule."
-                    )
-                button_state = page.evaluate("""() => {
-                    const visible = el => {
-                        const r = el.getBoundingClientRect();
-                        const s = getComputedStyle(el);
-                        return r.width > 0 && r.height > 0 &&
-                            s.display !== 'none' && s.visibility !== 'hidden';
-                    };
-                    return [...document.querySelectorAll('button')].map((el, index) => ({
-                        index,
-                        text: (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim(),
-                        disabled: !!el.disabled,
-                        ariaDisabled: el.getAttribute('aria-disabled') || '',
-                        visible: visible(el),
-                        className: typeof el.className === 'string' ? el.className : ''
-                    })).filter(item => item.visible && /^Publish$/i.test(item.text));
-                }""")
-                enabled_candidates = [
-                    item for item in button_state
-                    if not item.get("disabled")
-                    and item.get("ariaDisabled", "").lower() != "true"
-                ]
-                if enabled_candidates:
-                    print("Acast accepted the corrected unique episode alias; Publish is now enabled.")
-
-            if not enabled_candidates:
-                validation["episode_details"] = page.evaluate("""() => {
-                    const clean = value => (value || '').replace(/\\s+/g, ' ').trim().slice(0, 500);
-                    const visible = el => {
-                        const r = el.getBoundingClientRect();
-                        const s = getComputedStyle(el);
-                        return r.width > 0 && r.height > 0 &&
-                            s.display !== 'none' && s.visibility !== 'hidden';
-                    };
-                    const fields = [...document.querySelectorAll('input,textarea,select,[contenteditable="true"]')]
-                        .filter(visible).map((el, index) => {
-                            const parent = el.closest('.ant-form-item,.form-group,[data-field],label') || el.parentElement;
-                            const label = parent ? clean(parent.innerText || parent.textContent) : '';
-                            return {
-                                index,
-                                tag: el.tagName.toLowerCase(),
-                                type: clean(el.getAttribute('type')),
-                                placeholder: clean(el.getAttribute('placeholder')),
-                                name: clean(el.getAttribute('name')),
-                                label: label.slice(0, 240),
-                                ariaInvalid: clean(el.getAttribute('aria-invalid')),
-                                required: !!el.required || el.getAttribute('aria-required') === 'true',
-                                disabled: !!el.disabled,
-                                valueLength: String(el.value || el.innerText || '').length,
-                                nativeValid: typeof el.checkValidity === 'function' ? el.checkValidity() : null,
-                                validationMessage: typeof el.validationMessage === 'string' ? clean(el.validationMessage) : ''
-                            };
-                        });
-                    const errors = [...document.querySelectorAll(
-                        '[role="alert"],.ant-form-item-explain-error,.ant-form-item-has-error,.error,.field-error'
-                    )].filter(visible).map(el => ({
-                        className: clean(typeof el.className === 'string' ? el.className : ''),
-                        text: clean(el.innerText || el.textContent)
-                    })).filter(x => x.text || x.className);
-                    return {
-                        pageText: clean(document.body ? document.body.innerText : '').slice(0, 8000),
-                        fields,
-                        errors
-                    };
-                }""")
-                diagnostics_dir = OUT / "diagnostics"
-                diagnostics_dir.mkdir(parents=True, exist_ok=True)
-                (diagnostics_dir / "publish_validation.json").write_text(
-                    json.dumps(validation, ensure_ascii=False, indent=2), encoding="utf-8"
-                )
-                page.screenshot(
-                    path=str(diagnostics_dir / "episode_details_validation.png"),
-                    full_page=True,
-                )
-                raise RuntimeError(
-                    "Acast's live Publish button is disabled. Captured the Episode details "
-                    "validation state in diagnostics; refusing to bypass the show validation. "
-                    f"Validation summary: {json.dumps(validation)[:6000]}"
-                )
-        else:
+        if not back_button.count() or back_button.first.is_disabled():
             raise RuntimeError(
-                "Acast's live Publish button is disabled and the Episode details back control "
-                "is unavailable. Refusing to bypass Acast validation."
+                "Acast's Publish control is disabled and the Episode details back control is unavailable. "
+                f"Visible Publish buttons: {json.dumps(button_state)}"
             )
-    page.locator("button").nth(enabled_candidates[-1]["index"]).click()
+
+        back_button.first.click()
+        page.wait_for_timeout(1500)
+        title_field = page.locator('input[placeholder="Episode Title"]')
+        try:
+            title_field.wait_for(state="visible", timeout=15000)
+        except Exception as exc:
+            raise RuntimeError(
+                "Acast did not return to Episode details after the disabled Publish control. "
+                f"Current page: {page.url}; visible text: {page.locator('body').inner_text()[:1800]}"
+            ) from exc
+
+        # Re-apply the real title and official-feed summary, then run Acast's
+        # validation again. This also handles aliases repaired on an earlier pass.
+        details_text = page.locator("body").inner_text()
+        if re.search(r"This alias is not available", details_text, re.I):
+            page = repair_unavailable_episode_alias(page, metadata, title)
+        fill_episode_metadata(page, metadata, title)
+        page.wait_for_timeout(1000)
+
+        details_snapshot = page.evaluate("""() => {
+            const visible = el => {
+                const r = el.getBoundingClientRect();
+                const s = getComputedStyle(el);
+                return r.width > 0 && r.height > 0 &&
+                    s.display !== 'none' && s.visibility !== 'hidden';
+            };
+            const clean = value => (value || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+            const fields = [...document.querySelectorAll('input,textarea,select,[contenteditable="true"],[role="textbox"]')]
+                .filter(visible).map(el => {
+                    const parent = el.closest('.ant-form-item,.form-group,[data-field],label') || el.parentElement;
+                    return {
+                        tag: el.tagName.toLowerCase(),
+                        type: clean(el.getAttribute('type')),
+                        placeholder: clean(el.getAttribute('placeholder')),
+                        name: clean(el.getAttribute('name')),
+                        label: clean(parent ? (parent.innerText || parent.textContent) : ''),
+                        valueLength: String(el.value || el.innerText || '').length,
+                        disabled: !!el.disabled,
+                        ariaInvalid: clean(el.getAttribute('aria-invalid'))
+                    };
+                });
+            const errors = [...document.querySelectorAll(
+                '[role="alert"],.ant-form-item-explain-error,.ant-form-item-has-error,.error,.field-error'
+            )].filter(visible).map(el => clean(el.innerText || el.textContent)).filter(Boolean);
+            return {pageText: clean(document.body ? document.body.innerText : '').slice(0, 5000), fields, errors};
+        }""")
+
+        next_button = page.get_by_role(
+            "button", name=re.compile(r"Next:\s*Publish Settings", re.I)
+        )
+        if not next_button.count() or next_button.first.is_disabled():
+            raise RuntimeError(
+                "Acast still disables Next: Publish Settings after episode metadata was checked. "
+                f"Episode details: {json.dumps(details_snapshot)}"
+            )
+        next_button.first.click()
+        page.wait_for_timeout(2500)
+        settings_text = page.locator("body").inner_text()
+        if not re.search(r"Publish Date\s+Now", settings_text, re.I):
+            raise RuntimeError(
+                "Acast did not return to Publish Settings with Publish Date Now after metadata validation. "
+                f"Page text: {settings_text[:1800]}"
+            )
+
+        # Always re-query the live DOM after returning to Publishing Settings.
+        # Never reuse the earlier disabled button state or click a disabled control.
+        button_state = visible_publish_buttons()
+        enabled_candidates = [
+            item for item in button_state
+            if not item.get("disabled") and item.get("ariaDisabled", "").lower() != "true"
+        ]
+        if not enabled_candidates:
+            validation = {
+                "publish_buttons": button_state,
+                "episode_details": details_snapshot,
+                "publish_settings_text": settings_text[:3000],
+            }
+            diagnostics_dir = OUT / "diagnostics"
+            diagnostics_dir.mkdir(parents=True, exist_ok=True)
+            (diagnostics_dir / "publish_validation.json").write_text(
+                json.dumps(validation, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            page.screenshot(
+                path=str(diagnostics_dir / "publish_validation.png"),
+                full_page=True,
+            )
+            raise RuntimeError(
+                "Acast's live Publish button remains disabled after the episode details were revalidated. "
+                f"Validation summary: {json.dumps(validation)[:6000]}"
+            )
+        print("Acast enabled Publish after returning to Episode details and revalidating metadata.")
+
+    # Re-check the actual button immediately before clicking it.
+    publish_button = page.locator("button").filter(has_text=re.compile(r"^Publish$", re.I))
+    if not publish_button.count() or publish_button.last.is_disabled():
+        raise RuntimeError("Acast's Publish button became disabled before the click; refusing to bypass validation.")
+    publish_button.last.click()
     page.wait_for_timeout(2500)
 
     # Some Acast accounts may show a second confirmation dialog.
     dialogs = page.get_by_role("dialog")
     if dialogs.count():
         confirm = dialogs.last.get_by_role(
-            "button", name=re.compile("^Publish(?: now)?$", re.I)
+            "button", name=re.compile(r"^Publish(?: now)?$", re.I)
         )
         if confirm.count() and not confirm.last.is_disabled():
             confirm.last.click()
@@ -1225,7 +1281,7 @@ def publish_now_and_verify(page, show_url, title, metadata):
         page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(2500)
         row_text = page.evaluate("""(targetTitle) => {
-            const clean = value => (value || '').replace(/\\s+/g, ' ').trim();
+            const clean = value => (value || '').replace(/\s+/g, ' ').trim();
             const row = [...document.querySelectorAll('tr.ant-table-row')].find(el =>
                 clean(el.innerText).toLowerCase().includes(targetTitle.toLowerCase())
             );
