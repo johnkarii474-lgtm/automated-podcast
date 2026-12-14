@@ -1,0 +1,16 @@
+{
+  "slug": "boundless-com",
+  "publisher": "Boundless Immigration",
+  "domain": "boundless.com",
+  "niche": "NATION",
+  "show_title": "Boundless Immigration — News Audio",
+  "show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b20359b12f14f6e2fedfcab",
+  "source_type": "video_archive",
+  "source_url": "https://www.boundless.com/services/business",
+  "article_urls": [
+    "https://www.boundless.com/blog/dhs-proposes-premium-processing-timeframe-changes"
+  ],
+  "created_at": "2026-12-14T18:29:52.864420+00:00",
+  "authorization_basis": "User states written permission is in place for US news-publication audio republishing.",
+  "status": "active"
+}
