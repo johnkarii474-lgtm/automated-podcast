@@ -455,15 +455,12 @@ def prepare():
         break
 
     if selected is None:
-        if download_errors and len(skipped_short_ids) == len(candidates):
-            print(f"No unseen {LABEL} candidate met the {minimum_duration}-second minimum.")
-        elif download_errors:
+        if download_errors:
             raise RuntimeError(
                 f"Could not prepare an eligible {LABEL} video. "
                 + " | ".join(download_errors[:5])
             )
-        else:
-            print(f"No unseen {LABEL} candidate met the {minimum_duration}-second minimum.")
+        print(f"No unseen {LABEL} candidate met the {minimum_duration}-second minimum.")
         if output:
             with open(output, "a", encoding="utf-8") as handle:
                 handle.write("new_video=false\n")
