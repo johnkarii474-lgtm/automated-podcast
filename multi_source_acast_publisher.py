@@ -6,6 +6,7 @@ publisher's source discovery, output files, and history isolated.
 import json
 import os
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -342,6 +343,8 @@ def extract_from_listing(ydl):
 def prepare():
     acast.OUT.mkdir(parents=True, exist_ok=True)
     history = acast.load_history()
+    published_ids = set(str(value) for value in history.get("video_ids", []))
+    skipped_short_ids = set(str(value) for value in history.get("skipped_short_ids", []))
     options = {
         "quiet": True,
         "no_warnings": True,
@@ -353,13 +356,14 @@ def prepare():
     with YoutubeDL(options) as ydl:
         videos = extract_from_listing(ydl)
 
-    candidate = next(
-        (item for item in videos if item["id"] not in history["video_ids"]),
-        None,
-    )
+    candidates = [
+        item for item in videos
+        if str(item["id"]) not in published_ids
+        and str(item["id"]) not in skipped_short_ids
+    ]
     output = os.getenv("GITHUB_OUTPUT")
-    if candidate is None:
-        print(f"No unseen {LABEL} video was found. Nothing to publish.")
+    if not candidates:
+        print(f"No unseen eligible {LABEL} video was found. Nothing to publish.")
         if output:
             with open(output, "a", encoding="utf-8") as handle:
                 handle.write("new_video=false\n")
@@ -367,7 +371,7 @@ def prepare():
 
     audio_path = acast.OUT / "episode.mp3"
     metadata_path = acast.OUT / "episode.json"
-    options = {
+    download_options = {
         "format": "bestaudio/best",
         "outtmpl": str(acast.OUT / "source.%(ext)s"),
         "noplaylist": True,
@@ -383,26 +387,94 @@ def prepare():
             "preferredquality": "192",
         }],
     }
-    try:
-        with YoutubeDL(options) as ydl:
-            ydl.download([candidate["url"]])
-    except Exception as exc:
-        raise RuntimeError(
-            f"Could not download the selected official {LABEL} video: {exc}"
-        ) from exc
 
-    generated = acast.OUT / "source.mp3"
-    if generated.exists():
-        generated.replace(audio_path)
-    if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
-        raise RuntimeError("The downloaded MP3 is missing or too small; refusing Acast upload.")
+    minimum_duration = 60 if PUBLISHER == "fox" else 30
+    selected = None
+    download_errors = []
+    # Flat playlist results often omit duration. Measure the actual prepared MP3
+    # before Acast upload, and try the next unseen official clip when it is short.
+    for candidate in candidates[:12]:
+        for old in acast.OUT.glob("source.*"):
+            old.unlink(missing_ok=True)
+        audio_path.unlink(missing_ok=True)
+
+        try:
+            with YoutubeDL(download_options) as ydl:
+                ydl.download([candidate["url"]])
+        except Exception as exc:
+            message = f"{candidate.get('title', 'Untitled')}: {exc}"
+            download_errors.append(message)
+            print(f"Could not download this official {LABEL} candidate; trying the next: {message}")
+            continue
+
+        generated = acast.OUT / "source.mp3"
+        if generated.exists():
+            generated.replace(audio_path)
+        if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
+            message = f"{candidate.get('title', 'Untitled')}: missing or undersized MP3"
+            download_errors.append(message)
+            print(f"Skipping {message}.")
+            continue
+
+        try:
+            probe = subprocess.run(
+                [
+                    "ffprobe", "-v", "error",
+                    "-show_entries", "format=duration",
+                    "-of", "default=noprint_wrappers=1:nokey=1",
+                    str(audio_path),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=True,
+            )
+            duration_seconds = float(probe.stdout.strip())
+        except Exception as exc:
+            raise RuntimeError(
+                f"Could not verify the prepared {LABEL} MP3 duration with ffprobe: {exc}"
+            ) from exc
+
+        if duration_seconds < minimum_duration:
+            video_id = str(candidate["id"])
+            skipped_short_ids.add(video_id)
+            history["skipped_short_ids"] = sorted(skipped_short_ids)
+            acast.HISTORY.write_text(
+                json.dumps(history, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            audio_path.unlink(missing_ok=True)
+            print(
+                f"Skipping {LABEL} clip after media inspection: "
+                f"{candidate['title']} ({duration_seconds:.1f}s; minimum {minimum_duration}s)."
+            )
+            continue
+
+        selected = candidate
+        print(f"Verified {LABEL} audio duration: {duration_seconds:.1f}s.")
+        break
+
+    if selected is None:
+        if download_errors and len(skipped_short_ids) == len(candidates):
+            print(f"No unseen {LABEL} candidate met the {minimum_duration}-second minimum.")
+        elif download_errors:
+            raise RuntimeError(
+                f"Could not prepare an eligible {LABEL} video. "
+                + " | ".join(download_errors[:5])
+            )
+        else:
+            print(f"No unseen {LABEL} candidate met the {minimum_duration}-second minimum.")
+        if output:
+            with open(output, "a", encoding="utf-8") as handle:
+                handle.write("new_video=false\n")
+        return
 
     metadata_path.write_text(
-        json.dumps(candidate, ensure_ascii=False, indent=2),
+        json.dumps(selected, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"Prepared {LABEL}: {candidate['title']}")
-    print(f"Video ID: {candidate['id']}")
+    print(f"Prepared {LABEL}: {selected['title']}")
+    print(f"Video ID: {selected['id']}")
     print(f"MP3 size: {audio_path.stat().st_size} bytes")
     if output:
         with open(output, "a", encoding="utf-8") as handle:
