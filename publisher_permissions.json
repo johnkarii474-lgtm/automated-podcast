@@ -276,12 +276,22 @@
       "enabled": true,
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
-      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
       "official_feed_url": "",
-      "acast_show_url": "",
+      "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b21fc7e63b718193619832a",
       "acast_title": "Independent The Washington Post Audio Briefing",
       "acast_summary": "An independent audio briefing about The Washington Post. Not affiliated with, endorsed by, or operated by The Washington Post. No publisher content is uploaded unless the user separately instructs the agent to do so.",
-      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER",
+      "acast_created_at": "2026-12-16T02:50:50.814038+00:00",
+      "acast_category": "news",
+      "cron_job_id": 9091044,
+      "cron_job_provider": "cron-job.org",
+      "cron_job_title": "Acast 30m - The Washington Post [the-washington-post]",
+      "cron_job_minute_offset": 3,
+      "cron_job_timezone": "Africa/Nairobi",
+      "cron_job_interval_minutes": 30,
+      "cron_job_status": "ACTIVE",
+      "cron_job_created_at": "2026-12-16T02:51:04.455835+00:00"
     },
     {
       "publisher": "USA Today",
@@ -497,6 +507,6 @@
     "scope": "All 112 publishers in publisher_roster.json",
     "storage": "A boolean per publisher only; no confidential permission evidence or terms are stored."
   },
-  "last_empty_show_created_nairobi_date": "2026-12-15",
-  "last_empty_show_created_publisher": "CNBC"
+  "last_empty_show_created_nairobi_date": "2026-12-16",
+  "last_empty_show_created_publisher": "The Washington Post"
 }
