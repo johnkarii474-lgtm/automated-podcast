@@ -330,12 +330,13 @@
       "enabled": true,
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
-      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "onboarding_status": "SHOW_CREATION_FAILED_RETRY_NEXT_RUN",
       "official_feed_url": "",
       "acast_show_url": "",
       "acast_title": "Independent The Athletic Audio Briefing",
       "acast_summary": "An independent audio briefing about The Athletic. Not affiliated with, endorsed by, or operated by The Athletic. No publisher content is uploaded unless the user separately instructs the agent to do so.",
-      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER",
+      "last_show_attempt_at": "2026-12-17T23:46:23.054847+00:00"
     },
     {
       "publisher": "Forbes",
