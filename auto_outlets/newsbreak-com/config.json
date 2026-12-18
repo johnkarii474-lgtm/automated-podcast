@@ -1,0 +1,16 @@
+{
+  "slug": "newsbreak-com",
+  "publisher": "NewsBreak: Local News & Alerts",
+  "domain": "newsbreak.com",
+  "niche": "NATION",
+  "show_title": "NewsBreak: Local News & Alerts — News Audio",
+  "show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b24f82e0651d777dbaeda66",
+  "source_type": "article_video",
+  "source_url": "https://news.google.com/rss/search?q=site%3Anewsbreak.com+after%3A2026-12-11&hl=en-US&gl=US&ceid=US%3Aen",
+  "article_urls": [
+    "https://www.newsbreak.com/thedailybeast-513346/5048923544196-olivia-munn-46-says-every-cancer-patient-should-ask-this-question"
+  ],
+  "created_at": "2026-12-18T09:09:08.139050+00:00",
+  "authorization_basis": "User states written permission is in place for US news-publication audio republishing.",
+  "status": "active"
+}
