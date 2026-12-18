@@ -330,13 +330,23 @@
       "enabled": true,
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
-      "onboarding_status": "SHOW_CREATION_FAILED_RETRY_NEXT_RUN",
+      "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
       "official_feed_url": "",
-      "acast_show_url": "",
+      "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b2508dffc957d9d5e1c8653",
       "acast_title": "Independent The Athletic Audio Briefing",
       "acast_summary": "An independent audio briefing about The Athletic. Not affiliated with, endorsed by, or operated by The Athletic. No publisher content is uploaded unless the user separately instructs the agent to do so.",
       "discovery_type": "USER_REQUESTED_SHOW_ROSTER",
-      "last_show_attempt_at": "2026-12-18T03:54:47.041252+00:00"
+      "last_show_attempt_at": "2026-12-18T03:54:47.041252+00:00",
+      "acast_created_at": "2026-12-18T10:20:27.322759+00:00",
+      "acast_category": "sports",
+      "cron_job_id": 9109073,
+      "cron_job_provider": "cron-job.org",
+      "cron_job_title": "Acast 30m - The Athletic [the-athletic]",
+      "cron_job_minute_offset": 5,
+      "cron_job_timezone": "Africa/Nairobi",
+      "cron_job_interval_minutes": 30,
+      "cron_job_status": "ACTIVE",
+      "cron_job_created_at": "2026-12-18T10:20:41.624844+00:00"
     },
     {
       "publisher": "Forbes",
@@ -518,6 +528,6 @@
     "scope": "All 112 publishers in publisher_roster.json",
     "storage": "A boolean per publisher only; no confidential permission evidence or terms are stored."
   },
-  "last_empty_show_created_nairobi_date": "2026-12-17",
-  "last_empty_show_created_publisher": "USA Today"
+  "last_empty_show_created_nairobi_date": "2026-12-18",
+  "last_empty_show_created_publisher": "The Athletic"
 }
