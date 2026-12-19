@@ -385,12 +385,22 @@
       "enabled": true,
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
-      "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
+      "onboarding_status": "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE",
       "official_feed_url": "https://vox.com/rss/index.xml",
-      "acast_show_url": "",
+      "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b270962baf5fbc0563f0acc",
       "acast_title": "Independent Vox Audio Briefing",
       "acast_summary": "An independent audio briefing about Vox. Not affiliated with, endorsed by, or operated by Vox. No publisher content is uploaded unless the user separately instructs the agent to do so.",
-      "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
+      "discovery_type": "USER_REQUESTED_SHOW_ROSTER",
+      "acast_created_at": "2026-12-19T22:47:10.325682+00:00",
+      "acast_category": "news",
+      "cron_job_id": 9119847,
+      "cron_job_provider": "cron-job.org",
+      "cron_job_title": "Acast 30m - Vox [vox]",
+      "cron_job_minute_offset": 7,
+      "cron_job_timezone": "Africa/Nairobi",
+      "cron_job_interval_minutes": 30,
+      "cron_job_status": "ACTIVE",
+      "cron_job_created_at": "2026-12-19T22:47:24.475086+00:00"
     },
     {
       "publisher": "People",
@@ -538,6 +548,6 @@
     "scope": "All 112 publishers in publisher_roster.json",
     "storage": "A boolean per publisher only; no confidential permission evidence or terms are stored."
   },
-  "last_empty_show_created_nairobi_date": "2026-12-19",
-  "last_empty_show_created_publisher": "Forbes"
+  "last_empty_show_created_nairobi_date": "2026-12-20",
+  "last_empty_show_created_publisher": "Vox"
 }
