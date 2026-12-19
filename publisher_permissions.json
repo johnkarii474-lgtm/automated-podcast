@@ -385,7 +385,7 @@
       "enabled": true,
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
-      "onboarding_status": "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE",
+      "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
       "official_feed_url": "https://vox.com/rss/index.xml",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b270962baf5fbc0563f0acc",
       "acast_title": "Independent Vox Audio Briefing",
