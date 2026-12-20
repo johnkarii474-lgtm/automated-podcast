@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create and reconcile one cron-job.org 30-minute trigger per verified Acast show.
+"""Create and reconcile one cron-job.org twice-daily trigger per verified Acast show.
 
 This file is watched by the onboarding workflow for cron provisioning.
 
@@ -111,15 +111,14 @@ def first_free_offset(rows):
         int(row["cron_job_minute_offset"])
         for row in rows
         if str(row.get("cron_job_minute_offset", "")).isdigit()
-        and 0 <= int(row["cron_job_minute_offset"]) < 30
+        and 0 <= int(row["cron_job_minute_offset"]) < 60
         and row.get("cron_job_id")
     }
-    for value in range(30):
+    for value in range(60):
         if value not in used:
             return value
-    # More than 30 shows can share a minute slot; every job still runs at :MM and :MM+30.
-    return len(used) % 30
-
+    # More than 60 publishers can share a minute slot; each still runs at 00:MM and 12:MM.
+    return len(used) % 60
 
 def build_job(row, dispatch_token, minute_offset):
     slug = publisher_slug(row)
@@ -130,10 +129,9 @@ def build_job(row, dispatch_token, minute_offset):
             "publisher_slug": slug,
         },
     }
-    minute_values = [minute_offset, minute_offset + 30]
     return {
         "job": {
-            "title": f"Acast 30m - {publisher} [{slug}]",
+            "title": f"Acast 12h - {publisher} [{slug}]",
             "enabled": True,
             "saveResponses": False,
             "url": WORKFLOW_DISPATCH_URL,
@@ -153,15 +151,14 @@ def build_job(row, dispatch_token, minute_offset):
             "schedule": {
                 "timezone": TIMEZONE,
                 "expiresAt": 0,
-                "hours": [-1],
+                "hours": [0, 12],
                 "mdays": [-1],
-                "minutes": minute_values,
+                "minutes": [minute_offset],
                 "months": [-1],
                 "wdays": [-1],
             },
         }
     }
-
 
 def job_details_id(result):
     value = result.get("jobDetails", result)
@@ -171,167 +168,152 @@ def job_details_id(result):
 
 
 def sync():
+    """Reconcile publisher cron jobs to twice daily, preserving the artwork safety gate."""
     data, rows = read_registry()
-    pending = [
+    api_key = os.getenv("CRONJOB_API_KEY", "").strip()
+    dispatch_token = os.getenv("ACTIONS_DISPATCH_TOKEN", "").strip()
+
+    existing_rows = [
+        row for row in rows
+        if row.get("cron_job_id") and row.get("acast_show_url")
+    ]
+    pending_rows = [
         row for row in rows
         if publish_ready(row)
         and row.get("acast_show_url")
+        and row.get("official_feed_url")
         and not row.get("cron_job_id")
     ]
-    to_suspend = [
-        row for row in rows
-        if row.get("cron_job_id")
-        and not publish_ready(row)
-        and row.get("cron_job_status") != "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
-    ]
-    to_resume = [
-        row for row in rows
-        if row.get("cron_job_id")
-        and publish_ready(row)
-    ]
-    if not pending and not to_suspend and not to_resume:
-        print("CRONJOB_SYNC: no verified publisher schedules need changes.")
-        return
 
-    api_key = os.getenv("CRONJOB_API_KEY", "").strip()
-    dispatch_token = os.getenv("ACTIONS_DISPATCH_TOKEN", "").strip()
+    if not existing_rows and not pending_rows:
+        print("CRONJOB_SYNC_12H: no publisher cron jobs are registered.")
+        return
     if not api_key:
-        for row in pending:
-            row["cron_job_status"] = "WAITING_FOR_REQUIRED_GITHUB_SECRETS"
-            row["cron_job_missing_secrets"] = ["CRONJOB_API_KEY"]
-        write_registry(data)
-        print("CRONJOB_SYNC: CRONJOB_API_KEY is missing; no cron schedule changes were made.")
-        return
+        raise RuntimeError("CRONJOB_API_KEY is missing; refusing to report unverified cron-job changes.")
+    if not dispatch_token:
+        raise RuntimeError("ACTIONS_DISPATCH_TOKEN is missing; refusing to reconfigure publisher dispatch headers.")
 
-    # Pause already-created triggers for shows that have not passed branding
-    # verification. The publishing script also enforces this gate independently.
-    for row in to_suspend:
+    configured = 0
+    for row in existing_rows:
         job_id = int(row["cron_job_id"])
-        api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": {"enabled": False}})
-        verified = api_request("GET", f"/jobs/{job_id}", api_key)
-        details = verified.get("jobDetails", verified)
-        if isinstance(details, list):
-            details = details[0] if details else {}
-        if not isinstance(details, dict) or details.get("enabled") is not False:
-            raise RuntimeError(f"cron-job.org did not confirm suspension of unverified publisher job {job_id}.")
-        row["cron_job_status"] = "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
-        row["cron_job_suspended_at"] = datetime.now(timezone.utc).isoformat()
-        print(f"CRONJOB_SUSPENDED_UNVERIFIED: {row.get('publisher')} job_id={job_id}")
+        slug = publisher_slug(row)
+        publisher = clean(row.get("publisher")) or slug
+        minute_offset = row.get("cron_job_minute_offset")
+        if not isinstance(minute_offset, int) or not 0 <= minute_offset < 60:
+            minute_offset = first_free_offset(rows)
+            row["cron_job_minute_offset"] = minute_offset
 
-    # Restore an existing publisher-specific trigger once branding is verified.
-    for row in to_resume:
-        job_id = int(row["cron_job_id"])
         current = api_request("GET", f"/jobs/{job_id}", api_key)
         details = current.get("jobDetails", current)
         if isinstance(details, list):
             details = details[0] if details else {}
         if not isinstance(details, dict) or int(details.get("jobId", 0) or 0) != job_id:
             raise RuntimeError(f"cron-job.org could not verify existing publisher job {job_id}.")
-        if details.get("enabled") is not True:
-            api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": {"enabled": True}})
-            verified = api_request("GET", f"/jobs/{job_id}", api_key)
-            details = verified.get("jobDetails", verified)
-            if isinstance(details, list):
-                details = details[0] if details else {}
-        if not isinstance(details, dict) or details.get("enabled") is not True:
-            raise RuntimeError(f"cron-job.org did not confirm reactivation of verified publisher job {job_id}.")
-        was_suspended = row.get("cron_job_status") == "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
-        row["cron_job_status"] = "ACTIVE"
-        if was_suspended or row.get("cron_job_suspended_at"):
-            row["cron_job_reactivated_at"] = datetime.now(timezone.utc).isoformat()
-        row.pop("cron_job_suspended_at", None)
-        print(f"CRONJOB_VERIFIED_ACTIVE: {row.get('publisher')} job_id={job_id}")
 
-    if to_suspend or to_resume:
-        write_registry(data)
-
-    if pending and not dispatch_token:
-        for row in pending:
-            row["cron_job_status"] = "WAITING_FOR_REQUIRED_GITHUB_SECRETS"
-            row["cron_job_missing_secrets"] = ["ACTIONS_DISPATCH_TOKEN"]
-        write_registry(data)
-        print("CRONJOB_SYNC: ACTIONS_DISPATCH_TOKEN is missing; no new cron jobs were created.")
-        return
-
-    if not pending:
-        print("CRONJOB_SYNC: verified existing cron schedules reconciled.")
-        return
-
-    # One GET lets us recover safely if a previous run created a job but failed
-    # before committing its ID to the publisher registry.
-    existing_response = api_request("GET", "/jobs", api_key)
-    existing_jobs = existing_response.get("jobs", [])
-    some_failed = existing_response.get("someFailed", False)
-    if some_failed:
-        raise RuntimeError("cron-job.org reported an incomplete job listing; refusing to risk duplicate jobs.")
-
-    for row in pending:
-        slug = publisher_slug(row)
-        title = f"Acast 30m - {clean(row.get('publisher')) or slug} [{slug}]"
-        match = next((item for item in existing_jobs if item.get("title") == title), None)
-        minute_offset = first_free_offset(rows)
-        if match and match.get("jobId"):
-            job_id = int(match["jobId"])
-            old_schedule = match.get("schedule", {}) or {}
-            old_minutes = old_schedule.get("minutes", [])
-            if old_minutes and isinstance(old_minutes[0], int) and 0 <= old_minutes[0] < 30:
-                minute_offset = int(old_minutes[0])
-            print(f"CRONJOB_RECOVERED: {row.get('publisher')} job_id={job_id}")
-        else:
-            payload = build_job(row, dispatch_token, minute_offset)
-            result = api_request("PUT", "/jobs", api_key, payload)
-            job_id = result.get("jobId")
-            if not job_id:
-                raise RuntimeError(f"cron-job.org did not return a jobId for {row.get('publisher')}.")
-            time.sleep(12.1)  # API limit: at most five creations per minute.
-            print(f"CRONJOB_CREATED: {row.get('publisher')} job_id={job_id}")
-
-        # Reconcile existing jobs too: rotate the GitHub token/header and ensure
-        # the request method, publisher slug, URL, and 30-minute schedule match.
+        # Never turn an unverified show back on. The one-off manual test uses a
+        # separate workflow and does not rely on or change these cron triggers.
+        should_enable = bool(
+            publish_ready(row)
+            and clean(row.get("official_feed_url"))
+            and clean(row.get("acast_show_url"))
+        )
         desired_job = build_job(row, dispatch_token, minute_offset)["job"]
+        desired_job["enabled"] = should_enable
         api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": desired_job})
 
-        # Verify the job exists, is enabled, and has the exact intended cadence.
         verified = api_request("GET", f"/jobs/{job_id}", api_key)
-        details = verified.get("jobDetails", verified)
-        if isinstance(details, list):
-            details = details[0] if details else {}
-        if not isinstance(details, dict) or int(details.get("jobId", 0) or 0) != int(job_id):
-            raise RuntimeError(f"cron-job.org could not verify job {job_id}; registry was not marked active.")
-        if details.get("enabled") is not True:
-            raise RuntimeError(f"cron-job.org job {job_id} exists but is not enabled.")
-        actual_schedule = details.get("schedule", {}) or {}
-        actual_minutes = actual_schedule.get("minutes", [])
+        actual = verified.get("jobDetails", verified)
+        if isinstance(actual, list):
+            actual = actual[0] if actual else {}
+        if not isinstance(actual, dict) or int(actual.get("jobId", 0) or 0) != job_id:
+            raise RuntimeError(f"cron-job.org could not verify reconfigured publisher job {job_id}.")
+
+        actual_schedule = actual.get("schedule", {}) or {}
+        expected_minutes = [minute_offset]
         if (
-            details.get("url") != WORKFLOW_DISPATCH_URL
-            or details.get("requestMethod") != 1
+            actual.get("title") != desired_job["title"]
+            or actual.get("url") != WORKFLOW_DISPATCH_URL
+            or actual.get("requestMethod") != 1
             or actual_schedule.get("timezone") != TIMEZONE
-            or actual_minutes != [minute_offset, minute_offset + 30]
+            or actual_schedule.get("hours") != [0, 12]
+            or actual_schedule.get("minutes") != expected_minutes
+            or actual.get("enabled") is not should_enable
         ):
-            raise RuntimeError(f"cron-job.org job {job_id} did not retain the expected endpoint and 30-minute schedule.")
-        actual_data = details.get("extendedData", {}) or {}
+            raise RuntimeError(
+                f"cron-job.org job {job_id} did not retain the exact 12-hour schedule and enable state."
+            )
+
+        actual_data = actual.get("extendedData", {}) or {}
         actual_body = json.loads(actual_data.get("body") or "{}")
         expected_body = {"ref": "main", "inputs": {"publisher_slug": slug}}
-        if actual_body != expected_body:
-            raise RuntimeError(f"cron-job.org job {job_id} did not retain the correct publisher slug.")
         actual_headers = actual_data.get("headers", {}) or {}
+        if actual_body != expected_body:
+            raise RuntimeError(f"cron-job.org job {job_id} has the wrong publisher dispatch slug.")
         if actual_headers.get("Authorization") != "Bearer " + dispatch_token:
-            raise RuntimeError(f"cron-job.org job {job_id} did not retain the expected GitHub dispatch authorization.")
+            raise RuntimeError(f"cron-job.org job {job_id} has the wrong GitHub dispatch authorization.")
 
+        row["cron_job_provider"] = "cron-job.org"
+        row["cron_job_title"] = desired_job["title"]
+        row["cron_job_minute_offset"] = minute_offset
+        row["cron_job_timezone"] = TIMEZONE
+        row["cron_job_interval_minutes"] = 720
+        if should_enable:
+            row["cron_job_status"] = "ACTIVE"
+            row.pop("cron_job_suspended_at", None)
+        else:
+            row["cron_job_status"] = "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
+            row.setdefault("cron_job_suspended_at", datetime.now(timezone.utc).isoformat())
+        configured += 1
+        print(
+            f"CRONJOB_12H_VERIFIED: {publisher} job_id={job_id} "
+            f"enabled={should_enable} hours=00,12 minute={minute_offset:02d} Nairobi"
+        )
+
+    # Provision a missing cron job only when its show is approved, branded,
+    # and has a verified official feed. Unverified shows stay disabled.
+    for row in pending_rows:
+        slug = publisher_slug(row)
+        publisher = clean(row.get("publisher")) or slug
+        minute_offset = first_free_offset(rows)
+        payload = build_job(row, dispatch_token, minute_offset)
+        result = api_request("PUT", "/jobs", api_key, payload)
+        job_id = job_details_id(result)
+        if not job_id:
+            raise RuntimeError(f"cron-job.org did not return a jobId for {publisher}.")
+        time.sleep(12.1)  # Keep below the API limit of five creations per minute.
+        desired_job = payload["job"]
+        verified = api_request("GET", f"/jobs/{job_id}", api_key)
+        actual = verified.get("jobDetails", verified)
+        if isinstance(actual, list):
+            actual = actual[0] if actual else {}
+        actual_schedule = actual.get("schedule", {}) if isinstance(actual, dict) else {}
+        if (
+            not isinstance(actual, dict)
+            or int(actual.get("jobId", 0) or 0) != int(job_id)
+            or actual.get("enabled") is not True
+            or actual_schedule.get("timezone") != TIMEZONE
+            or actual_schedule.get("hours") != [0, 12]
+            or actual_schedule.get("minutes") != [minute_offset]
+        ):
+            raise RuntimeError(f"cron-job.org did not verify new 12-hour publisher job {job_id}.")
         row["cron_job_id"] = int(job_id)
         row["cron_job_provider"] = "cron-job.org"
-        row["cron_job_title"] = title
-        row["cron_job_minute_offset"] = int(minute_offset)
+        row["cron_job_title"] = desired_job["title"]
+        row["cron_job_minute_offset"] = minute_offset
         row["cron_job_timezone"] = TIMEZONE
-        row["cron_job_interval_minutes"] = 30
+        row["cron_job_interval_minutes"] = 720
         row["cron_job_status"] = "ACTIVE"
         row["cron_job_created_at"] = datetime.now(timezone.utc).isoformat()
         row.pop("cron_job_missing_secrets", None)
-        rows[:] = rows
-        write_registry(data)
+        configured += 1
+        print(
+            f"CRONJOB_12H_CREATED_AND_VERIFIED: {publisher} job_id={job_id} "
+            f"hours=00,12 minute={minute_offset:02d} Nairobi"
+        )
 
-    print(f"CRONJOB_SYNC_COMPLETE: {len(pending)} publisher cron job(s) verified.")
-
+    data.setdefault("publishing_policy", {})["posting_interval_minutes"] = 720
+    write_registry(data)
+    print(f"CRONJOB_SYNC_12H_COMPLETE: {configured} publisher cron job(s) verified.")
 
 def self_test():
     sample = {
@@ -339,22 +321,24 @@ def self_test():
         "domains": ["nytimes.com"],
     }
     payload = build_job(sample, "TEST_TOKEN_NOT_REAL", 7)["job"]
-    expected_url = "https://api.github.com/repos/johnkarii474-lgtm/automated-podcast/actions/workflows/publisher-cron.yml/dispatches"
+    expected_url = (
+        "https://api.github.com/repos/johnkarii474-lgtm/automated-podcast"
+        "/actions/workflows/publisher-cron.yml/dispatches"
+    )
     body = json.loads(payload["extendedData"]["body"])
     checks = [
         payload["url"] == expected_url,
         payload["requestMethod"] == 1,
         payload["schedule"]["timezone"] == TIMEZONE,
-        payload["schedule"]["minutes"] == [7, 37],
-        payload["schedule"]["hours"] == [-1],
+        payload["schedule"]["hours"] == [0, 12],
+        payload["schedule"]["minutes"] == [7],
         body["ref"] == "main",
         body["inputs"]["publisher_slug"] == "the-new-york-times",
         "TEST_TOKEN_NOT_REAL" not in json.dumps(body),
     ]
     if not all(checks):
         raise SystemExit("CRONJOB_SELF_TEST_FAILED")
-    print("CRONJOB_SELF_TEST_OK: publisher-specific POST, Nairobi timezone, and 30-minute cadence verified.")
-
+    print("CRONJOB_SELF_TEST_OK: publisher-specific POST, Nairobi timezone, and twice-daily cadence verified.")
 
 def main():
     parser = argparse.ArgumentParser()
