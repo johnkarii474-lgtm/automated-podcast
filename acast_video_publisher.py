@@ -1339,6 +1339,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
     if state:
         state_path.write_text(state, encoding="utf-8")
     browser = None
+    context = None
     page = None
     diagnostics_written = False
     stage = "launch browser"
@@ -1532,6 +1533,24 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                 raise
 
     finally:
+        # Persist refreshed cookies only when the browser reached the authenticated
+        # Acast dashboard. Never save a login page, CAPTCHA, or verification challenge.
+        if context is not None and page is not None:
+            try:
+                parsed_page = urlparse(page.url or "")
+                visible = page.locator("body").inner_text(timeout=3000)
+                login_or_challenge = bool(re.search(
+                    r"captcha|not a robot|verify you are human|unusual traffic|log in|sign in|two.factor",
+                    visible, re.I
+                ))
+                if parsed_page.hostname == "open.acast.com" and not login_or_challenge:
+                    rotated = OUT / "rotated_storage_state.json"
+                    context.storage_state(path=str(rotated))
+                    print("ACAST_SESSION_ROTATED: authenticated browser state captured for encrypted persistence.")
+                else:
+                    print("ACAST_SESSION_NOT_ROTATED: browser was not on a verified authenticated Acast dashboard.")
+            except Exception as session_error:
+                print("ACAST_SESSION_NOT_ROTATED: could not safely capture authenticated browser state:", type(session_error).__name__)
         if browser is not None:
             try:
                 browser.close()
