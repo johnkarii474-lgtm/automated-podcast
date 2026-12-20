@@ -107,15 +107,20 @@ def update_approved_titles(context, data):
             title_field = page.locator("#general_title")
             title_field.wait_for(state="visible", timeout=15000)
             current_title = title_field.input_value().strip()
+            print(f"ACAST_TITLE_CHECK: {expected_title} | current_title={current_title!r}")
 
             if current_title != expected_title:
                 title_field.fill(expected_title)
-                save = page.get_by_role("button", name=re.compile(r"^Save$", re.I)).last
+                save = page.locator("button.ant-btn-primary:visible").filter(
+                    has_text=re.compile(r"^Save$", re.I)
+                ).last
+                if not save.count():
+                    raise RuntimeError(f"Acast did not expose its primary Save control for {expected_title!r}.")
                 save.wait_for(state="visible", timeout=10000)
                 if not save.is_enabled():
                     page.wait_for_function(
                         """() => {
-                          const buttons = Array.from(document.querySelectorAll('button'));
+                          const buttons = Array.from(document.querySelectorAll('button.ant-btn-primary'));
                           const save = [...buttons].reverse().find(
                             b => /^save$/i.test((b.innerText || b.textContent || '').trim())
                           );
@@ -283,21 +288,22 @@ def delete_unapproved_shows(context):
 
 def main():
     state_path = storage_state_file()
-    browser = None
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
-            context = browser.new_context(storage_state=str(state_path))
             try:
-                data = read_json(PERMISSIONS_PATH)
-                update_approved_titles(context, data)
-                delete_unapproved_shows(context)
+                context = browser.new_context(storage_state=str(state_path))
+                try:
+                    data = read_json(PERMISSIONS_PATH)
+                    update_approved_titles(context, data)
+                    delete_unapproved_shows(context)
+                finally:
+                    context.close()
             finally:
-                context.close()
+                # Close Chromium while Playwright's synchronous event loop is still open.
+                browser.close()
     finally:
         state_path.unlink(missing_ok=True)
-        if browser:
-            browser.close()
     print("ACAST_CLEANUP_COMPLETE: eight approved titles verified; two unapproved shows deleted; artwork left for user upload.")
 
 
