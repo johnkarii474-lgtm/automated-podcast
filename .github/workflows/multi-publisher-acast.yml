@@ -26,8 +26,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: multi-publisher-acast-onboarding-v3
-  cancel-in-progress: true
+  group: acast-authenticated-publishing
+  queue: max
+  cancel-in-progress: false
 
 jobs:
   onboard:
