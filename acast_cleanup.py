@@ -181,85 +181,37 @@ def delete_one_unapproved_show(context, show_id, target):
         title_field.wait_for(state="visible", timeout=15000)
         visible_title = title_field.input_value().strip()
         print(f"ACAST_DELETE_TARGET_CHECK: {target['publisher']} | show_id={show_id} | current_title={visible_title!r}")
-        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-        diagnostic = page.evaluate("""() => {
-          const norm = el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-          const visible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
-          const nodes = Array.from(document.querySelectorAll('body *')).filter(
-            el => visible(el) && /delete show/i.test(norm(el)) && norm(el).length < 180
-          ).slice(-20);
-          return nodes.map(el => {
-            const chain = [];
-            let cur = el;
-            for (let i = 0; cur && i < 5; i++, cur = cur.parentElement) {
-              const style = getComputedStyle(cur);
-              const keys = Object.keys(cur).filter(k => k.startsWith('__reactProps') || k.startsWith('__reactEventHandlers'));
-              chain.push({
-                tag: cur.tagName, role: cur.getAttribute('role'), type: cur.getAttribute('type'),
-                text: norm(cur).slice(0, 180), aria: cur.getAttribute('aria-label'),
-                testid: cur.getAttribute('data-testid'), id: cur.id,
-                className: String(cur.className || '').slice(0, 180),
-                href: cur.getAttribute('href'), tabindex: cur.getAttribute('tabindex'),
-                cursor: style.cursor, onclick: !!cur.onclick, reactEventProps: keys,
-                outerHTML: cur.outerHTML.slice(0, 1000)
-              });
-            }
-            return chain;
-          });
-        }""")
-        print("ACAST_DELETE_DOM_DIAGNOSTIC:", json.dumps(diagnostic, ensure_ascii=False)[:9000])
-
-        delete_button = page.locator("button:visible").filter(
+        panel = page.locator(".ant-collapse").filter(
             has_text=re.compile(r"^\s*delete show\s*$", re.I)
         ).last
-        if not delete_button.count():
-            delete_button = page.locator("a:visible").filter(
-                has_text=re.compile(r"^\s*delete show\s*$", re.I)
-            ).last
-        if not delete_button.count():
-            delete_button = page.locator("[role='button']:visible").filter(
-                has_text=re.compile(r"^\s*delete show\s*$", re.I)
-            ).last
-        if not delete_button.count():
-            raise RuntimeError(
-                f"No semantic interactive Delete show control was found for {target['publisher']}; "
-                "review ACAST_DELETE_DOM_DIAGNOSTIC in the workflow log."
+        if not panel.count():
+            raise RuntimeError(f"Acast Delete show accordion was not found for {target['publisher']}.")
+        header = panel.locator(".ant-collapse-header")
+        header.scroll_into_view_if_needed()
+        if header.get_attribute("aria-expanded") != "true":
+            header.click(timeout=15000)
+            page.wait_for_function(
+                """() => {
+                  const headers = Array.from(document.querySelectorAll('.ant-collapse-header'));
+                  return headers.some(h => /^delete show$/i.test((h.innerText || '').trim()) &&
+                    h.getAttribute('aria-expanded') === 'true');
+                }""",
+                timeout=10000,
             )
-
-        control = delete_button.evaluate("""el => ({
-          tag: el.tagName, role: el.getAttribute('role'), text: (el.innerText || el.textContent || '').trim(),
-          aria: el.getAttribute('aria-label'), className: String(el.className || ''),
-          disabled: !!el.disabled, outerHTML: el.outerHTML.slice(0, 1400)
+        page.wait_for_timeout(500)
+        expanded_details = panel.evaluate("""el => ({
+          text: (el.innerText || '').trim(),
+          html: el.innerHTML.slice(0, 12000),
+          controls: Array.from(el.querySelectorAll('button,a,[role="button"],input'))
+            .map(x => ({
+              tag: x.tagName, role: x.getAttribute('role'), type: x.getAttribute('type'),
+              text: (x.innerText || x.value || x.textContent || '').trim(),
+              aria: x.getAttribute('aria-label'), disabled: !!x.disabled,
+              className: String(x.className || ''), outerHTML: x.outerHTML.slice(0, 1500)
+            }))
         })""")
-        print("ACAST_DELETE_CONTROL_SELECTED:", json.dumps(control, ensure_ascii=False))
-        if control.get("disabled"):
-            raise RuntimeError(f"Acast Delete show control is disabled for {target['publisher']}.")
-
-        page.once("dialog", lambda dialog: dialog.accept())
-        delete_button.scroll_into_view_if_needed()
-        delete_button.click(timeout=15000)
-        page.wait_for_timeout(2500)
-
-        dialogs = page.locator("[role='dialog']:visible, .ant-modal-wrap:visible, [aria-modal='true']:visible")
-        if dialogs.count():
-            dialog = dialogs.last
-            dialog_text = " ".join(dialog.inner_text().split())
-            print(f"ACAST_DELETE_CONFIRMATION_DIALOG: {target['publisher']} | {dialog_text[:1000]}")
-            if not re.search(r"delete|permanent|cannot be undone", dialog_text, re.I):
-                raise RuntimeError(
-                    f"Unexpected confirmation dialog for {target['publisher']}; refusing to confirm: {dialog_text[:600]}"
-                )
-            confirm = dialog.locator("button:visible").filter(
-                has_text=re.compile(r"^(delete|delete show|yes, delete|confirm|remove)$", re.I)
-            ).last
-            if not confirm.count():
-                raise RuntimeError(
-                    f"Delete confirmation button was not recognised for {target['publisher']}: {dialog_text[:600]}"
-                )
-            confirm.click(timeout=15000)
-        else:
-            print(f"ACAST_DELETE_NO_MODAL_AFTER_CONTROL_CLICK: {target['publisher']}")
-
+        print("ACAST_DELETE_EXPANDED_SECTION:", target["publisher"], json.dumps(expanded_details, ensure_ascii=False)[:12000])
+        raise RuntimeError("DIAGNOSTIC_ONLY: accordion inspected; no Delete action was taken.")
         page.wait_for_timeout(4500)
         page.goto(target["url"], wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(2500)
