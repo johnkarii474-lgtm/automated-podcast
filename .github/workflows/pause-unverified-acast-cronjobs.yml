@@ -1,0 +1,39 @@
+name: Pause Unverified Acast Publisher Schedules
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pause-unverified-acast-cronjobs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pause-unverified-acast-cronjobs
+  cancel-in-progress: true
+
+jobs:
+  pause-unverified:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate cron safety manager
+        run: python -m py_compile cron_job_manager.py
+
+      - name: Pause Acast cron triggers until branding is verified
+        env:
+          CRONJOB_API_KEY: ${{ secrets.CRONJOB_API_KEY }}
+          ACTIONS_DISPATCH_TOKEN: ${{ secrets.ACTIONS_DISPATCH_TOKEN }}
+        run: python cron_job_manager.py sync
