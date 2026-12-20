@@ -1,0 +1,101 @@
+name: One-off Acast Publisher Episode Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/acast-one-off-publish-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: acast-one-off-episode-test
+  cancel-in-progress: false
+
+jobs:
+  one-off-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements-acast.txt
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Validate the one-off test runner
+        run: |
+          python -m py_compile publisher_acast_agent.py acast_video_publisher.py
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          tree = ast.parse(Path("publisher_acast_agent.py").read_text(encoding="utf-8"))
+          names = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+          assert "test_publish_all" in names, "One-off test command is missing"
+          print("ONE_OFF_TEST_RUNNER_VALIDATED")
+          PY
+
+      - name: Publish at most one episode to each approved, title-verified show
+        env:
+          ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+          ACAST_DRY_RUN: "false"
+          ACAST_DIRECT_PUBLISH: "true"
+        run: python publisher_acast_agent.py test-publish
+
+      - name: Commit official feeds and duplicate history from successful test uploads
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publisher_permissions.json
+          if [[ -d publisher_data ]]; then
+            git add publisher_data
+          fi
+          if git diff --cached --quiet; then
+            echo "No feed or duplicate-history changes from the one-off test."
+            exit 0
+          fi
+          git commit -m "Record one-off Acast test feeds and duplicate history"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "One-off test feed/history state committed."
+              exit 0
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not commit one-off test state after five attempts."
+          exit 1
+
+      - name: Upload one-off publishing results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acast-one-off-test-results-${{ github.run_number }}
+          path: |
+            output/acast/one_off_test_results.json
+            output/acast/diagnostics/
+          retention-days: 14
+          if-no-files-found: warn
