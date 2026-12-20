@@ -62,37 +62,32 @@ def verify():
     if not show_url.startswith("https://open.acast.com/"):
         raise RuntimeError("Saved show URL is not an Acast dashboard URL.")
 
-    browser = None
-    try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            context = browser.new_context(storage_state=str(PLAIN))
-            page = context.new_page()
-            page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_timeout(7000)
-            current_host = (page.url.split("/")[2].lower() if "://" in page.url else "")
-            body = page.locator("body").inner_text(timeout=10000)
-            challenge = any(marker in body.lower() for marker in (
-                "i'm not a robot", "im not a robot", "captcha",
-                "verify you are human", "unusual traffic", "two-factor authentication",
-            ))
-            login_redirect = current_host == "login.acast.com" or "login.acast.com" in page.url
-            dashboard_evidence = (
-                expected_title.lower() in body.lower()
-                or any(marker in body.lower() for marker in ("new episode", "publish settings", "episodes"))
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(storage_state=str(PLAIN))
+        page = context.new_page()
+        page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(7000)
+        current_host = (page.url.split("/")[2].lower() if "://" in page.url else "")
+        body = page.locator("body").inner_text(timeout=10000)
+        challenge = any(marker in body.lower() for marker in (
+            "i'm not a robot", "im not a robot", "captcha",
+            "verify you are human", "unusual traffic", "two-factor authentication",
+        ))
+        login_redirect = current_host == "login.acast.com" or "login.acast.com" in page.url
+        dashboard_evidence = (
+            expected_title.lower() in body.lower()
+            or any(marker in body.lower() for marker in ("new episode", "publish settings", "episodes"))
+        )
+        if login_redirect or challenge or current_host != "open.acast.com" or not dashboard_evidence:
+            raise RuntimeError(
+                "Acast session could not be verified on the approved show page. "
+                "The run did not publish anything or overwrite the saved session. "
+                "A normal manual sign-in may be required if Acast has expired the session."
             )
-            if login_redirect or challenge or current_host != "open.acast.com" or not dashboard_evidence:
-                raise RuntimeError(
-                    "Acast session could not be verified on the approved show page. "
-                    "The run did not publish anything or overwrite the saved session. "
-                    "A normal manual sign-in may be required if Acast has expired the session."
-                )
-            ROTATED.parent.mkdir(parents=True, exist_ok=True)
-            context.storage_state(path=str(ROTATED))
-            print("ACAST_SESSION_VERIFIED: approved Acast show dashboard opened successfully; no episode was created or changed.")
-    finally:
-        if browser is not None:
-            browser.close()
+        ROTATED.parent.mkdir(parents=True, exist_ok=True)
+        context.storage_state(path=str(ROTATED))
+        print("ACAST_SESSION_VERIFIED: approved Acast show dashboard opened successfully; no episode was created or changed.")
     seal()
 
 
