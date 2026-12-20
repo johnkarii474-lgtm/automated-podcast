@@ -1,13 +1,14 @@
 {
   "video_ids": [
     "e7d10dd152ec67d53b66ed7f2c09ffe33e1bceb2523868097ee72440022d438d",
-    "66684a918be78fae4618830f2a43feea497f7623b84608e388ef16f52098f415"
+    "66684a918be78fae4618830f2a43feea497f7623b84608e388ef16f52098f415",
+    "7faf54919d53529767e23c8ace1fed3094044316b139c53d4197d9bd19adaaa0"
   ],
   "skipped_short_ids": [],
   "last_published": {
-    "id": "66684a918be78fae4618830f2a43feea497f7623b84608e388ef16f52098f415",
-    "title": "Market Midday: Stocks Soar, Eerie 1929 Comparison, UnitedHealth CEO Killing Sentencing",
-    "published_at": "2026-12-20T09:09:56.268100+00:00",
+    "id": "7faf54919d53529767e23c8ace1fed3094044316b139c53d4197d9bd19adaaa0",
+    "title": "Market Open: Stocks Mixed, Micron Struggles, Holmes Wants Conviction Overturned",
+    "published_at": "2026-12-20T21:11:23.445023+00:00",
     "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b20e4bde1c91cc53fbc50b7"
   }
 }
