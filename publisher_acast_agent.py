@@ -414,18 +414,27 @@ def download_official_brand_artwork(page, row, output_path):
                     wait_until="load",
                 )
             else:
-                # Use Chromium's normal image request path for CDNs that reject urllib.
+                # Use Chromium's normal image request path from the publisher's
+                # own homepage so protected CDNs receive the correct referrer.
+                page.goto(homepage, wait_until="domcontentloaded", timeout=45000)
+                page.wait_for_timeout(500)
                 page.set_viewport_size({"width": 1200, "height": 1200})
-                page.set_content(
-                    "<!doctype html><html><head><style>"
-                    "html,body{margin:0;width:1200px;height:1200px;background:transparent;}"
-                    "#stage{width:1200px;height:1200px;display:flex;align-items:center;"
-                    "justify-content:center;background:transparent;}"
-                    "#brand{max-width:88%;max-height:78%;object-fit:contain;}"
-                    "</style></head><body><div id='stage'><img id='brand' src='"
-                    + html.escape(asset_url, quote=True)
-                    + "'></div></body></html>",
-                    wait_until="load",
+                page.evaluate(
+                    """src => {
+                        document.body.replaceChildren();
+                        document.documentElement.style.background = 'transparent';
+                        document.body.style.cssText = 'margin:0;width:1200px;height:1200px;background:transparent;';
+                        const stage = document.createElement('div');
+                        stage.id = 'stage';
+                        stage.style.cssText = 'width:1200px;height:1200px;display:flex;align-items:center;justify-content:center;background:transparent;';
+                        const img = document.createElement('img');
+                        img.id = 'brand';
+                        img.src = src;
+                        img.style.cssText = 'max-width:88%;max-height:78%;object-fit:contain;';
+                        stage.appendChild(img);
+                        document.body.appendChild(stage);
+                    }""",
+                    asset_url,
                 )
 
             page.locator("#brand").wait_for(state="visible", timeout=15000)
