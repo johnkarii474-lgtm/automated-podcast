@@ -37,6 +37,12 @@ def main():
             host = page.url.split("/")[2].lower() if "://" in page.url else ""
             body = page.locator("body").inner_text(timeout=15000)
             lower = body.lower()
+            OUT.parent.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(OUT.parent / "vox_show_dashboard.png"), full_page=True)
+            result["dashboard_text_excerpt"] = body[:3000]
+            result["settings_dom_nodes"] = page.locator("body").evaluate(
+                "(body) => Array.from(body.querySelectorAll(\"*\")).filter(el => (el.innerText || \"\").trim() === \"Settings\").slice(0, 8).map(el => ({tag: el.tagName, role: el.getAttribute(\"role\"), ariaLabel: el.getAttribute(\"aria-label\"), href: el.getAttribute(\"href\"), className: String(el.className || \"\").slice(0, 180), parentTag: el.parentElement ? el.parentElement.tagName : null, parentText: el.parentElement ? (el.parentElement.innerText || \"\").trim().slice(0, 200) : null}))"
+            )
 
             if host == "login.acast.com" or "login.acast.com" in page.url:
                 result["status"] = "login_required"
