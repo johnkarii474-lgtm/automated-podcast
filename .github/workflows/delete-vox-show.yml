@@ -58,90 +58,88 @@ jobs:
               page = context.new_page()
               page.set_default_timeout(15000)
 
+              def response_log(response):
+                  request = response.request
+                  url = response.url.split("?")[0]
+                  if show_id in url or ("/shows/" in url and request.method.upper() != "GET"):
+                      print("ACAST_MUTATION_RESPONSE:", request.method, response.status, url[:300])
+              page.on("response", response_log)
+
               page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
-              page.wait_for_timeout(7000)
-              print("INITIAL_URL:", page.url)
-              print("INITIAL_TITLE:", page.title())
+              page.wait_for_timeout(5000)
               body = page.locator("body").inner_text(timeout=15000)
-              print("INITIAL_TEXT:", body[:5000])
-
+              print("VOX_PAGE:", page.url, page.title())
               if "login.acast.com" in page.url:
-                  raise RuntimeError("Saved Acast session has expired; no show was changed.")
-              if re.search(r"not authorized|do not have.*access|no access|access denied", body, re.I):
-                  raise RuntimeError("Saved Acast account cannot access the Vox show management page; no show was changed.")
-
+                  raise RuntimeError("Saved Acast session expired; no show changed.")
               if "Vox" not in body and "vox" not in page.title().lower():
-                  raise RuntimeError("The target page did not identify the show as Vox; refusing to delete anything.")
+                  raise RuntimeError("Target URL did not identify Vox; refusing to delete anything.")
 
-              # Open the Settings area for this exact show.
               settings = page.get_by_text(re.compile(r"^Settings$", re.I), exact=True)
-              settings_count = settings.count()
-              print("SETTINGS_MATCHES:", settings_count)
-              if settings_count:
-                  for index in range(settings_count):
-                      candidate = settings.nth(index)
-                      if candidate.is_visible():
-                          candidate.click()
-                          page.wait_for_timeout(4000)
-                          break
-
-              print("SETTINGS_URL:", page.url)
+              visible_settings = [settings.nth(i) for i in range(settings.count()) if settings.nth(i).is_visible()]
+              if not visible_settings:
+                  raise RuntimeError("Vox Settings control was not available.")
+              visible_settings[0].click()
+              page.wait_for_timeout(3000)
+              if show_id not in page.url:
+                  raise RuntimeError("Navigated away from Vox before deletion; refusing to continue.")
               settings_body = page.locator("body").inner_text(timeout=15000)
-              print("SETTINGS_TEXT:", settings_body[:7000])
+              if "Delete show" not in settings_body and "Delete Show" not in settings_body:
+                  raise RuntimeError("Acast did not expose Delete show in Vox Settings.")
 
-              if show_id not in page.url and "Vox" not in settings_body:
-                  raise RuntimeError("Could not verify that Settings still belongs to Vox; refusing deletion.")
+              # Open Acast's permanent deletion confirmation for Vox.
+              candidates = page.get_by_text(re.compile(r"^Delete show$", re.I), exact=True)
+              visible_candidates = [candidates.nth(i) for i in range(candidates.count()) if candidates.nth(i).is_visible()]
+              if not visible_candidates:
+                  raise RuntimeError("The Vox Delete show control was not visible.")
+              visible_candidates[-1].scroll_into_view_if_needed()
+              visible_candidates[-1].click()
+              page.wait_for_timeout(1500)
 
-              # Acast places the permanent deletion control at the bottom of Show Settings.
-              delete_button = page.get_by_role("button", name=re.compile(r"^Delete Show$", re.I))
-              delete_link = page.get_by_role("link", name=re.compile(r"^Delete Show$", re.I))
-              delete_text = page.get_by_text(re.compile(r"^Delete Show$", re.I), exact=True)
-              control = delete_button if delete_button.count() else delete_link if delete_link.count() else delete_text
+              # Confirm the exact Delete show button inside the panel containing
+              # Acast's irreversible-action warning and Cancel control.
+              confirmation = page.evaluate("""() => {
+                const clean = e => (e.innerText || e.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+                const visible = e => {
+                  const r = e.getBoundingClientRect();
+                  const s = getComputedStyle(e);
+                  return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+                };
+                const heading = [...document.querySelectorAll('*')].find(e =>
+                  visible(e) && e.children.length === 0 && clean(e) === 'are you sure?'
+                );
+                if (!heading) return {ok:false, reason:'confirmation heading not found', text:(document.body.innerText||'').slice(-1600)};
+                let node = heading;
+                for (let depth = 0; node && depth < 10; depth++, node = node.parentElement) {
+                  const controls = [...node.querySelectorAll('button,[role="button"],a,input[type="submit"]')].filter(visible);
+                  const cancel = controls.find(e => clean(e) === 'cancel');
+                  const remove = controls.find(e => clean(e) === 'delete show');
+                  if (cancel && remove) {
+                    const result = {ok:true, depth, tag:remove.tagName, role:remove.getAttribute('role'), html:node.outerHTML.slice(0,5000)};
+                    remove.click();
+                    return result;
+                  }
+                }
+                return {ok:false, reason:'could not locate paired Cancel and Delete show controls', html:heading.parentElement?.parentElement?.outerHTML?.slice(0,5000)};
+              }""")
+              print("FINAL_CONFIRMATION:", confirmation)
+              if not confirmation.get("ok"):
+                  raise RuntimeError("Could not identify the final Vox Delete show confirmation; no final deletion was submitted.")
 
-              if not control.count():
-                  print("AVAILABLE_BUTTONS:", page.locator("button").all_inner_texts())
-                  print("AVAILABLE_LINKS:", page.locator("a").evaluate_all("els => els.map(a => ({text:(a.innerText||'').trim(), href:a.href}))"))
-                  raise RuntimeError("Acast did not expose the Delete Show control for Vox; no show was changed.")
-
-              control.last.scroll_into_view_if_needed()
-              control.last.click()
-              page.wait_for_timeout(2000)
-
-              # Confirm only inside the confirmation dialog or show-specific confirmation panel.
-              dialog = page.get_by_role("dialog")
-              if dialog.count():
-                  dialog_text = dialog.last.inner_text()
-                  print("DELETE_CONFIRMATION_DIALOG:", dialog_text[:3000])
-                  inputs = dialog.last.locator("input")
-                  if inputs.count():
-                      placeholder = (inputs.first.get_attribute("placeholder") or "").lower()
-                      if "show" in placeholder or "name" in placeholder:
-                          inputs.first.fill("Vox")
-                  confirm = dialog.last.get_by_role("button", name=re.compile(r"^(Delete Show|Delete|Confirm)$", re.I))
-                  if not confirm.count():
-                      raise RuntimeError("Deletion dialog did not show a clear Delete/Confirm button; no confirmation was submitted.")
-                  confirm.last.click()
-              else:
-                  print("POST-CLICK_TEXT:", page.locator("body").inner_text()[:4500])
-                  confirm = page.get_by_role("button", name=re.compile(r"^(Delete Show|Delete|Confirm)$", re.I))
-                  if not confirm.count():
-                      raise RuntimeError("Acast did not present a verifiable final confirmation; no second deletion action was submitted.")
-                  confirm.last.click()
-
-              page.wait_for_timeout(7000)
-              print("POST_DELETE_URL:", page.url)
-              print("POST_DELETE_TEXT:", page.locator("body").inner_text(timeout=15000)[:5000])
+              page.wait_for_timeout(10000)
+              after_click = page.locator("body").inner_text(timeout=15000)
+              print("AFTER_CONFIRMATION_URL:", page.url)
+              print("AFTER_CONFIRMATION_TEXT:", after_click[:3500])
+              if re.search(r"are you sure\?|permanently remove your show", after_click, re.I):
+                  raise RuntimeError("Acast kept the confirmation open; Vox deletion was not confirmed.")
 
               page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
               page.wait_for_timeout(5000)
               final_url = page.url
               final_body = page.locator("body").inner_text(timeout=15000)
-              print("VERIFY_URL:", final_url)
-              print("VERIFY_TEXT:", final_body[:4000])
-              if "Vox" in final_body and not re.search(r"not found|deleted|does not exist|no longer available", final_body, re.I):
-                  raise RuntimeError("Acast still displays Vox after the delete attempt; deletion is not verified.")
+              print("DELETION_VERIFICATION:", final_url, final_body[:3000])
+              if show_id in final_url or ("Vox" in final_body and not re.search(r"not found|deleted|does not exist|no longer available", final_body, re.I)):
+                  raise RuntimeError("Vox still appears in Acast after confirmation; deletion is not verified.")
               print("VOX_SHOW_DELETION_VERIFIED")
               context.close()
               browser.close()
           PY
-# Trigger the one-time Vox deletion job now that the workflow exists.
