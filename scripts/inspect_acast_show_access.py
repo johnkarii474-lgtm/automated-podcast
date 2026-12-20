@@ -99,6 +99,64 @@ def main():
                 except Exception:
                     pass
             result["relevant_links"] = result["relevant_links"][:40]
+
+            # Acast manages invitations in User Management. Inspect it read-only;
+            # do not submit invitations or alter any roles in this audit.
+            um_page = context.new_page()
+            um = {
+                "status": "unknown",
+                "final_url": "",
+                "page_title": "",
+                "vox_lines": [],
+                "role_and_invite_lines": [],
+                "buttons": [],
+                "links": [],
+            }
+            um_page.goto("https://user-management.acast.com", wait_until="domcontentloaded", timeout=60000)
+            um_page.wait_for_timeout(7000)
+            um["final_url"] = um_page.url
+            um["page_title"] = um_page.title()
+            um_host = um_page.url.split("/")[2].lower() if "://" in um_page.url else ""
+            um_body = um_page.locator("body").inner_text(timeout=15000)
+            um_lower = um_body.lower()
+            um_page.screenshot(path=str(OUT.parent / "vox_user_management.png"), full_page=True)
+            if um_host == "login.acast.com" or "login.acast.com" in um_page.url:
+                um["status"] = "login_required"
+            elif any(term in um_lower for term in ("captcha", "verify you are human", "unusual traffic")):
+                um["status"] = "security_challenge"
+            elif "user management" in um_lower or "invite user" in um_lower:
+                um["status"] = "user_management_open"
+            else:
+                um["status"] = "opened_unconfirmed"
+            for line in um_body.splitlines():
+                clean_line = " ".join(line.split())
+                if not clean_line:
+                    continue
+                if "vox" in clean_line.lower():
+                    um["vox_lines"].append(clean_line[:220])
+                if any(term in clean_line.lower() for term in ("owner", "admin", "invite user", "permission", "role")):
+                    um["role_and_invite_lines"].append(clean_line[:220])
+            um["vox_lines"] = um["vox_lines"][:20]
+            um["role_and_invite_lines"] = um["role_and_invite_lines"][:30]
+            for element in um_page.locator("button, [role=button]").all():
+                try:
+                    label = " ".join((element.inner_text(timeout=1000) or "").split())
+                    if label and any(term in label.lower() for term in ("invite", "user", "manage", "edit")):
+                        um["buttons"].append(label[:120])
+                except Exception:
+                    pass
+            um["buttons"] = list(dict.fromkeys(um["buttons"]))[:20]
+            for element in um_page.locator("a[href]").all():
+                try:
+                    label = " ".join((element.inner_text(timeout=1000) or "").split())
+                    href = element.get_attribute("href") or ""
+                    if any(term in (label + " " + href).lower() for term in ("vox", "user", "network", "show", "invite")):
+                        um["links"].append({"text": label[:120], "href": href[:400]})
+                except Exception:
+                    pass
+            um["links"] = um["links"][:30]
+            result["user_management"] = um
+            um_page.close()
         finally:
             context.close()
             browser.close()
