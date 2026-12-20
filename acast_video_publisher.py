@@ -1377,7 +1377,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                             encoding="utf-8",
                         )
                         print(f"Acast already confirms this episode is Published; no re-upload or duplicate publish: {title}")
-                        context.close()
+
                         return
                 else:
                     stage = "open Acast show page"
@@ -1409,7 +1409,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                                 encoding="utf-8",
                             )
                             print(f"Acast already has this episode Published; no duplicate created: {title}")
-                            context.close()
+
                             return
 
                         hrefs = matching_row.locator("a[href*='/episodes/']").evaluate_all(
@@ -1467,7 +1467,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                         encoding="utf-8",
                     )
                     print(f"Acast already shows this episode as Published; leaving it unchanged: {title}")
-                    context.close()
+
                     return
 
                 title_field = page.locator('input[placeholder="Episode Title"]')
@@ -1525,7 +1525,6 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
 
                 stage = "publish episode live now and verify status"
                 publish_now_and_verify(page, show_url, title, metadata)
-                context.close()
 
             except Exception as exc:
                 capture_acast_failure_diagnostics(page, stage, exc)
