@@ -56,6 +56,12 @@ def permitted(row):
     )
 
 
+def publish_ready(row):
+    # A schedule is active only after publisher name and official artwork
+    # have been saved and verified in the Acast show.
+    return permitted(row) and row.get("branding_version") == 1
+
+
 def read_registry():
     if not REGISTRY.exists():
         raise RuntimeError("publisher_permissions.json is missing.")
@@ -168,27 +174,78 @@ def sync():
     data, rows = read_registry()
     pending = [
         row for row in rows
-        if permitted(row)
+        if publish_ready(row)
         and row.get("acast_show_url")
         and not row.get("cron_job_id")
     ]
-    if not pending:
-        print("CRONJOB_SYNC: no verified approved Acast shows need a cron job.")
+    to_suspend = [
+        row for row in rows
+        if row.get("cron_job_id")
+        and not publish_ready(row)
+        and row.get("cron_job_status") != "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
+    ]
+    to_resume = [
+        row for row in rows
+        if row.get("cron_job_id")
+        and publish_ready(row)
+        and row.get("cron_job_status") == "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
+    ]
+    if not pending and not to_suspend and not to_resume:
+        print("CRONJOB_SYNC: no verified publisher schedules need changes.")
         return
 
     api_key = os.getenv("CRONJOB_API_KEY", "").strip()
     dispatch_token = os.getenv("ACTIONS_DISPATCH_TOKEN", "").strip()
-    missing = []
     if not api_key:
-        missing.append("CRONJOB_API_KEY")
-    if not dispatch_token:
-        missing.append("ACTIONS_DISPATCH_TOKEN")
-    if missing:
         for row in pending:
             row["cron_job_status"] = "WAITING_FOR_REQUIRED_GITHUB_SECRETS"
-            row["cron_job_missing_secrets"] = missing
+            row["cron_job_missing_secrets"] = ["CRONJOB_API_KEY"]
         write_registry(data)
-        print("CRONJOB_SYNC: not created; add these GitHub Actions secrets: " + ", ".join(missing))
+        print("CRONJOB_SYNC: CRONJOB_API_KEY is missing; no cron schedule changes were made.")
+        return
+
+    # Pause already-created triggers for shows that have not passed branding
+    # verification. The publishing script also enforces this gate independently.
+    for row in to_suspend:
+        job_id = int(row["cron_job_id"])
+        api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": {"enabled": False}})
+        verified = api_request("GET", f"/jobs/{job_id}", api_key)
+        details = verified.get("jobDetails", verified)
+        if isinstance(details, list):
+            details = details[0] if details else {}
+        if not isinstance(details, dict) or details.get("enabled") is not False:
+            raise RuntimeError(f"cron-job.org did not confirm suspension of unverified publisher job {job_id}.")
+        row["cron_job_status"] = "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
+        row["cron_job_suspended_at"] = datetime.now(timezone.utc).isoformat()
+        print(f"CRONJOB_SUSPENDED_UNVERIFIED: {row.get('publisher')} job_id={job_id}")
+
+    # Restore an existing publisher-specific trigger once branding is verified.
+    for row in to_resume:
+        job_id = int(row["cron_job_id"])
+        api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": {"enabled": True}})
+        verified = api_request("GET", f"/jobs/{job_id}", api_key)
+        details = verified.get("jobDetails", verified)
+        if isinstance(details, list):
+            details = details[0] if details else {}
+        if not isinstance(details, dict) or details.get("enabled") is not True:
+            raise RuntimeError(f"cron-job.org did not confirm reactivation of verified publisher job {job_id}.")
+        row["cron_job_status"] = "ACTIVE"
+        row["cron_job_reactivated_at"] = datetime.now(timezone.utc).isoformat()
+        print(f"CRONJOB_REACTIVATED_VERIFIED: {row.get('publisher')} job_id={job_id}")
+
+    if to_suspend or to_resume:
+        write_registry(data)
+
+    if pending and not dispatch_token:
+        for row in pending:
+            row["cron_job_status"] = "WAITING_FOR_REQUIRED_GITHUB_SECRETS"
+            row["cron_job_missing_secrets"] = ["ACTIONS_DISPATCH_TOKEN"]
+        write_registry(data)
+        print("CRONJOB_SYNC: ACTIONS_DISPATCH_TOKEN is missing; no new cron jobs were created.")
+        return
+
+    if not pending:
+        print("CRONJOB_SYNC: verified existing cron schedules reconciled.")
         return
 
     # One GET lets us recover safely if a previous run created a job but failed
