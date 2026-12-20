@@ -1502,6 +1502,12 @@ def publish_one(row, registry_data=None, test_mode=False):
         env=env,
         text=True,
     )
+    # Reuse any refreshed authenticated session before the next publisher in a batch.
+    rotated_state_path = OUT / "rotated_storage_state.json"
+    if rotated_state_path.is_file():
+        refreshed_state = rotated_state_path.read_text(encoding="utf-8")
+        os.environ["ACAST_STORAGE_STATE"] = refreshed_state
+        print("ACAST_SESSION_UPDATED_FOR_NEXT_PUBLISHER: refreshed session retained in this run.")
     if result.returncode != 0:
         raise RuntimeError(f"Acast publisher failed for {row.get('publisher')} (exit {result.returncode}).")
     confirmed_path = OUT / "acast_published.json"
