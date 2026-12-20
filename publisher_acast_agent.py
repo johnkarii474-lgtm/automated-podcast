@@ -1094,7 +1094,7 @@ def onboard():
                 ),
                 "official_feed_url": "",
                 "acast_show_url": "",
-                "acast_title": f"Independent {publisher} Audio Briefing",
+                "acast_title": publisher,
                 "acast_summary": f"Authorized audio editions of reporting and coverage from {publisher}",
                 "discovery_type": candidate.get("discovery_type", ""),
                 "discovered_at": datetime.now(timezone.utc).isoformat(),
