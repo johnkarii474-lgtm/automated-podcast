@@ -66,7 +66,7 @@ def storage_state_file():
 
 
 def open_show_settings(context, show_url, expected_show_id):
-    if not re.fullmatch(r"[0-9a-f]{26}", expected_show_id):
+    if not re.fullmatch(r"[0-9a-f]{24}", expected_show_id):
         raise RuntimeError("Refusing an Acast show ID outside the fixed cleanup manifest.")
     expected_url = f"https://open.acast.com/networks/{NETWORK_ID}/shows/{expected_show_id}"
     if show_url.rstrip("/") != expected_url:
@@ -86,7 +86,7 @@ def update_approved_titles(context, data):
     by_show_id = {}
     for row in rows:
         url = str(row.get("acast_show_url", "")).rstrip("/")
-        match = re.search(r"/shows/([0-9a-f]{26})$", url)
+        match = re.search(r"/shows/([0-9a-f]{24})$", url)
         if match:
             by_show_id[match.group(1)] = row
 
@@ -234,7 +234,7 @@ def delete_unapproved_shows(context):
     rows = registry.get("publishers", [])
     by_id = {}
     for row in rows:
-        match = re.search(r"/shows/([0-9a-f]{26})$", str(row.get("show_url", "")).rstrip("/"))
+        match = re.search(r"/shows/([0-9a-f]{24})$", str(row.get("show_url", "")).rstrip("/"))
         if match:
             by_id[match.group(1)] = row
 
