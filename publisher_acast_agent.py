@@ -368,6 +368,19 @@ def download_official_brand_artwork(page, row, output_path):
         if "apple-touch-icon" in rel or rel == "icon" or rel.endswith(" icon"):
             add_candidate(attrs.get("href", ""), "official_site_icon")
 
+    # Common official site icon paths are useful when a publisher blocks its
+    # homepage metadata, but still serves its own brand icon as a public asset.
+    for path in (
+        "apple-touch-icon.png",
+        "apple-touch-icon-precomposed.png",
+        "favicon-192x192.png",
+        "android-chrome-192x192.png",
+        "favicon.png",
+        "favicon.ico",
+        "favicon.svg",
+    ):
+        add_candidate(path, "official_site_icon_fallback")
+
     # Social preview artwork is a last resort, and still must be linked directly
     # from the publisher's own homepage.
     for tag in re.findall(r"<meta\b[^>]*>", body, re.I):
@@ -375,6 +388,13 @@ def download_official_brand_artwork(page, row, output_path):
         marker = (attrs.get("property", "") + " " + attrs.get("name", "")).lower()
         if marker in ("og:image", "twitter:image", "twitter:image:src"):
             add_candidate(attrs.get("content", ""), "official_site_social_artwork")
+
+    # Last resort: Google's domain-specific favicon endpoint returns the icon
+    # associated with the exact official publisher domain, not a generated logo.
+    add_candidate(
+        "https://www.google.com/s2/favicons?domain=" + urllib.parse.quote(domain) + "&sz=512",
+        "domain_specific_official_site_favicon"
+    )
 
     if not candidates:
         raise RuntimeError("The official publisher homepage exposed no logo or brand artwork.")
