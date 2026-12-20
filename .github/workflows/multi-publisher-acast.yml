@@ -27,7 +27,7 @@ permissions:
 
 concurrency:
   group: multi-publisher-acast-onboarding-v3
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   onboard:
