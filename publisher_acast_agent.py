@@ -399,9 +399,21 @@ def download_official_brand_artwork(page, row, output_path):
     if not candidates:
         raise RuntimeError("The official publisher homepage exposed no logo or brand artwork.")
 
+    # Prefer explicit publisher logos first, then official site icons, then
+    # the domain-specific favicon service. Keep the attempt count bounded.
+    priority = {
+        "jsonld_logo": 0,
+        "official_logo_meta": 1,
+        "official_header_logo": 2,
+        "official_site_icon": 3,
+        "domain_specific_official_site_favicon": 4,
+        "official_site_icon_fallback": 5,
+        "official_site_social_artwork": 6,
+    }
+    candidates.sort(key=lambda item: priority.get(item[1], 9))
     browser_origin_ready = False
     browser_origin_failed = False
-    for asset_url, reason in candidates[:12]:
+    for asset_url, reason in candidates[:4]:
         try:
             content_type = ""
             payload = b""
