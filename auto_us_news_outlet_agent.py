@@ -940,7 +940,8 @@ def discover():
         break
 
     created = None
-    create_enabled = os.getenv("AUTO_CREATE_SHOWS", "false").strip().lower() in {"1", "true", "yes"}
+    # Disabled: new shows must come only from the user-approved publisher roster.
+    create_enabled = False
     if selected and create_enabled:
         show_title = f"{selected['publisher']} — {TOPICS.get(selected['niche'], 'News')} Audio"
         show_url = create_show(selected["publisher"], selected["domain"], selected["niche"], selected["slug"])
@@ -1017,13 +1018,8 @@ def discover():
 
 def matrix():
     registry = load_json(REGISTRY, {"publishers": []})
-    slugs = [
-        {"slug": item["slug"]}
-        for item in registry.get("publishers", [])
-        if isinstance(item, dict) and item.get("status") == "active" and item.get("slug")
-    ]
-    if not slugs:
-        slugs = [{"slug": "__none__"}]
+    # Retired: this autonomous registry must never schedule or publish shows.
+    slugs = [{"slug": "__none__"}]
     value = json.dumps({"include": slugs}, separators=(",", ":"))
     path = os.getenv("GITHUB_OUTPUT")
     if path:
