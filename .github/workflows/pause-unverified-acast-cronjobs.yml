@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/pause-unverified-acast-cronjobs.yml"
+      - "cron_job_manager.py"
   workflow_dispatch:
 
 permissions:
