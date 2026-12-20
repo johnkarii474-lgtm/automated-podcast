@@ -1,13 +1,14 @@
 {
   "video_ids": [
     "32303763dd403042214232434ed84070dccb2f15f305d3c8b5cfac137b96ba39",
-    "a5ad5954b977e9d390d3359fea9fa3df9037dc68c057c120c8c8ad929f23a394"
+    "a5ad5954b977e9d390d3359fea9fa3df9037dc68c057c120c8c8ad929f23a394",
+    "9fb69426667f21d32c91cff83028bca745233ab84b2258792bbf635dd2deffbe"
   ],
   "skipped_short_ids": [],
   "last_published": {
-    "id": "a5ad5954b977e9d390d3359fea9fa3df9037dc68c057c120c8c8ad929f23a394",
-    "title": "This $5 Billion Company Wants Its Anti-Baldness Pill To Be The ‘GLP-1 Of Hair’",
-    "published_at": "2026-12-20T09:03:58.725702+00:00",
+    "id": "9fb69426667f21d32c91cff83028bca745233ab84b2258792bbf635dd2deffbe",
+    "title": "How Eric Trump Lost $1 Billion",
+    "published_at": "2026-12-20T21:01:38.821937+00:00",
     "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b25ca8218da88b9f5403d66"
   }
 }
