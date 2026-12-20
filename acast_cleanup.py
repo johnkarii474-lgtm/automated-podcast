@@ -96,6 +96,9 @@ def update_approved_titles(context, data):
 
     for show_id, expected_title in APPROVED_SHOWS.items():
         row = by_show_id[show_id]
+        if row.get("acast_title_verified") is True and row.get("title_update_status") == "verified":
+            print(f"ACAST_TITLE_VERIFICATION_ALREADY_SAVED: {expected_title}")
+            continue
         if row.get("publisher") != expected_title:
             raise RuntimeError(
                 f"Refusing to edit show {show_id}: registry publisher is {row.get('publisher')!r}, "
@@ -177,38 +180,86 @@ def delete_one_unapproved_show(context, show_id, target):
         title_field = page.locator("#general_title")
         title_field.wait_for(state="visible", timeout=15000)
         visible_title = title_field.input_value().strip()
-        print(f"ACAST_DELETE_TARGET_CHECK: {target['publisher']} | show_id={show_id} | current_title={visible_title!r}")
-
-        # A fixed URL/ID and the matching registry entry are both required; titles
-        # in the dashboard may already have been incorrectly changed.
-        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        print(f"ACAST_DELETE_TARGET_CHECK: {target['publisher']} | show_id        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
         page.wait_for_timeout(1000)
-        delete_button = page.get_by_role("button", name=re.compile(r"delete show", re.I)).last
-        if not delete_button.count():
-            delete_button = page.get_by_role("link", name=re.compile(r"delete show", re.I)).last
-        if not delete_button.count():
-            delete_button = page.get_by_text(re.compile(r"^\s*delete show\s*$", re.I)).last
-        if not delete_button.count():
-            raise RuntimeError(f"Acast Settings did not show a Delete show control for {target['publisher']}.")
+        diagnostic = page.evaluate("""() => {
+          const norm = el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+          const visible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+          const nodes = Array.from(document.querySelectorAll('body *')).filter(
+            el => visible(el) && /delete show/i.test(norm(el)) && norm(el).length < 180
+          ).slice(-20);
+          return nodes.map(el => {
+            const chain = [];
+            let cur = el;
+            for (let i = 0; cur && i < 5; i++, cur = cur.parentElement) {
+              const style = getComputedStyle(cur);
+              const keys = Object.keys(cur).filter(k => k.startsWith('__reactProps') || k.startsWith('__reactEventHandlers'));
+              chain.push({
+                tag: cur.tagName, role: cur.getAttribute('role'), type: cur.getAttribute('type'),
+                text: norm(cur).slice(0, 180), aria: cur.getAttribute('aria-label'),
+                testid: cur.getAttribute('data-testid'), id: cur.id,
+                className: String(cur.className || '').slice(0, 180),
+                href: cur.getAttribute('href'), tabindex: cur.getAttribute('tabindex'),
+                cursor: style.cursor, onclick: !!cur.onclick, reactEventProps: keys,
+                outerHTML: cur.outerHTML.slice(0, 1000)
+              });
+            }
+            return chain;
+          });
+        }""")
+        print("ACAST_DELETE_DOM_DIAGNOSTIC:", json.dumps(diagnostic, ensure_ascii=False)[:9000])
 
-        # Acast's documented Delete Show flow requires confirmation. Accept a
-        # native browser confirmation only after clicking this exact delete control.
+        delete_button = page.locator("button:visible").filter(
+            has_text=re.compile(r"^\s*delete show\s*$", re.I)
+        ).last
+        if not delete_button.count():
+            delete_button = page.locator("a:visible").filter(
+                has_text=re.compile(r"^\s*delete show\s*$", re.I)
+            ).last
+        if not delete_button.count():
+            delete_button = page.locator("[role='button']:visible").filter(
+                has_text=re.compile(r"^\s*delete show\s*$", re.I)
+            ).last
+        if not delete_button.count():
+            raise RuntimeError(
+                f"No semantic interactive Delete show control was found for {target['publisher']}; "
+                "review ACAST_DELETE_DOM_DIAGNOSTIC in the workflow log."
+            )
+
+        control = delete_button.evaluate("""el => ({
+          tag: el.tagName, role: el.getAttribute('role'), text: (el.innerText || el.textContent || '').trim(),
+          aria: el.getAttribute('aria-label'), className: String(el.className || ''),
+          disabled: !!el.disabled, outerHTML: el.outerHTML.slice(0, 1400)
+        })""")
+        print("ACAST_DELETE_CONTROL_SELECTED:", json.dumps(control, ensure_ascii=False))
+        if control.get("disabled"):
+            raise RuntimeError(f"Acast Delete show control is disabled for {target['publisher']}.")
+
         page.once("dialog", lambda dialog: dialog.accept())
         delete_button.scroll_into_view_if_needed()
         delete_button.click(timeout=15000)
-        page.wait_for_timeout(1200)
+        page.wait_for_timeout(2500)
 
-        dialogs = page.locator("[role='dialog']:visible, .ant-modal-wrap:visible")
+        dialogs = page.locator("[role='dialog']:visible, .ant-modal-wrap:visible, [aria-modal='true']:visible")
         if dialogs.count():
             dialog = dialogs.last
             dialog_text = " ".join(dialog.inner_text().split())
+            print(f"ACAST_DELETE_CONFIRMATION_DIALOG: {target['publisher']} | {dialog_text[:1000]}")
             if not re.search(r"delete|permanent|cannot be undone", dialog_text, re.I):
                 raise RuntimeError(
                     f"Unexpected confirmation dialog for {target['publisher']}; refusing to confirm: {dialog_text[:600]}"
                 )
-            confirm = dialog.get_by_role("button", name=re.compile(r"^(delete|delete show|yes, delete)$", re.I)).last
+            confirm = dialog.locator("button:visible").filter(
+                has_text=re.compile(r"^(delete|delete show|yes, delete|confirm|remove)$", re.I)
+            ).last
             if not confirm.count():
                 raise RuntimeError(
+                    f"Delete confirmation button was not recognised for {target['publisher']}: {dialog_text[:600]}"
+                )
+            confirm.click(timeout=15000)
+        else:
+            print(f"ACAST_DELETE_NO_MODAL_AFTER_CONTROL_CLICK: {target['publisher']}")
+     raise RuntimeError(
                     f"Delete confirmation button was not recognised for {target['publisher']}: {dialog_text[:600]}"
                 )
             confirm.click(timeout=15000)
