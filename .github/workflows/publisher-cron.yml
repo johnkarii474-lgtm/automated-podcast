@@ -41,7 +41,7 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Validate publisher runner
         run: |
-          python -m py_compile publisher_acast_agent.py acast_video_publisher.py cron_job_manager.py
+          python -m py_compile publisher_acast_agent.py acast_video_publisher.py cron_job_manager.py acast_session_store.py
           python cron_job_manager.py self-test
       - name: Restore encrypted Acast browser session
         env:
