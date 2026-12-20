@@ -215,7 +215,10 @@
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
       "cron_job_created_at": "2026-12-13T07:06:34.360298+00:00",
-      "cron_job_suspended_at": "2026-12-20T06:40:14.497263+00:00"
+      "cron_job_suspended_at": "2026-12-20T06:40:14.497263+00:00",
+      "branding_repair_attempt_nairobi_date": "2026-12-20",
+      "branding_repair_status": "failed",
+      "branding_repair_error": "Locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator(\"button.ant-btn-primary:visible\").filter(has_text=re.compile(r\"^Save$\", re.IGNORECASE)).last - locator resolved to <button disabled type=\"button\" class=\"ant-btn css-1enej14 css-var-rb ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 29 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms"
     },
     {
       "publisher": "Politico",
@@ -243,7 +246,10 @@
       "cron_job_interval_minutes": 30,
       "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
       "cron_job_created_at": "2026-12-14T09:06:21.542718+00:00",
-      "cron_job_suspended_at": "2026-12-20T06:40:15.624926+00:00"
+      "cron_job_suspended_at": "2026-12-20T06:40:15.624926+00:00",
+      "branding_repair_attempt_nairobi_date": "2026-12-20",
+      "branding_repair_status": "failed",
+      "branding_repair_error": "Locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator(\"button.ant-btn-primary:visible\").filter(has_text=re.compile(r\"^Save$\", re.IGNORECASE)).last - locator resolved to <button disabled type=\"button\" class=\"ant-btn css-1enej14 css-var-rb ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 29 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms"
     },
     {
       "publisher": "CNBC",
@@ -271,7 +277,10 @@
       "cron_job_interval_minutes": 30,
       "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
       "cron_job_created_at": "2026-12-15T06:57:27.489320+00:00",
-      "cron_job_suspended_at": "2026-12-20T06:40:16.653068+00:00"
+      "cron_job_suspended_at": "2026-12-20T06:40:16.653068+00:00",
+      "branding_repair_attempt_nairobi_date": "2026-12-20",
+      "branding_repair_status": "failed",
+      "branding_repair_error": "Locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator(\"button.ant-btn-primary:visible\").filter(has_text=re.compile(r\"^Save$\", re.IGNORECASE)).last - locator resolved to <button disabled type=\"button\" class=\"ant-btn css-1enej14 css-var-rb ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 29 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms"
     },
     {
       "publisher": "The Washington Post",
@@ -299,7 +308,10 @@
       "cron_job_interval_minutes": 30,
       "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
       "cron_job_created_at": "2026-12-16T02:51:04.455835+00:00",
-      "cron_job_suspended_at": "2026-12-20T06:40:17.755014+00:00"
+      "cron_job_suspended_at": "2026-12-20T06:40:17.755014+00:00",
+      "branding_repair_attempt_nairobi_date": "2026-12-20",
+      "branding_repair_status": "failed",
+      "branding_repair_error": "Locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator(\"button.ant-btn-primary:visible\").filter(has_text=re.compile(r\"^Save$\", re.IGNORECASE)).last - locator resolved to <button disabled type=\"button\" class=\"ant-btn css-1enej14 css-var-rb ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 29 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms"
     },
     {
       "publisher": "USA Today",
@@ -327,7 +339,10 @@
       "cron_job_interval_minutes": 30,
       "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
       "cron_job_created_at": "2026-12-16T22:08:52.346583+00:00",
-      "cron_job_suspended_at": "2026-12-20T06:40:18.805659+00:00"
+      "cron_job_suspended_at": "2026-12-20T06:40:18.805659+00:00",
+      "branding_repair_attempt_nairobi_date": "2026-12-20",
+      "branding_repair_status": "failed",
+      "branding_repair_error": "Locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator(\"button.ant-btn-primary:visible\").filter(has_text=re.compile(r\"^Save$\", re.IGNORECASE)).last - locator resolved to <button disabled type=\"button\" class=\"ant-btn css-1enej14 css-var-rb ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 29 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms"
     },
     {
       "publisher": "The Athletic",
@@ -356,7 +371,10 @@
       "cron_job_interval_minutes": 30,
       "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
       "cron_job_created_at": "2026-12-18T10:20:41.624844+00:00",
-      "cron_job_suspended_at": "2026-12-20T06:40:19.875746+00:00"
+      "cron_job_suspended_at": "2026-12-20T06:40:19.875746+00:00",
+      "branding_repair_attempt_nairobi_date": "2026-12-20",
+      "branding_repair_status": "failed",
+      "branding_repair_error": "Locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator(\"button.ant-btn-primary:visible\").filter(has_text=re.compile(r\"^Save$\", re.IGNORECASE)).last - locator resolved to <button disabled type=\"button\" class=\"ant-btn css-1enej14 css-var-rb ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 29 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms"
     },
     {
       "publisher": "Forbes",
@@ -384,7 +402,10 @@
       "cron_job_interval_minutes": 30,
       "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
       "cron_job_created_at": "2026-12-19T00:06:52.526295+00:00",
-      "cron_job_suspended_at": "2026-12-20T06:40:20.876772+00:00"
+      "cron_job_suspended_at": "2026-12-20T06:40:20.876772+00:00",
+      "branding_repair_attempt_nairobi_date": "2026-12-20",
+      "branding_repair_status": "failed",
+      "branding_repair_error": "Locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator(\"button.ant-btn-primary:visible\").filter(has_text=re.compile(r\"^Save$\", re.IGNORECASE)).last - locator resolved to <button disabled type=\"button\" class=\"ant-btn css-1enej14 css-var-rb ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 29 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms"
     },
     {
       "publisher": "Vox",
@@ -412,7 +433,10 @@
       "cron_job_interval_minutes": 30,
       "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
       "cron_job_created_at": "2026-12-19T22:47:24.475086+00:00",
-      "cron_job_suspended_at": "2026-12-20T06:40:21.942308+00:00"
+      "cron_job_suspended_at": "2026-12-20T06:40:21.942308+00:00",
+      "branding_repair_attempt_nairobi_date": "2026-12-20",
+      "branding_repair_status": "failed",
+      "branding_repair_error": "Locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator(\"button.ant-btn-primary:visible\").filter(has_text=re.compile(r\"^Save$\", re.IGNORECASE)).last - locator resolved to <button disabled type=\"button\" class=\"ant-btn css-1enej14 css-var-rb ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block\">…</button> - attempting click action 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 20ms 2 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 100ms 29 × waiting for element to be visible, enabled and stable - element is not enabled - retrying click action - waiting 500ms"
     },
     {
       "publisher": "People",
