@@ -10,7 +10,7 @@ on:
         description: "Discover and automatically create one new Acast show"
         required: true
         type: boolean
-        default: true
+        default: false
   schedule:
     # New-outlet discovery and show creation at 06:00 Africa/Nairobi
     - cron: "0 3 * * *"
@@ -54,12 +54,12 @@ jobs:
           python -m playwright install --with-deps chromium
           python -m py_compile auto_us_news_outlet_agent.py acast_video_publisher.py
 
-      - name: Discover US niche publishers and create one new Acast show automatically
+      - name: Scan publisher feeds only; automatic show creation is disabled
         env:
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
-          AUTO_CREATE_SHOWS: "true"
+          AUTO_CREATE_SHOWS: "false"
         run: python auto_us_news_outlet_agent.py discover
 
       - name: Persist new show registry and source configuration
