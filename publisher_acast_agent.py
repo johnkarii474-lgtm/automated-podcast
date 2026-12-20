@@ -399,7 +399,9 @@ def download_official_brand_artwork(page, row, output_path):
     if not candidates:
         raise RuntimeError("The official publisher homepage exposed no logo or brand artwork.")
 
-    for asset_url, reason in candidates[:18]:
+    browser_origin_ready = False
+    browser_origin_failed = False
+    for asset_url, reason in candidates[:12]:
         try:
             content_type = ""
             payload = b""
@@ -413,7 +415,7 @@ def download_official_brand_artwork(page, row, output_path):
                         "Referer": homepage,
                     },
                 )
-                with urllib.request.urlopen(request, timeout=25) as response:
+                with urllib.request.urlopen(request, timeout=8) as response:
                     content_type = str(response.headers.get("Content-Type", "")).split(";", 1)[0].lower()
                     payload = response.read(12 * 1024 * 1024 + 1)
             except Exception as exc:
@@ -433,34 +435,43 @@ def download_official_brand_artwork(page, row, output_path):
                     + "'></div></body></html>",
                     wait_until="load",
                 )
+                browser_origin_ready = False
             else:
-                # Use Chromium's normal image request path from the publisher's
-                # own homepage so protected CDNs receive the correct referrer.
-                page.goto(homepage, wait_until="domcontentloaded", timeout=45000)
-                page.wait_for_timeout(500)
+                # Keep one browser page on the publisher's origin, so protected
+                # image CDNs receive the correct referrer without reopening the
+                # homepage for every fallback icon.
+                if browser_origin_failed:
+                    continue
+                if not browser_origin_ready:
+                    page.goto(homepage, wait_until="domcontentloaded", timeout=20000)
+                    browser_origin_ready = True
                 page.set_viewport_size({"width": 1200, "height": 1200})
                 page.evaluate(
                     """src => {
-                        document.body.replaceChildren();
-                        document.documentElement.style.background = 'transparent';
-                        document.body.style.cssText = 'margin:0;width:1200px;height:1200px;background:transparent;';
-                        const stage = document.createElement('div');
-                        stage.id = 'stage';
-                        stage.style.cssText = 'width:1200px;height:1200px;display:flex;align-items:center;justify-content:center;background:transparent;';
-                        const img = document.createElement('img');
-                        img.id = 'brand';
-                        img.src = src;
-                        img.style.cssText = 'max-width:88%;max-height:78%;object-fit:contain;';
-                        stage.appendChild(img);
-                        document.body.appendChild(stage);
+                        let stage = document.getElementById('stage');
+                        if (!stage) {
+                            document.body.replaceChildren();
+                            document.documentElement.style.background = 'transparent';
+                            document.body.style.cssText = 'margin:0;width:1200px;height:1200px;background:transparent;';
+                            stage = document.createElement('div');
+                            stage.id = 'stage';
+                            stage.style.cssText = 'width:1200px;height:1200px;display:flex;align-items:center;justify-content:center;background:transparent;';
+                            const img = document.createElement('img');
+                            img.id = 'brand';
+                            img.style.cssText = 'max-width:88%;max-height:78%;object-fit:contain;';
+                            stage.appendChild(img);
+                            document.body.appendChild(stage);
+                        }
+                        const image = document.getElementById('brand');
+                        image.src = src;
                     }""",
                     asset_url,
                 )
 
-            page.locator("#brand").wait_for(state="visible", timeout=15000)
+            page.locator("#brand").wait_for(state="visible", timeout=6000)
             page.wait_for_function(
                 "() => { const i=document.querySelector('#brand'); return i && i.complete && i.naturalWidth > 0 && i.naturalHeight > 0; }",
-                timeout=15000,
+                timeout=8000,
             )
             dimensions = page.locator("#brand").evaluate(
                 "img => ({width: img.naturalWidth, height: img.naturalHeight})"
@@ -477,6 +488,8 @@ def download_official_brand_artwork(page, row, output_path):
                 print("OFFICIAL_PUBLISHER_ARTWORK:", row.get("publisher"), "|", reason, "|", asset_url)
             return asset_url
         except Exception as exc:
+            if not browser_origin_ready and direct_error is not None and "Timeout" in type(exc).__name__:
+                browser_origin_failed = True
             print("Official brand image candidate unavailable:", asset_url, type(exc).__name__)
             continue
 
