@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: acast-one-off-episode-test
+  group: acast-authenticated-publishing
   cancel-in-progress: false
 
 jobs:
@@ -55,6 +55,10 @@ jobs:
           print("ONE_OFF_TEST_RUNNER_VALIDATED")
           PY
 
+      - name: Restore encrypted Acast browser session
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py restore
       - name: Publish at most one episode to each approved, title-verified show
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
@@ -88,6 +92,36 @@ jobs:
             git rebase origin/main
           done
           echo "Could not commit one-off test state after five attempts."
+          exit 1
+
+      - name: Encrypt refreshed Acast browser session
+        if: always()
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py seal
+
+      - name: Commit encrypted Acast browser session
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ ! -f secrets/acast_storage_state.enc ]]; then
+            echo "No encrypted Acast session file to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add secrets/acast_storage_state.enc
+          if git diff --cached --quiet; then
+            echo "Encrypted Acast session is unchanged."
+            exit 0
+          fi
+          git commit -m "Persist encrypted Acast browser session"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not persist encrypted Acast session after five attempts."
           exit 1
 
       - name: Upload one-off publishing results
