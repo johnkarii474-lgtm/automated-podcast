@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: pause-unverified-acast-cronjobs
@@ -37,3 +37,26 @@ jobs:
           CRONJOB_API_KEY: ${{ secrets.CRONJOB_API_KEY }}
           ACTIONS_DISPATCH_TOKEN: ${{ secrets.ACTIONS_DISPATCH_TOKEN }}
         run: python cron_job_manager.py sync
+
+      - name: Persist verified cron suspension and publisher status
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publisher_permissions.json
+          if git diff --cached --quiet; then
+            echo "Publisher schedule status already up to date."
+            exit 0
+          fi
+          git commit -m "Record suspended Acast schedules pending branding verification"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "Suspended Acast schedule state saved."
+              exit 0
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not persist cron suspension state after five attempts."
+          exit 1
