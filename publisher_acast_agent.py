@@ -289,7 +289,20 @@ def download_official_brand_artwork(page, row, output_path):
     if not domain:
         raise RuntimeError("Publisher's official domain could not be parsed.")
     homepage = "https://" + domain + "/"
-    body = fetch(homepage, timeout=25).decode("utf-8", errors="replace")
+    try:
+        body = fetch(homepage, timeout=25).decode("utf-8", errors="replace")
+    except Exception as direct_error:
+        # Many publisher sites block bare urllib requests. Retry through the real
+        # Chromium browser used for Acast, without bypassing any access controls.
+        try:
+            page.goto(homepage, wait_until="domcontentloaded", timeout=45000)
+            page.wait_for_timeout(2500)
+            body = page.content()
+        except Exception as browser_error:
+            raise RuntimeError(
+                f"Could not read the publisher's official homepage ({type(direct_error).__name__}; "
+                f"browser fallback: {type(browser_error).__name__})."
+            ) from browser_error
 
     candidates = []
 
@@ -368,39 +381,57 @@ def download_official_brand_artwork(page, row, output_path):
 
     for asset_url, reason in candidates[:18]:
         try:
-            request = urllib.request.Request(
-                asset_url,
-                headers={
-                    "User-Agent": USER_AGENT,
-                    "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-                    "Referer": homepage,
-                },
-            )
-            with urllib.request.urlopen(request, timeout=25) as response:
-                content_type = str(response.headers.get("Content-Type", "")).split(";", 1)[0].lower()
-                payload = response.read(12 * 1024 * 1024 + 1)
-            if len(payload) > 12 * 1024 * 1024 or len(payload) < 1024:
-                continue
-            if not content_type.startswith("image/"):
-                continue
+            content_type = ""
+            payload = b""
+            direct_error = None
+            try:
+                request = urllib.request.Request(
+                    asset_url,
+                    headers={
+                        "User-Agent": USER_AGENT,
+                        "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+                        "Referer": homepage,
+                    },
+                )
+                with urllib.request.urlopen(request, timeout=25) as response:
+                    content_type = str(response.headers.get("Content-Type", "")).split(";", 1)[0].lower()
+                    payload = response.read(12 * 1024 * 1024 + 1)
+            except Exception as exc:
+                direct_error = exc
 
-            encoded = base64.b64encode(payload).decode("ascii")
-            page.set_viewport_size({"width": 1200, "height": 1200})
-            page.set_content(
-                "<!doctype html><html><head><style>"
-                "html,body{margin:0;width:1200px;height:1200px;background:transparent;}"
-                "#stage{width:1200px;height:1200px;display:flex;align-items:center;"
-                "justify-content:center;background:transparent;}"
-                "#brand{max-width:88%;max-height:78%;object-fit:contain;}"
-                "</style></head><body><div id='stage'><img id='brand' src='data:"
-                + content_type + ";base64," + encoded
-                + "'></div></body></html>",
-                wait_until="load",
-            )
-            page.locator("#brand").wait_for(state="visible", timeout=10000)
+            if payload and len(payload) <= 12 * 1024 * 1024 and len(payload) >= 1024 and content_type.startswith("image/"):
+                encoded = base64.b64encode(payload).decode("ascii")
+                page.set_viewport_size({"width": 1200, "height": 1200})
+                page.set_content(
+                    "<!doctype html><html><head><style>"
+                    "html,body{margin:0;width:1200px;height:1200px;background:transparent;}"
+                    "#stage{width:1200px;height:1200px;display:flex;align-items:center;"
+                    "justify-content:center;background:transparent;}"
+                    "#brand{max-width:88%;max-height:78%;object-fit:contain;}"
+                    "</style></head><body><div id='stage'><img id='brand' src='data:"
+                    + content_type + ";base64," + encoded
+                    + "'></div></body></html>",
+                    wait_until="load",
+                )
+            else:
+                # Use Chromium's normal image request path for CDNs that reject urllib.
+                page.set_viewport_size({"width": 1200, "height": 1200})
+                page.set_content(
+                    "<!doctype html><html><head><style>"
+                    "html,body{margin:0;width:1200px;height:1200px;background:transparent;}"
+                    "#stage{width:1200px;height:1200px;display:flex;align-items:center;"
+                    "justify-content:center;background:transparent;}"
+                    "#brand{max-width:88%;max-height:78%;object-fit:contain;}"
+                    "</style></head><body><div id='stage'><img id='brand' src='"
+                    + html.escape(asset_url, quote=True)
+                    + "'></div></body></html>",
+                    wait_until="load",
+                )
+
+            page.locator("#brand").wait_for(state="visible", timeout=15000)
             page.wait_for_function(
                 "() => { const i=document.querySelector('#brand'); return i && i.complete && i.naturalWidth > 0 && i.naturalHeight > 0; }",
-                timeout=10000,
+                timeout=15000,
             )
             dimensions = page.locator("#brand").evaluate(
                 "img => ({width: img.naturalWidth, height: img.naturalHeight})"
@@ -411,7 +442,10 @@ def download_official_brand_artwork(page, row, output_path):
             page.screenshot(path=str(output_path), full_page=True, omit_background=True)
             if not output_path.exists() or output_path.stat().st_size < 1000:
                 continue
-            print("OFFICIAL_PUBLISHER_ARTWORK:", row.get("publisher"), "|", reason, "|", asset_url)
+            if direct_error:
+                print("OFFICIAL_PUBLISHER_ARTWORK_BROWSER_FALLBACK:", row.get("publisher"), "|", asset_url)
+            else:
+                print("OFFICIAL_PUBLISHER_ARTWORK:", row.get("publisher"), "|", reason, "|", asset_url)
             return asset_url
         except Exception as exc:
             print("Official brand image candidate unavailable:", asset_url, type(exc).__name__)
@@ -487,16 +521,47 @@ def update_existing_acast_show_branding(row):
             title_field.first.fill(title)
             summary_field.first.fill(summary)
             file_inputs = page.locator('input[type="file"]')
-            image_input = page.locator('input[type="file"][accept*="image" i]')
-            if image_input.count():
-                upload = image_input.first
-            elif file_inputs.count() == 1:
-                upload = file_inputs.first
-            else:
+            input_metadata = file_inputs.evaluate_all(
+                """els => els.map((el, index) => {
+                    const labels = Array.from(el.labels || []).map(x => x.innerText || '').join(' ');
+                    const parentText = el.parentElement?.parentElement?.innerText || '';
+                    const ancestorText = el.parentElement?.parentElement?.parentElement?.innerText || '';
+                    return {
+                        index,
+                        id: el.id || '',
+                        name: el.name || '',
+                        accept: el.accept || '',
+                        aria: el.getAttribute('aria-label') || '',
+                        labels,
+                        className: String(el.className || ''),
+                        context: (labels + ' ' + parentText + ' ' + ancestorText).replace(/\\s+/g, ' ').slice(0, 500)
+                    };
+                })"""
+            )
+            scored_inputs = []
+            for item in input_metadata:
+                accept = str(item.get("accept", "")).lower()
+                context_text = " ".join(str(item.get(k, "")) for k in ("id", "name", "aria", "labels", "className", "context")).lower()
+                score = 0
+                if "image" in accept or re.search(r"\\.(?:png|jpe?g|webp|gif|svg)", accept):
+                    score += 10
+                if re.search(r"cover|artwork|thumbnail|logo|show.?image|podcast.?image|brand.?image", context_text):
+                    score += 12
+                if re.search(r"avatar|profile.?photo|episode.?audio|audio.?file|video.?file", context_text):
+                    score -= 20
+                if "audio/" in accept or "video/" in accept:
+                    score -= 30
+                scored_inputs.append((score, int(item["index"])))
+            if not scored_inputs:
+                raise RuntimeError("Acast show settings exposed no file inputs for artwork upload.")
+            best_score = max(score for score, _ in scored_inputs)
+            best_indices = [index for score, index in scored_inputs if score == best_score and score > 0]
+            if len(best_indices) != 1:
                 raise RuntimeError(
-                    "Acast show settings did not expose one unambiguous artwork upload control. "
-                    f"File input count: {file_inputs.count()}"
+                    "Could not safely identify one Acast artwork upload field. "
+                    "File input details: " + json.dumps(input_metadata, ensure_ascii=False)[:3000]
                 )
+            upload = file_inputs.nth(best_indices[0])
             upload.set_input_files(str(artwork_path))
             _confirm_brand_image_crop(page)
 
