@@ -122,7 +122,6 @@ jobs:
                       raise RuntimeError("Deletion dialog did not show a clear Delete/Confirm button; no confirmation was submitted.")
                   confirm.last.click()
               else:
-                  panel = page.get_by_text(re.compile(r"delete.*vox|permanently delete", re.I))
                   print("POST-CLICK_TEXT:", page.locator("body").inner_text()[:4500])
                   confirm = page.get_by_role("button", name=re.compile(r"^(Delete Show|Delete|Confirm)$", re.I))
                   if not confirm.count():
@@ -145,3 +144,4 @@ jobs:
               context.close()
               browser.close()
           PY
+# Trigger the one-time Vox deletion job now that the workflow exists.
