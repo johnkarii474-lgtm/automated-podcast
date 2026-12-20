@@ -181,33 +181,34 @@ def delete_one_unapproved_show(context, show_id, target):
         title_field.wait_for(state="visible", timeout=15000)
         visible_title = title_field.input_value().strip()
         print(f"ACAST_DELETE_TARGET_CHECK: {target['publisher']} | show_id={show_id} | current_title={visible_title!r}")
-        panel = page.locator(".ant-collapse").filter(
+        headers = page.locator(".ant-collapse-header").filter(
             has_text=re.compile(r"^\s*delete show\s*$", re.I)
-        ).last
-        if not panel.count():
-            raise RuntimeError(f"Acast Delete show accordion was not found for {target['publisher']}.")
-        header = panel.locator(".ant-collapse-header")
+        )
+        if not headers.count():
+            raise RuntimeError(f"Acast Delete show accordion header was not found for {target['publisher']}.")
+        header = headers.last
         header.scroll_into_view_if_needed()
-        if header.get_attribute("aria-expanded") != "true":
+        expanded_before = header.get_attribute("aria-expanded")
+        print(f"ACAST_DELETE_ACCORDION_STATE: {target['publisher']} | before={expanded_before}")
+        if expanded_before != "true":
             header.click(timeout=15000)
-            page.wait_for_function(
-                """() => {
-                  const headers = Array.from(document.querySelectorAll('.ant-collapse-header'));
-                  return headers.some(h => /^delete show$/i.test((h.innerText || '').trim()) &&
-                    h.getAttribute('aria-expanded') === 'true');
-                }""",
-                timeout=10000,
+            page.wait_for_timeout(1000)
+        expanded_after = header.get_attribute("aria-expanded")
+        if expanded_after != "true":
+            raise RuntimeError(
+                f"Acast Delete show accordion did not expand for {target['publisher']}; "
+                f"aria-expanded={expanded_after!r}."
             )
-        page.wait_for_timeout(500)
-        expanded_details = panel.evaluate("""el => ({
+        item = header.locator("xpath=..")
+        expanded_details = item.evaluate("""el => ({
           text: (el.innerText || '').trim(),
-          html: el.innerHTML.slice(0, 12000),
+          html: el.innerHTML.slice(0, 16000),
           controls: Array.from(el.querySelectorAll('button,a,[role="button"],input'))
             .map(x => ({
               tag: x.tagName, role: x.getAttribute('role'), type: x.getAttribute('type'),
               text: (x.innerText || x.value || x.textContent || '').trim(),
               aria: x.getAttribute('aria-label'), disabled: !!x.disabled,
-              className: String(x.className || ''), outerHTML: x.outerHTML.slice(0, 1500)
+              className: String(x.className || ''), outerHTML: x.outerHTML.slice(0, 1600)
             }))
         })""")
         print("ACAST_DELETE_EXPANDED_SECTION:", target["publisher"], json.dumps(expanded_details, ensure_ascii=False)[:12000])
