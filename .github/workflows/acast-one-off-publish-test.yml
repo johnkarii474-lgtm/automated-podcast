@@ -1,11 +1,6 @@
 name: One-off Acast Publisher Episode Test
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/acast-one-off-publish-test.yml"
-      - "publisher_permissions.json"
   workflow_dispatch:
 
 permissions:
