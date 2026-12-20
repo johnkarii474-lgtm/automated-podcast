@@ -40,7 +40,7 @@ jobs:
 
       - name: Validate the one-off test runner
         run: |
-          python -m py_compile publisher_acast_agent.py acast_video_publisher.py
+          python -m py_compile publisher_acast_agent.py acast_video_publisher.py acast_session_store.py capture_acast_session.py
           python - <<'PY'
           import ast
           from pathlib import Path
