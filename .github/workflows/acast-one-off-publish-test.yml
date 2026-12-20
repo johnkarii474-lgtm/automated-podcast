@@ -1,6 +1,10 @@
 name: One-off Acast Publisher Episode Test
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "RUN_ONE_OFF_ACAST_NOW"
   workflow_dispatch:
 
 permissions:
