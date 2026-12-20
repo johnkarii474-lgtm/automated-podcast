@@ -58,12 +58,12 @@ jobs:
       - name: Restore encrypted Acast browser session
         env:
           ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
         run: python acast_session_store.py restore
       - name: Publish at most one episode to each approved, title-verified show
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
           ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
-          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
           ACAST_DRY_RUN: "false"
           ACAST_DIRECT_PUBLISH: "true"
         run: python publisher_acast_agent.py test-publish
