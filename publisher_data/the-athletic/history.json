@@ -1,13 +1,14 @@
 {
   "video_ids": [
     "d9fa4650b14bdb4981c750a7436e8f95328f72748c97d85cacc914d50c819756",
-    "3d211efb697cd010b93c1b001ee4746f2be135ebdcb2cfdabb974f95199a73ae"
+    "3d211efb697cd010b93c1b001ee4746f2be135ebdcb2cfdabb974f95199a73ae",
+    "5a96a6f1a0ce0d404a45139d7ff40311f94fb01d9e8cf7d7109bcfa57806f713"
   ],
   "skipped_short_ids": [],
   "last_published": {
-    "id": "3d211efb697cd010b93c1b001ee4746f2be135ebdcb2cfdabb974f95199a73ae",
-    "title": "Buying or Selling NFL Offseasons: The Playoff Hopefuls",
-    "published_at": "2026-12-20T09:14:54.620913+00:00",
+    "id": "5a96a6f1a0ce0d404a45139d7ff40311f94fb01d9e8cf7d7109bcfa57806f713",
+    "title": "Lingering Questions about the NFC North",
+    "published_at": "2026-12-20T21:08:42.487784+00:00",
     "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b2508dffc957d9d5e1c8653"
   }
 }
