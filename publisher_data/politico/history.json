@@ -1,13 +1,14 @@
 {
   "video_ids": [
     "a7203fdf073d26e9d946964d9a76ddc2cbd4b9565f58f123079cb54ee6e6d46a",
-    "c45df54767c23b701e6c412c4fa56cab71cbe786f202683328641a70873a91e7"
+    "c45df54767c23b701e6c412c4fa56cab71cbe786f202683328641a70873a91e7",
+    "61a5a7452669d3d0e378c58346be42c5f367e5659bb99ae427899b7c09baf247"
   ],
   "skipped_short_ids": [],
   "last_published": {
-    "id": "c45df54767c23b701e6c412c4fa56cab71cbe786f202683328641a70873a91e7",
-    "title": "Lutnick takes the hot seat",
-    "published_at": "2026-12-20T07:41:35.148880+00:00",
+    "id": "61a5a7452669d3d0e378c58346be42c5f367e5659bb99ae427899b7c09baf247",
+    "title": "Could Texas swing purple?",
+    "published_at": "2026-12-20T09:06:06.629950+00:00",
     "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b1fb173d787b212458d4a6f"
   }
 }
