@@ -1,12 +1,13 @@
 {
   "video_ids": [
-    "96f71c0d35bc3e1891d114298d02c1ebe272abcd1eb99b89f6ab6743a066bfce"
+    "96f71c0d35bc3e1891d114298d02c1ebe272abcd1eb99b89f6ab6743a066bfce",
+    "a99f889edb2702edd7e378262727722c31f5c888094237e04731b40856cad33d"
   ],
   "skipped_short_ids": [],
   "last_published": {
-    "id": "96f71c0d35bc3e1891d114298d02c1ebe272abcd1eb99b89f6ab6743a066bfce",
-    "title": "Trump talks AI and ending the Russia-Ukraine war at G20 summit",
-    "published_at": "2026-12-20T07:44:28.826916+00:00",
+    "id": "a99f889edb2702edd7e378262727722c31f5c888094237e04731b40856cad33d",
+    "title": "Police bypass safeguards on Flock license plate tracking system",
+    "published_at": "2026-12-20T09:08:05.741473+00:00",
     "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b230bda979b58e62c3203ea"
   }
 }
