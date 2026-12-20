@@ -234,7 +234,7 @@
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
       "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
-      "official_feed_url": "",
+      "official_feed_url": "https://feeds.megaphone.fm/ASD6963560714",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b1fb173d787b212458d4a6f",
       "acast_title": "Politico",
       "acast_summary": "Authorized audio editions of reporting and coverage from Politico.",
@@ -255,7 +255,8 @@
       "acast_title_verified": true,
       "acast_title_verified_at": "2026-12-20T06:51:00.067926+00:00",
       "title_update_status": "verified",
-      "branding_version": 0
+      "branding_version": 0,
+      "official_feed_type": "publisher_podcast_audio_rss"
     },
     {
       "publisher": "CNBC",
@@ -268,7 +269,7 @@
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
       "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
-      "official_feed_url": "",
+      "official_feed_url": "https://feeds.simplecast.com/oloBAvaH",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b20e4bde1c91cc53fbc50b7",
       "acast_title": "CNBC",
       "acast_summary": "Authorized audio editions of reporting and coverage from CNBC.",
@@ -289,7 +290,8 @@
       "acast_title_verified": true,
       "acast_title_verified_at": "2026-12-20T06:51:06.003091+00:00",
       "title_update_status": "verified",
-      "branding_version": 0
+      "branding_version": 0,
+      "official_feed_type": "publisher_podcast_audio_rss"
     },
     {
       "publisher": "The Washington Post",
@@ -302,7 +304,7 @@
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
       "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
-      "official_feed_url": "",
+      "official_feed_url": "https://d2twjzbevf8hdx.cloudfront.net/itunes/the-7.xml",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b21fc7e63b718193619832a",
       "acast_title": "The Washington Post",
       "acast_summary": "Authorized audio editions of reporting and coverage from The Washington Post.",
@@ -323,7 +325,8 @@
       "acast_title_verified": true,
       "acast_title_verified_at": "2026-12-20T06:51:11.789488+00:00",
       "title_update_status": "verified",
-      "branding_version": 0
+      "branding_version": 0,
+      "official_feed_type": "publisher_podcast_audio_rss"
     },
     {
       "publisher": "USA Today",
@@ -336,7 +339,7 @@
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
       "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
-      "official_feed_url": "",
+      "official_feed_url": "https://rss.art19.com/5-things",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b230bda979b58e62c3203ea",
       "acast_title": "USA Today",
       "acast_summary": "Authorized audio editions of reporting and coverage from USA Today.",
@@ -357,7 +360,8 @@
       "acast_title_verified": true,
       "acast_title_verified_at": "2026-12-20T06:51:17.556277+00:00",
       "title_update_status": "verified",
-      "branding_version": 0
+      "branding_version": 0,
+      "official_feed_type": "publisher_podcast_audio_rss"
     },
     {
       "publisher": "The Athletic",
@@ -370,7 +374,7 @@
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
       "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
-      "official_feed_url": "",
+      "official_feed_url": "https://feeds.acast.com/public/shows/681cc905bdc60241406b737f",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b2508dffc957d9d5e1c8653",
       "acast_title": "The Athletic",
       "acast_summary": "Authorized audio editions of reporting and coverage from The Athletic.",
@@ -392,7 +396,8 @@
       "acast_title_verified": true,
       "acast_title_verified_at": "2026-12-20T06:51:25.948883+00:00",
       "title_update_status": "verified",
-      "branding_version": 0
+      "branding_version": 0,
+      "official_feed_type": "publisher_podcast_audio_rss"
     },
     {
       "publisher": "Forbes",
@@ -405,7 +410,7 @@
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
       "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
-      "official_feed_url": "",
+      "official_feed_url": "https://feeds.megaphone.fm/FSML7016083627",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b25ca8218da88b9f5403d66",
       "acast_title": "Forbes",
       "acast_summary": "Authorized audio editions of reporting and coverage from Forbes.",
@@ -426,7 +431,8 @@
       "acast_title_verified": true,
       "acast_title_verified_at": "2026-12-20T06:51:34.864988+00:00",
       "title_update_status": "verified",
-      "branding_version": 0
+      "branding_version": 0,
+      "official_feed_type": "publisher_podcast_audio_rss"
     },
     {
       "publisher": "Vox",
@@ -439,7 +445,7 @@
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
       "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
-      "official_feed_url": "https://vox.com/rss/index.xml",
+      "official_feed_url": "https://feeds.megaphone.fm/VMP5705694065",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b270962baf5fbc0563f0acc",
       "acast_title": "Vox",
       "acast_summary": "Authorized audio editions of reporting and coverage from Vox.",
@@ -460,7 +466,8 @@
       "acast_title_verified": true,
       "acast_title_verified_at": "2026-12-20T06:51:40.657913+00:00",
       "title_update_status": "verified",
-      "branding_version": 0
+      "branding_version": 0,
+      "official_feed_type": "publisher_podcast_audio_rss"
     },
     {
       "publisher": "People",
