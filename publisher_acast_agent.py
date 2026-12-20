@@ -625,16 +625,31 @@ def update_existing_acast_show_branding(row):
 
 
 def repair_branding():
-    """Repair existing shows in place; never creates or publishes an episode."""
+    """Repair existing shows in place; never creates or publishes an episode.
+
+    Save successful per-publisher repairs even if another publisher's website
+    blocks artwork retrieval. Failed rows remain excluded from publishing and
+    are retried at most once per Nairobi day to avoid repeated external requests.
+    """
     data, rows = read_registry()
-    targets = [row for row in rows if permitted(row) and clean(row.get("acast_show_url"))]
+    today = datetime.now(ZoneInfo("Africa/Nairobi")).date().isoformat()
+    force = os.getenv("ACAST_BRANDING_FORCE", "false").strip().lower() in {"1", "true", "yes"}
+    targets = [
+        row for row in rows
+        if permitted(row)
+        and clean(row.get("acast_show_url"))
+        and row.get("branding_version") != 1
+        and (force or row.get("branding_repair_attempt_nairobi_date") != today)
+    ]
     if not targets:
-        print("No existing user-approved Acast shows need branding repair.")
+        print("No user-approved Acast shows are due for branding repair today.")
         return
+
     failures = []
     repaired = 0
     for row in targets:
         publisher = clean(row.get("publisher"))
+        row["branding_repair_attempt_nairobi_date"] = today
         try:
             artwork_url = update_existing_acast_show_branding(row)
             row["acast_title"] = publisher
@@ -642,14 +657,22 @@ def repair_branding():
             row["acast_brand_artwork_url"] = artwork_url
             row["branding_version"] = 1
             row["branding_verified_at"] = datetime.now(timezone.utc).isoformat()
+            row["branding_repair_status"] = "verified"
+            row.pop("branding_repair_error", None)
             repaired += 1
-            write_registry(data)
+            print("BRANDING_REPAIRED:", publisher, "|", row.get("acast_show_url"))
         except Exception as exc:
-            failures.append({"publisher": publisher, "error": clean(exc)})
-            print("BRANDING_REPAIR_FAILED:", publisher, "|", type(exc).__name__, clean(exc))
+            error = clean(exc)
+            row["branding_repair_status"] = "failed"
+            row["branding_repair_error"] = error[:1000]
+            failures.append({"publisher": publisher, "error": error})
+            print("BRANDING_REPAIR_FAILED:", publisher, "|", type(exc).__name__, error)
+
+    # Persist partial successes and retry diagnostics even when some sites block.
+    write_registry(data)
     print("BRANDING_REPAIR_TOTALS:", json.dumps({"repaired": repaired, "failed": len(failures)}))
     if failures:
-        raise RuntimeError("Branding repair was incomplete: " + json.dumps(failures, ensure_ascii=False)[:3000])
+        print("BRANDING_REPAIR_PENDING_RETRY:", json.dumps(failures, ensure_ascii=False)[:4000])
 
 
 
