@@ -22,24 +22,20 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Install browser dependencies
         run: |
           python -m pip install --upgrade pip
           pip install cryptography playwright
           python -m playwright install --with-deps chromium
-
       - name: Restore the existing encrypted Acast session
         env:
           ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
         run: python acast_session_store.py restore
-
       - name: Delete only the Vox show from Acast
         run: |
           python - <<'PY'
@@ -59,44 +55,41 @@ jobs:
               page.set_default_timeout(15000)
 
               def response_log(response):
-                  request = response.request
-                  url = response.url.split("?")[0]
-                  if show_id in url or ("/shows/" in url and request.method.upper() != "GET"):
-                      print("ACAST_MUTATION_RESPONSE:", request.method, response.status, url[:300])
+                  req = response.request
+                  clean_url = response.url.split("?")[0]
+                  if show_id in clean_url and req.method.upper() != "GET":
+                      print("ACAST_DELETE_RESPONSE:", req.method, response.status, clean_url[:300])
               page.on("response", response_log)
 
               page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
               page.wait_for_timeout(5000)
               body = page.locator("body").inner_text(timeout=15000)
               print("VOX_PAGE:", page.url, page.title())
-              if "login.acast.com" in page.url:
-                  raise RuntimeError("Saved Acast session expired; no show changed.")
-              if "Vox" not in body and "vox" not in page.title().lower():
-                  raise RuntimeError("Target URL did not identify Vox; refusing to delete anything.")
+              if "login.acast.com" in page.url or ("Vox" not in body and "vox" not in page.title().lower()):
+                  raise RuntimeError("Could not verify the authenticated Vox show page; no deletion attempted.")
 
               settings = page.get_by_text(re.compile(r"^Settings$", re.I), exact=True)
-              visible_settings = [settings.nth(i) for i in range(settings.count()) if settings.nth(i).is_visible()]
-              if not visible_settings:
-                  raise RuntimeError("Vox Settings control was not available.")
-              visible_settings[0].click()
+              settings_match = next((settings.nth(i) for i in range(settings.count()) if settings.nth(i).is_visible()), None)
+              if settings_match is None:
+                  raise RuntimeError("Vox Settings control is not visible.")
+              settings_match.click()
               page.wait_for_timeout(3000)
               if show_id not in page.url:
-                  raise RuntimeError("Navigated away from Vox before deletion; refusing to continue.")
-              settings_body = page.locator("body").inner_text(timeout=15000)
-              if "Delete show" not in settings_body and "Delete Show" not in settings_body:
-                  raise RuntimeError("Acast did not expose Delete show in Vox Settings.")
+                  raise RuntimeError("Vox Settings navigation left the target show; refusing deletion.")
 
-              # Open Acast's permanent deletion confirmation for Vox.
-              candidates = page.get_by_text(re.compile(r"^Delete show$", re.I), exact=True)
-              visible_candidates = [candidates.nth(i) for i in range(candidates.count()) if candidates.nth(i).is_visible()]
-              if not visible_candidates:
-                  raise RuntimeError("The Vox Delete show control was not visible.")
-              visible_candidates[-1].scroll_into_view_if_needed()
-              visible_candidates[-1].click()
+              # Inspect and click the real Acast Delete show button, not its label text.
+              delete_button = page.get_by_role("button", name=re.compile(r"^Delete show$", re.I))
+              print("DELETE_BUTTON_COUNT:", delete_button.count())
+              if not delete_button.count():
+                  print("BUTTONS:", page.locator("button").evaluate_all("els => els.map(e => ({text:(e.innerText||'').trim(),html:e.outerHTML.slice(0,800)}))"))
+                  raise RuntimeError("Acast's actual Delete show button is not available.")
+              delete_button.last.scroll_into_view_if_needed()
+              print("DELETE_BUTTON_HTML:", delete_button.last.evaluate("e => e.outerHTML"))
+              delete_button.last.click()
               page.wait_for_timeout(1500)
 
-              # Confirm the exact Delete show button inside the panel containing
-              # Acast's irreversible-action warning and Cancel control.
+              # Find the confirmation panel containing Acast's irreversible warning,
+              # Cancel, and its own Delete show button. Click only that final button.
               confirmation = page.evaluate("""() => {
                 const clean = e => (e.innerText || e.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase();
                 const visible = e => {
@@ -104,41 +97,47 @@ jobs:
                   const s = getComputedStyle(e);
                   return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
                 };
-                const heading = [...document.querySelectorAll('*')].find(e =>
-                  visible(e) && e.children.length === 0 && clean(e) === 'are you sure?'
-                );
-                if (!heading) return {ok:false, reason:'confirmation heading not found', text:(document.body.innerText||'').slice(-1600)};
-                let node = heading;
-                for (let depth = 0; node && depth < 10; depth++, node = node.parentElement) {
-                  const controls = [...node.querySelectorAll('button,[role="button"],a,input[type="submit"]')].filter(visible);
-                  const cancel = controls.find(e => clean(e) === 'cancel');
-                  const remove = controls.find(e => clean(e) === 'delete show');
-                  if (cancel && remove) {
-                    const result = {ok:true, depth, tag:remove.tagName, role:remove.getAttribute('role'), html:node.outerHTML.slice(0,5000)};
-                    remove.click();
-                    return result;
-                  }
+                const nodes = [...document.querySelectorAll('*')].filter(e =>
+                  visible(e) && clean(e).includes('are you sure?') &&
+                  clean(e).includes('cancel') && clean(e).includes('delete show')
+                ).sort((a,b) => a.outerHTML.length - b.outerHTML.length);
+                if (!nodes.length) {
+                  return {
+                    ok:false,
+                    reason:'confirmation panel not found',
+                    buttons:[...document.querySelectorAll('button,[role="button"]')].filter(visible).map(e => ({text:clean(e),html:e.outerHTML.slice(0,700)})),
+                    tail:(document.body.innerText||'').slice(-1800)
+                  };
                 }
-                return {ok:false, reason:'could not locate paired Cancel and Delete show controls', html:heading.parentElement?.parentElement?.outerHTML?.slice(0,5000)};
+                const panel = nodes[0];
+                const controls = [...panel.querySelectorAll('button,[role="button"],a,input[type="submit"]')].filter(visible);
+                const cancel = controls.find(e => clean(e) === 'cancel');
+                const finalDelete = controls.find(e => clean(e) === 'delete show');
+                if (!cancel || !finalDelete) return {ok:false, reason:'missing final controls', html:panel.outerHTML.slice(0,5000)};
+                const result = {ok:true, finalButtonHtml:finalDelete.outerHTML};
+                finalDelete.click();
+                return result;
               }""")
               print("FINAL_CONFIRMATION:", confirmation)
               if not confirmation.get("ok"):
-                  raise RuntimeError("Could not identify the final Vox Delete show confirmation; no final deletion was submitted.")
+                  raise RuntimeError("Acast's final confirmation button could not be identified; Vox was not deleted.")
 
               page.wait_for_timeout(10000)
-              after_click = page.locator("body").inner_text(timeout=15000)
-              print("AFTER_CONFIRMATION_URL:", page.url)
-              print("AFTER_CONFIRMATION_TEXT:", after_click[:3500])
-              if re.search(r"are you sure\?|permanently remove your show", after_click, re.I):
-                  raise RuntimeError("Acast kept the confirmation open; Vox deletion was not confirmed.")
+              after = page.locator("body").inner_text(timeout=15000)
+              print("AFTER_DELETE_TEXT:", after[-2500:])
+              if re.search(r"are you sure\?|permanently remove your show", after, re.I):
+                  raise RuntimeError("Acast is still showing the final confirmation; deletion was not completed.")
 
-              page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
-              page.wait_for_timeout(5000)
-              final_url = page.url
-              final_body = page.locator("body").inner_text(timeout=15000)
-              print("DELETION_VERIFICATION:", final_url, final_body[:3000])
-              if show_id in final_url or ("Vox" in final_body and not re.search(r"not found|deleted|does not exist|no longer available", final_body, re.I)):
-                  raise RuntimeError("Vox still appears in Acast after confirmation; deletion is not verified.")
+              # Verify through the same Acast show API used by the dashboard.
+              api_check = page.evaluate("""async (id) => {
+                const r = await fetch('/api/shows/' + encodeURIComponent(id), {credentials:'include'});
+                const text = await r.text();
+                return {status:r.status, body:text.slice(0,500)};
+              }""", show_id)
+              print("VOX_API_VERIFICATION:", api_check)
+              if api_check["status"] not in (404, 410):
+                  raise RuntimeError("Acast still returns the Vox show record; deletion is not verified.")
+
               print("VOX_SHOW_DELETION_VERIFIED")
               context.close()
               browser.close()
