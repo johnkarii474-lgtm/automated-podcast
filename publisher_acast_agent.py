@@ -568,12 +568,32 @@ def update_existing_acast_show_branding(row):
                     f"Current URL: {page.url}; page title: {page.title()}"
                 )
 
+            # Save the exact publisher name and description first. Even if a
+            # publisher's image host later blocks artwork retrieval, the show
+            # name is still corrected; publishing remains blocked until artwork
+            # is separately uploaded and verified.
+            title_field.first.fill(title)
+            summary_field.first.fill(summary)
+            name_save = page.locator("button.ant-btn-primary:visible").filter(
+                has_text=re.compile(r"^Save$", re.I)
+            )
+            if not name_save.count():
+                raise RuntimeError("Acast show settings did not expose the primary Save button for the official name.")
+            name_save.last.click(timeout=15000)
+            page.wait_for_timeout(2500)
+            page.reload(wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(2000)
+            title_field = page.locator("#general_title")
+            summary_field = page.locator(".ql-editor[contenteditable='true'], [contenteditable='true']")
+            if not title_field.count() or title_field.first.input_value().strip() != title:
+                raise RuntimeError("Acast did not save the exact official publisher name.")
+            if not summary_field.count() or clean(summary_field.first.inner_text()) != clean(summary):
+                raise RuntimeError("Acast did not save the publisher description.")
+
             artwork_page = context.new_page()
             artwork_url = download_official_brand_artwork(artwork_page, row, artwork_path)
             artwork_page.close()
 
-            title_field.first.fill(title)
-            summary_field.first.fill(summary)
             file_inputs = page.locator('input[type="file"]')
             input_metadata = file_inputs.evaluate_all(
                 """els => els.map((el, index) => {
