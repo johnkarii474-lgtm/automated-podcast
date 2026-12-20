@@ -534,7 +534,7 @@ def update_existing_acast_show_branding(row):
                         aria: el.getAttribute('aria-label') || '',
                         labels,
                         className: String(el.className || ''),
-                        context: (labels + ' ' + parentText + ' ' + ancestorText).replace(/\\s+/g, ' ').slice(0, 500)
+                        context: (labels + ' ' + parentText + ' ' + ancestorText).replace(/\s+/g, ' ').slice(0, 500)
                     };
                 })"""
             )
@@ -543,7 +543,7 @@ def update_existing_acast_show_branding(row):
                 accept = str(item.get("accept", "")).lower()
                 context_text = " ".join(str(item.get(k, "")) for k in ("id", "name", "aria", "labels", "className", "context")).lower()
                 score = 0
-                if "image" in accept or re.search(r"\\.(?:png|jpe?g|webp|gif|svg)", accept):
+                if "image" in accept or re.search(r"\.(?:png|jpe?g|webp|gif|svg)", accept):
                     score += 10
                 if re.search(r"cover|artwork|thumbnail|logo|show.?image|podcast.?image|brand.?image", context_text):
                     score += 12
