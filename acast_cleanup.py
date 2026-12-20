@@ -181,7 +181,7 @@ def delete_one_unapproved_show(context, show_id, target):
         title_field.wait_for(state="visible", timeout=15000)
         visible_title = title_field.input_value().strip()
         print(f"ACAST_DELETE_TARGET_CHECK: {target['publisher']} | show_id={show_id} | current_title={visible_title!r}")
-        page.wait_for_timeout(1000)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
         diagnostic = page.evaluate("""() => {
           const norm = el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
           const visible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
@@ -259,10 +259,6 @@ def delete_one_unapproved_show(context, show_id, target):
             confirm.click(timeout=15000)
         else:
             print(f"ACAST_DELETE_NO_MODAL_AFTER_CONTROL_CLICK: {target['publisher']}")
-     raise RuntimeError(
-                    f"Delete confirmation button was not recognised for {target['publisher']}: {dialog_text[:600]}"
-                )
-            confirm.click(timeout=15000)
 
         page.wait_for_timeout(4500)
         page.goto(target["url"], wait_until="domcontentloaded", timeout=60000)
