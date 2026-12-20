@@ -180,7 +180,7 @@ def delete_one_unapproved_show(context, show_id, target):
         title_field = page.locator("#general_title")
         title_field.wait_for(state="visible", timeout=15000)
         visible_title = title_field.input_value().strip()
-        print(f"ACAST_DELETE_TARGET_CHECK: {target['publisher']} | show_id        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        print(f"ACAST_DELETE_TARGET_CHECK: {target['publisher']} | show_id={show_id} | current_title={visible_title!r}")
         page.wait_for_timeout(1000)
         diagnostic = page.evaluate("""() => {
           const norm = el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
