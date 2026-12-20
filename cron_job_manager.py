@@ -188,7 +188,6 @@ def sync():
         row for row in rows
         if row.get("cron_job_id")
         and publish_ready(row)
-        and row.get("cron_job_status") == "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
     ]
     if not pending and not to_suspend and not to_resume:
         print("CRONJOB_SYNC: no verified publisher schedules need changes.")
@@ -222,16 +221,26 @@ def sync():
     # Restore an existing publisher-specific trigger once branding is verified.
     for row in to_resume:
         job_id = int(row["cron_job_id"])
-        api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": {"enabled": True}})
-        verified = api_request("GET", f"/jobs/{job_id}", api_key)
-        details = verified.get("jobDetails", verified)
+        current = api_request("GET", f"/jobs/{job_id}", api_key)
+        details = current.get("jobDetails", current)
         if isinstance(details, list):
             details = details[0] if details else {}
+        if not isinstance(details, dict) or int(details.get("jobId", 0) or 0) != job_id:
+            raise RuntimeError(f"cron-job.org could not verify existing publisher job {job_id}.")
+        if details.get("enabled") is not True:
+            api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": {"enabled": True}})
+            verified = api_request("GET", f"/jobs/{job_id}", api_key)
+            details = verified.get("jobDetails", verified)
+            if isinstance(details, list):
+                details = details[0] if details else {}
         if not isinstance(details, dict) or details.get("enabled") is not True:
             raise RuntimeError(f"cron-job.org did not confirm reactivation of verified publisher job {job_id}.")
+        was_suspended = row.get("cron_job_status") == "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
         row["cron_job_status"] = "ACTIVE"
-        row["cron_job_reactivated_at"] = datetime.now(timezone.utc).isoformat()
-        print(f"CRONJOB_REACTIVATED_VERIFIED: {row.get('publisher')} job_id={job_id}")
+        if was_suspended or row.get("cron_job_suspended_at"):
+            row["cron_job_reactivated_at"] = datetime.now(timezone.utc).isoformat()
+        row.pop("cron_job_suspended_at", None)
+        print(f"CRONJOB_VERIFIED_ACTIVE: {row.get('publisher')} job_id={job_id}")
 
     if to_suspend or to_resume:
         write_registry(data)
