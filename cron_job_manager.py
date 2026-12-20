@@ -76,34 +76,51 @@ def write_registry(data):
 
 
 def api_request(method, path, api_key, payload=None):
+    """Call cron-job.org with conservative pacing and bounded rate-limit retries."""
     global _LAST_API_REQUEST_AT
-    elapsed = time.monotonic() - _LAST_API_REQUEST_AT
-    if elapsed < 0.25:
-        time.sleep(0.25 - elapsed)  # Stay below the API's five-requests/second limit.
-    _LAST_API_REQUEST_AT = time.monotonic()
     body = None if payload is None else json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(
-        API_ROOT + path,
-        data=body,
-        method=method,
-        headers={
-            "Authorization": "Bearer " + api_key,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            raw = response.read()
-            return json.loads(raw.decode("utf-8")) if raw.strip() else {}
-    except urllib.error.HTTPError as exc:
-        # Do not include request headers or API keys in errors.
-        detail = ""
+
+    for attempt in range(7):
+        elapsed = time.monotonic() - _LAST_API_REQUEST_AT
+        if elapsed < 1.0:
+            time.sleep(1.0 - elapsed)  # Conservative pacing after previous 429 responses.
+        _LAST_API_REQUEST_AT = time.monotonic()
+
+        request = urllib.request.Request(
+            API_ROOT + path,
+            data=body,
+            method=method,
+            headers={
+                "Authorization": "Bearer " + api_key,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+        )
         try:
-            detail = exc.read().decode("utf-8", errors="replace")[:500]
-        except Exception:
-            pass
-        raise RuntimeError(f"cron-job.org API returned HTTP {exc.code}: {detail}") from exc
+            with urllib.request.urlopen(request, timeout=30) as response:
+                raw = response.read()
+                return json.loads(raw.decode("utf-8")) if raw.strip() else {}
+        except urllib.error.HTTPError as exc:
+            # Do not include request headers or API keys in errors.
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:500]
+            except Exception:
+                pass
+
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 6:
+                retry_after = exc.headers.get("Retry-After", "") if exc.headers else ""
+                try:
+                    delay = max(1.0, min(90.0, float(retry_after)))
+                except (TypeError, ValueError):
+                    delay = min(60.0, 3.0 * (2 ** attempt))
+                print(f"CRONJOB_API_RETRY: HTTP {exc.code}; waiting {delay:.1f}s before retry.")
+                time.sleep(delay)
+                continue
+
+            raise RuntimeError(f"cron-job.org API returned HTTP {exc.code}: {detail}") from exc
+
+    raise RuntimeError("cron-job.org API request exhausted its retry budget.")
 
 
 def first_free_offset(rows):
@@ -212,8 +229,11 @@ def sync():
 
         # Never turn an unverified show back on. The one-off manual test uses a
         # separate workflow and does not rely on or change these cron triggers.
+        # Enable the timer for each approved show with a verified public feed and
+        # Acast URL. The scheduled publisher still enforces publish_ready(), so
+        # no episode can upload until official artwork is verified in Acast.
         should_enable = bool(
-            publish_ready(row)
+            permitted(row)
             and clean(row.get("official_feed_url"))
             and clean(row.get("acast_show_url"))
         )
@@ -259,9 +279,13 @@ def sync():
         row["cron_job_interval_minutes"] = 720
         if should_enable:
             row["cron_job_status"] = "ACTIVE"
+            row["scheduled_publish_gate_status"] = (
+                "ACTIVE" if publish_ready(row) else "WAITING_FOR_OFFICIAL_ARTWORK"
+            )
             row.pop("cron_job_suspended_at", None)
         else:
-            row["cron_job_status"] = "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION"
+            row["cron_job_status"] = "SUSPENDED_USER_HAS_NO_ACCESS" if not permitted(row) else "SUSPENDED_MISSING_SHOW_OR_FEED"
+            row["scheduled_publish_gate_status"] = "BLOCKED"
             row.setdefault("cron_job_suspended_at", datetime.now(timezone.utc).isoformat())
         configured += 1
         print(
