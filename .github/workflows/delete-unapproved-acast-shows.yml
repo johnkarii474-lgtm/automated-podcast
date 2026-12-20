@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/delete-unapproved-acast-shows.yml"
+      - "acast_cleanup.py"
   workflow_dispatch:
 
 permissions:
