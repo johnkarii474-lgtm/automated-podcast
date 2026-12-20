@@ -206,7 +206,7 @@
       "last_show_attempt_at": "2026-12-13T06:07:27.178355+00:00",
       "acast_created_at": "2026-12-13T06:10:11.590041+00:00",
       "acast_category": "news",
-      "cron_job_status": "ACTIVE",
+      "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
       "last_show_settings_verified_at": "2026-12-13T06:33:46.121054+00:00",
       "cron_job_id": 9069344,
       "cron_job_provider": "cron-job.org",
@@ -214,7 +214,8 @@
       "cron_job_minute_offset": 0,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
-      "cron_job_created_at": "2026-12-13T07:06:34.360298+00:00"
+      "cron_job_created_at": "2026-12-13T07:06:34.360298+00:00",
+      "cron_job_suspended_at": "2026-12-20T06:40:14.497263+00:00"
     },
     {
       "publisher": "Politico",
@@ -240,8 +241,9 @@
       "cron_job_minute_offset": 1,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
-      "cron_job_status": "ACTIVE",
-      "cron_job_created_at": "2026-12-14T09:06:21.542718+00:00"
+      "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
+      "cron_job_created_at": "2026-12-14T09:06:21.542718+00:00",
+      "cron_job_suspended_at": "2026-12-20T06:40:15.624926+00:00"
     },
     {
       "publisher": "CNBC",
@@ -267,8 +269,9 @@
       "cron_job_minute_offset": 2,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
-      "cron_job_status": "ACTIVE",
-      "cron_job_created_at": "2026-12-15T06:57:27.489320+00:00"
+      "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
+      "cron_job_created_at": "2026-12-15T06:57:27.489320+00:00",
+      "cron_job_suspended_at": "2026-12-20T06:40:16.653068+00:00"
     },
     {
       "publisher": "The Washington Post",
@@ -294,8 +297,9 @@
       "cron_job_minute_offset": 3,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
-      "cron_job_status": "ACTIVE",
-      "cron_job_created_at": "2026-12-16T02:51:04.455835+00:00"
+      "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
+      "cron_job_created_at": "2026-12-16T02:51:04.455835+00:00",
+      "cron_job_suspended_at": "2026-12-20T06:40:17.755014+00:00"
     },
     {
       "publisher": "USA Today",
@@ -321,8 +325,9 @@
       "cron_job_minute_offset": 4,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
-      "cron_job_status": "ACTIVE",
-      "cron_job_created_at": "2026-12-16T22:08:52.346583+00:00"
+      "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
+      "cron_job_created_at": "2026-12-16T22:08:52.346583+00:00",
+      "cron_job_suspended_at": "2026-12-20T06:40:18.805659+00:00"
     },
     {
       "publisher": "The Athletic",
@@ -349,8 +354,9 @@
       "cron_job_minute_offset": 5,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
-      "cron_job_status": "ACTIVE",
-      "cron_job_created_at": "2026-12-18T10:20:41.624844+00:00"
+      "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
+      "cron_job_created_at": "2026-12-18T10:20:41.624844+00:00",
+      "cron_job_suspended_at": "2026-12-20T06:40:19.875746+00:00"
     },
     {
       "publisher": "Forbes",
@@ -376,8 +382,9 @@
       "cron_job_minute_offset": 6,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
-      "cron_job_status": "ACTIVE",
-      "cron_job_created_at": "2026-12-19T00:06:52.526295+00:00"
+      "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
+      "cron_job_created_at": "2026-12-19T00:06:52.526295+00:00",
+      "cron_job_suspended_at": "2026-12-20T06:40:20.876772+00:00"
     },
     {
       "publisher": "Vox",
@@ -403,8 +410,9 @@
       "cron_job_minute_offset": 7,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 30,
-      "cron_job_status": "ACTIVE",
-      "cron_job_created_at": "2026-12-19T22:47:24.475086+00:00"
+      "cron_job_status": "SUSPENDED_WAITING_FOR_BRANDING_VERIFICATION",
+      "cron_job_created_at": "2026-12-19T22:47:24.475086+00:00",
+      "cron_job_suspended_at": "2026-12-20T06:40:21.942308+00:00"
     },
     {
       "publisher": "People",
