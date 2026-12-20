@@ -56,6 +56,10 @@ jobs:
         run: |
           python -m py_compile news_discovery_agent.py publisher_acast_agent.py acast_video_publisher.py cron_job_manager.py
           python cron_job_manager.py self-test
+      - name: Repair existing approved Acast show names and official artwork
+        env:
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+        run: python publisher_acast_agent.py repair-branding
       - name: Create at most one new publisher show per Nairobi day
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
