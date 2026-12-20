@@ -1,4 +1,4 @@
-name: Acast Publisher 30-minute Cron Runner
+name: Acast Publisher 12-hour Cron Runner
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: acast-publisher-${{ inputs.publisher_slug }}
+  group: acast-authenticated-publishing
   cancel-in-progress: false
 
 jobs:
@@ -43,6 +43,10 @@ jobs:
         run: |
           python -m py_compile publisher_acast_agent.py acast_video_publisher.py cron_job_manager.py
           python cron_job_manager.py self-test
+      - name: Restore encrypted Acast browser session
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py restore
       - name: Publish one newest eligible episode for this show
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
@@ -124,6 +128,36 @@ jobs:
             fi
           done
           echo "Could not commit publisher feed/history after five attempts."
+          exit 1
+
+      - name: Encrypt refreshed Acast browser session
+        if: always()
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py seal
+
+      - name: Commit encrypted Acast browser session
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ ! -f secrets/acast_storage_state.enc ]]; then
+            echo "No encrypted Acast session file to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add secrets/acast_storage_state.enc
+          if git diff --cached --quiet; then
+            echo "Encrypted Acast session is unchanged."
+            exit 0
+          fi
+          git commit -m "Persist encrypted Acast browser session"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not persist encrypted Acast session after five attempts."
           exit 1
 
       - name: Upload redacted Acast failure diagnostics
