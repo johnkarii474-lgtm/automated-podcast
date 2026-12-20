@@ -98,6 +98,12 @@ def permitted(row):
     )
 
 
+def publish_ready(row):
+    # Do not publish to a show until its exact publisher name and official
+    # publisher-site artwork have been saved and verified in Acast.
+    return permitted(row) and row.get("branding_version") == 1
+
+
 def domain_matches(row, domain):
     domains = row.get("domains", [])
     if isinstance(domains, str):
@@ -648,7 +654,7 @@ def create_acast_show(row, category):
 
             cover_page = context.new_page()
             cover_path = OUT / f"cover-{slugify(row['publisher'])}.png"
-            download_official_brand_artwork(cover_page, row, cover_path)
+            artwork_url = download_official_brand_artwork(cover_page, row, cover_path)
             cover_page.close()
 
             title_filled = fill_matching_field(page, [r"title", r"show.?name", r"podcast.?name"], title, exclude=("email", "username"))
@@ -854,7 +860,10 @@ def create_acast_show(row, category):
                     pass
                 print("ACAST SHOW-CREATION DIAGNOSTICS:", json.dumps(diagnostics, ensure_ascii=False)[:5000])
                 raise RuntimeError(f"Acast did not confirm creation of '{title}'. Current URL: {page.url}; visible text: {final_text[:1800]}")
-            print("Created Acast show:", title)
+            row["branding_version"] = 1
+            row["acast_brand_artwork_url"] = artwork_url
+            row["branding_verified_at"] = datetime.now(timezone.utc).isoformat()
+            print("Created Acast show with verified official publisher branding:", title)
             print("Acast show URL:", show_url)
             context.close()
             return show_url
@@ -1114,9 +1123,13 @@ def onboard():
             row["us_hq_evidence"] = us_evidence
 
         if row.get("acast_show_url"):
-            if permitted(row) and row.get("official_feed_url"):
+            if publish_ready(row) and row.get("official_feed_url"):
                 row["onboarding_status"] = "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE"
-                print("Existing Acast show is approved and eligible for the 30-minute publishing schedule:",
+                print("Verified publisher show is eligible for the 30-minute publishing schedule:",
+                      publisher, row["acast_show_url"])
+            elif permitted(row) and row.get("branding_version") != 1:
+                row["onboarding_status"] = "SHOW_CREATED_WAITING_FOR_BRANDING_VERIFICATION"
+                print("Publishing held until official show branding is verified:",
                       publisher, row["acast_show_url"])
             elif permitted(row):
                 row["onboarding_status"] = "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED"
@@ -1159,6 +1172,8 @@ def onboard():
             print("EMPTY SHOW CREATION FAILED; continuing to the next publisher:", publisher, type(exc).__name__, clean(exc))
             continue
         row["acast_show_url"] = show_url
+        row["branding_version"] = 1
+        row["branding_verified_at"] = datetime.now(timezone.utc).isoformat()
         created_this_run += 1
         row["acast_created_at"] = datetime.now(timezone.utc).isoformat()
         data["last_empty_show_created_nairobi_date"] = local_today
@@ -1171,7 +1186,7 @@ def onboard():
             else "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED"
         )
         changed = True
-        if row.get("official_feed_url") and permitted(row):
+        if row.get("official_feed_url") and publish_ready(row):
             print("APPROVED PUBLISHER SHOW CREATED; eligible for the 30-minute publishing schedule:",
                   publisher, show_url)
         else:
@@ -1191,8 +1206,8 @@ def load_feed_items(feed_url):
 
 
 def publish_one(row, registry_data=None):
-    if not permitted(row) or row.get("enabled", True) is not True:
-        print("SKIP: publisher is not marked as user-approved and enabled:", row.get("publisher"))
+    if not publish_ready(row):
+        print("SKIP: publisher is not approved or Acast name/artwork has not been verified:", row.get("publisher"))
         return
     show_url = clean(row.get("acast_show_url"))
     if not show_url:
@@ -1335,7 +1350,7 @@ def list_publishers():
     _, rows = read_registry()
     included = []
     for row in rows:
-        if permitted(row) and row.get("enabled", True) is True and row.get("acast_show_url") and row.get("official_feed_url"):
+        if publish_ready(row) and row.get("acast_show_url") and row.get("official_feed_url"):
             included.append({"slug": publisher_slug(row), "publisher": row.get("publisher", "")})
     if not included:
         included = [{"slug": "__none__", "publisher": "No approved publishers"}]
