@@ -8,6 +8,7 @@ publisher feeds and does not bypass paywalls, DRM, logins, CAPTCHAs, or other
 access controls.
 """
 import argparse
+import base64
 import email.utils
 import hashlib
 import html
@@ -255,24 +256,301 @@ def discover_official_feed(row):
     )
 
 
-def create_cover(page, path, title, category):
-    safe_title = html.escape(title)
-    safe_category = html.escape(category.upper())
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600" viewBox="0 0 1600 1600">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101827"/><stop offset="1" stop-color="#245b78"/></linearGradient></defs>
-      <rect width="1600" height="1600" fill="url(#g)"/>
-      <circle cx="1290" cy="250" r="350" fill="#ffffff" opacity=".07"/>
-      <circle cx="180" cy="1420" r="470" fill="#ffffff" opacity=".06"/>
-      <rect x="120" y="250" width="18" height="1100" rx="9" fill="#6fd4c2"/>
-      <text x="200" y="430" fill="#6fd4c2" font-family="Arial,sans-serif" font-size="46" letter-spacing="12">{safe_category}</text>
-      <foreignObject x="200" y="540" width="1190" height="700">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Arial,sans-serif;font-weight:700;font-size:112px;line-height:1.08;color:white;overflow-wrap:anywhere">{safe_title}</div>
-      </foreignObject>
-      <text x="200" y="1410" fill="#ffffff" opacity=".68" font-family="Arial,sans-serif" font-size="34" letter-spacing="8">AUDIO BRIEFING</text>
-    </svg>'''
-    page.set_viewport_size({"width": 1600, "height": 1600})
-    page.set_content(svg, wait_until="load")
-    page.screenshot(path=str(path), full_page=True)
+def publisher_summary(row):
+    publisher = clean(row.get("publisher"))
+    return f"Authorized audio editions of reporting and coverage from {publisher}."
+
+
+def _tag_attributes(tag):
+    return {
+        key.lower(): html.unescape(value)
+        for key, value in re.findall(r"""([:\w-]+)\s*=\s*["']([^"']*)["']""", tag, re.I)
+    }
+
+
+def download_official_brand_artwork(page, row, output_path):
+    """Download and render a logo/brand image linked by the publisher's own website.
+
+    No generated substitute is used. If the official site does not expose a
+    usable image, show creation/repair fails safely instead of using generic art.
+    """
+    domains = row.get("domains", [])
+    if isinstance(domains, str):
+        domains = [domains]
+    if not domains:
+        raise RuntimeError("Publisher has no official domain for brand artwork lookup.")
+    domain = host(domains[0])
+    if not domain:
+        raise RuntimeError("Publisher's official domain could not be parsed.")
+    homepage = "https://" + domain + "/"
+    body = fetch(homepage, timeout=25).decode("utf-8", errors="replace")
+
+    candidates = []
+
+    def add_candidate(value, reason):
+        value = html.unescape(clean(value)).replace("\\/", "/")
+        if not value or value.startswith(("data:", "javascript:", "#")):
+            return
+        absolute = urllib.parse.urljoin(homepage, value)
+        parsed = urllib.parse.urlparse(absolute)
+        if parsed.scheme not in ("http", "https"):
+            return
+        if absolute not in [item[0] for item in candidates]:
+            candidates.append((absolute, reason))
+
+    # Structured publisher metadata is the strongest source for an official logo.
+    for match in re.finditer(
+        r"<script\b[^>]*type\s*=\s*['\"]application/ld\+json['\"][^>]*>(.*?)</script>",
+        body, re.I | re.S
+    ):
+        try:
+            payload = json.loads(html.unescape(match.group(1)))
+        except Exception:
+            continue
+
+        def collect_logos(value):
+            if isinstance(value, dict):
+                for key, item in value.items():
+                    if str(key).lower() == "logo":
+                        if isinstance(item, str):
+                            add_candidate(item, "jsonld_logo")
+                        elif isinstance(item, dict):
+                            add_candidate(item.get("url") or item.get("contentUrl"), "jsonld_logo")
+                    collect_logos(item)
+            elif isinstance(value, list):
+                for item in value:
+                    collect_logos(item)
+
+        collect_logos(payload)
+
+    # Explicit logo metadata and actual header logo elements.
+    for tag in re.findall(r"<meta\b[^>]*>", body, re.I):
+        attrs = _tag_attributes(tag)
+        marker = (attrs.get("property", "") + " " + attrs.get("name", "")).lower()
+        if "logo" in marker:
+            add_candidate(attrs.get("content", ""), "official_logo_meta")
+
+    for tag in re.findall(r"<img\b[^>]*>", body, re.I):
+        attrs = _tag_attributes(tag)
+        marker = " ".join([
+            attrs.get("alt", ""), attrs.get("class", ""),
+            attrs.get("id", ""), attrs.get("title", ""),
+        ]).lower()
+        if "logo" in marker or ("brand" in marker and "icon" in marker):
+            source = attrs.get("src") or attrs.get("data-src") or attrs.get("data-lazy-src")
+            if not source and attrs.get("srcset"):
+                source = attrs["srcset"].split(",")[0].strip().split(" ")[0]
+            add_candidate(source, "official_header_logo")
+
+    # Publisher-supplied app/touch icons are acceptable official brand marks.
+    for tag in re.findall(r"<link\b[^>]*>", body, re.I):
+        attrs = _tag_attributes(tag)
+        rel = attrs.get("rel", "").lower()
+        if "apple-touch-icon" in rel or rel == "icon" or rel.endswith(" icon"):
+            add_candidate(attrs.get("href", ""), "official_site_icon")
+
+    # Social preview artwork is a last resort, and still must be linked directly
+    # from the publisher's own homepage.
+    for tag in re.findall(r"<meta\b[^>]*>", body, re.I):
+        attrs = _tag_attributes(tag)
+        marker = (attrs.get("property", "") + " " + attrs.get("name", "")).lower()
+        if marker in ("og:image", "twitter:image", "twitter:image:src"):
+            add_candidate(attrs.get("content", ""), "official_site_social_artwork")
+
+    if not candidates:
+        raise RuntimeError("The official publisher homepage exposed no logo or brand artwork.")
+
+    for asset_url, reason in candidates[:18]:
+        try:
+            request = urllib.request.Request(
+                asset_url,
+                headers={
+                    "User-Agent": USER_AGENT,
+                    "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+                    "Referer": homepage,
+                },
+            )
+            with urllib.request.urlopen(request, timeout=25) as response:
+                content_type = str(response.headers.get("Content-Type", "")).split(";", 1)[0].lower()
+                payload = response.read(12 * 1024 * 1024 + 1)
+            if len(payload) > 12 * 1024 * 1024 or len(payload) < 1024:
+                continue
+            if not content_type.startswith("image/"):
+                continue
+
+            encoded = base64.b64encode(payload).decode("ascii")
+            page.set_viewport_size({"width": 1200, "height": 1200})
+            page.set_content(
+                "<!doctype html><html><head><style>"
+                "html,body{margin:0;width:1200px;height:1200px;background:transparent;}"
+                "#stage{width:1200px;height:1200px;display:flex;align-items:center;"
+                "justify-content:center;background:transparent;}"
+                "#brand{max-width:88%;max-height:78%;object-fit:contain;}"
+                "</style></head><body><div id='stage'><img id='brand' src='data:"
+                + content_type + ";base64," + encoded
+                + "'></div></body></html>",
+                wait_until="load",
+            )
+            page.locator("#brand").wait_for(state="visible", timeout=10000)
+            page.wait_for_function(
+                "() => { const i=document.querySelector('#brand'); return i && i.complete && i.naturalWidth > 0 && i.naturalHeight > 0; }",
+                timeout=10000,
+            )
+            dimensions = page.locator("#brand").evaluate(
+                "img => ({width: img.naturalWidth, height: img.naturalHeight})"
+            )
+            if min(dimensions["width"], dimensions["height"]) < 64:
+                continue
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(output_path), full_page=True, omit_background=True)
+            if not output_path.exists() or output_path.stat().st_size < 1000:
+                continue
+            print("OFFICIAL_PUBLISHER_ARTWORK:", row.get("publisher"), "|", reason, "|", asset_url)
+            return asset_url
+        except Exception as exc:
+            print("Official brand image candidate unavailable:", asset_url, type(exc).__name__)
+            continue
+
+    raise RuntimeError(
+        "Could not download and render a usable logo/brand image from the publisher's official website. "
+        "No generic artwork was substituted."
+    )
+
+
+def _confirm_brand_image_crop(page):
+    crop_modal = page.locator(".img-crop-modal.uploader-thumbnail-crop")
+    try:
+        crop_modal.wait_for(state="visible", timeout=12000)
+    except Exception:
+        crop_modal = page.locator(".ant-modal-wrap:visible, [role='dialog']:visible")
+        modal_text = " ".join(crop_modal.all_inner_texts()).lower() if crop_modal.count() else ""
+        if not re.search(r"crop|thumbnail|image|photo", modal_text):
+            return
+    if crop_modal.count() and crop_modal.is_visible():
+        confirm = crop_modal.get_by_role(
+            "button",
+            name=re.compile(r"^(OK|Apply|Save|Done|Crop|Confirm|Continue|Use image|Use photo)$", re.I)
+        ).first
+        if not confirm.count():
+            raise RuntimeError("Acast opened an artwork crop dialog but no confirmation button was recognised.")
+        confirm.click(timeout=15000)
+        crop_modal.wait_for(state="hidden", timeout=15000)
+        page.wait_for_timeout(500)
+
+
+def update_existing_acast_show_branding(row):
+    """Set an existing approved show to its exact publisher name and official artwork."""
+    from playwright.sync_api import sync_playwright
+
+    state = os.getenv("ACAST_STORAGE_STATE", "").strip()
+    if not state:
+        raise RuntimeError("ACAST_STORAGE_STATE is required to repair existing Acast show branding.")
+    show_url = clean(row.get("acast_show_url")).rstrip("/")
+    if not re.search(r"/networks/[^/]+/shows/[^/]+$", show_url):
+        raise RuntimeError("The saved Acast show URL is not a verified show settings URL.")
+    title = clean(row.get("publisher"))
+    summary = publisher_summary(row)
+    work_dir = OUT / "branding-repair"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    state_path = work_dir / "storage_state.json"
+    state_path.write_text(state, encoding="utf-8")
+    artwork_path = work_dir / (slugify(title) + ".png")
+    browser = None
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(storage_state=str(state_path))
+            page = context.new_page()
+            page.goto(show_url + "/settings", wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(4500)
+            if "login.acast.com" in page.url or re.search(r"log in|sign in", page.title(), re.I):
+                raise RuntimeError("Acast session is not authenticated. Refresh ACAST_STORAGE_STATE by signing in normally.")
+
+            title_field = page.locator("#general_title")
+            summary_field = page.locator(".ql-editor[contenteditable='true'], [contenteditable='true']")
+            if not title_field.count() or not summary_field.count():
+                raise RuntimeError(
+                    "Acast settings did not expose the expected show title and description fields. "
+                    f"Current URL: {page.url}; page title: {page.title()}"
+                )
+
+            artwork_page = context.new_page()
+            artwork_url = download_official_brand_artwork(artwork_page, row, artwork_path)
+            artwork_page.close()
+
+            title_field.first.fill(title)
+            summary_field.first.fill(summary)
+            file_inputs = page.locator('input[type="file"]')
+            image_input = page.locator('input[type="file"][accept*="image" i]')
+            if image_input.count():
+                upload = image_input.first
+            elif file_inputs.count() == 1:
+                upload = file_inputs.first
+            else:
+                raise RuntimeError(
+                    "Acast show settings did not expose one unambiguous artwork upload control. "
+                    f"File input count: {file_inputs.count()}"
+                )
+            upload.set_input_files(str(artwork_path))
+            _confirm_brand_image_crop(page)
+
+            save = page.locator("button.ant-btn-primary:visible").filter(
+                has_text=re.compile(r"^Save$", re.I)
+            )
+            if not save.count():
+                raise RuntimeError("Acast show settings did not expose the expected primary Save button.")
+            save.last.scroll_into_view_if_needed()
+            save.last.click(timeout=15000)
+            page.wait_for_timeout(6000)
+            page.reload(wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(4000)
+
+            verified_title = page.locator("#general_title")
+            verified_summary = page.locator(".ql-editor[contenteditable='true'], [contenteditable='true']")
+            if not verified_title.count() or verified_title.first.input_value().strip() != title:
+                raise RuntimeError("Acast did not retain the exact official publisher name after saving.")
+            if not verified_summary.count() or clean(verified_summary.first.inner_text()) != clean(summary):
+                raise RuntimeError("Acast did not retain the authorized publisher description after saving.")
+
+            print("ACAST_BRANDING_REPAIRED:", title, "|", show_url)
+            context.close()
+            return artwork_url
+    finally:
+        state_path.unlink(missing_ok=True)
+        if browser:
+            try:
+                browser.close()
+            except Exception:
+                pass
+
+
+def repair_branding():
+    """Repair existing shows in place; never creates or publishes an episode."""
+    data, rows = read_registry()
+    targets = [row for row in rows if permitted(row) and clean(row.get("acast_show_url"))]
+    if not targets:
+        print("No existing user-approved Acast shows need branding repair.")
+        return
+    failures = []
+    repaired = 0
+    for row in targets:
+        publisher = clean(row.get("publisher"))
+        try:
+            artwork_url = update_existing_acast_show_branding(row)
+            row["acast_title"] = publisher
+            row["acast_summary"] = publisher_summary(row)
+            row["acast_brand_artwork_url"] = artwork_url
+            row["branding_version"] = 1
+            row["branding_verified_at"] = datetime.now(timezone.utc).isoformat()
+            repaired += 1
+            write_registry(data)
+        except Exception as exc:
+            failures.append({"publisher": publisher, "error": clean(exc)})
+            print("BRANDING_REPAIR_FAILED:", publisher, "|", type(exc).__name__, clean(exc))
+    print("BRANDING_REPAIR_TOTALS:", json.dumps({"repaired": repaired, "failed": len(failures)}))
+    if failures:
+        raise RuntimeError("Branding repair was incomplete: " + json.dumps(failures, ensure_ascii=False)[:3000])
+
 
 
 def field_attributes(locator):
@@ -323,12 +601,8 @@ def create_acast_show(row, category):
     if not state:
         raise RuntimeError("Acast show creation requires ACAST_STORAGE_STATE in GitHub Secrets. Refresh the session through a normal browser login; no login challenge is bypassed.")
 
-    title = clean(row.get("acast_title") or f"Independent {row['publisher']} Audio Briefing")
-    summary = clean(row.get("acast_summary") or (
-        f"An independently managed audio briefing covering publicly available reporting from {row['publisher']}. "
-        f"This show is not affiliated with, endorsed by, or operated by {row['publisher']}. "
-        "Authorized publisher material may be republished from the official public feed under the user's confirmed permission."
-    ))
+    title = clean(row.get("publisher"))
+    summary = publisher_summary(row)
     category = clean(category or row.get("category") or "News")
     state_path = OUT / "onboarding_storage_state.json"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -374,19 +648,19 @@ def create_acast_show(row, category):
 
             cover_page = context.new_page()
             cover_path = OUT / f"cover-{slugify(row['publisher'])}.png"
-            create_cover(cover_page, cover_path, title, category)
+            download_official_brand_artwork(cover_page, row, cover_path)
             cover_page.close()
 
             title_filled = fill_matching_field(page, [r"title", r"show.?name", r"podcast.?name"], title, exclude=("email", "username"))
             summary_filled = fill_matching_field(page, [r"summary", r"description"], summary)
-            fill_matching_field(page, [r"copyright"], "Copyright remains with the respective rights holders. Independent show; no affiliation or endorsement implied.")
-            fill_matching_field(page, [r"author"], "Independent audio publisher")
+            fill_matching_field(page, [r"copyright"], "Copyright remains with the respective rights holders.")
+            fill_matching_field(page, [r"author"], row["publisher"])
             if not title_filled:
                 controls = page.locator("input:not([type=file]), textarea, [contenteditable='true'], [role='textbox']").all()
                 details = [field_attributes(field) for field in controls[:30] if field.is_visible()]
                 raise RuntimeError("Acast show form title field was not recognised. Safe field metadata: " + json.dumps(details, ensure_ascii=False)[:2500])
             if not summary_filled:
-                print("Acast did not expose a recognisable show-summary field; continuing with the independent show title and required fields.")
+                raise RuntimeError("Acast did not expose a recognisable publisher description field; show creation stopped before submit.")
 
 
             # Select the exact Acast form controls. Acast's category and
@@ -712,10 +986,7 @@ def onboard():
                   "|", existing.get("publisher", "publisher"))
             return
 
-    if not DISCOVERY.exists():
-        print("No discovery report yet; show onboarding skipped.")
-        return
-    report = json.loads(DISCOVERY.read_text(encoding="utf-8"))
+    report = json.loads(DISCOVERY.read_text(encoding="utf-8")) if DISCOVERY.exists() else {"candidates": []}
     changed = False
     by_domain = {}
     for row in rows:
@@ -754,22 +1025,21 @@ def onboard():
                 "onboarding_status": "QUEUED_FOR_EMPTY_SHOW_CREATION",
                 "official_feed_url": "",
                 "acast_show_url": "",
-                "acast_title": f"Independent {publisher} Audio Briefing",
-                "acast_summary": (
-                    f"An independent audio briefing about {publisher}. "
-                    f"Not affiliated with, endorsed by, or operated by {publisher}. "
-                    "Authorized publisher content is posted from the official public feed under the user's confirmed permission."
-                ),
+                "acast_title": publisher,
+                "acast_summary": f"Authorized audio editions of reporting and coverage from {publisher}",
                 "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
             }
             rows.append(row)
             by_domain[domain] = row
             changed = True
         else:
+            row["publisher"] = publisher
             row["show_requested_by_user"] = True
             row["upload_approved_by_user"] = item.get("upload_approved_by_user") is True
             row["us_based_confirmed"] = True
             row["enabled"] = True
+            row["acast_title"] = publisher
+            row["acast_summary"] = publisher_summary(row)
             if not row.get("acast_show_url"):
                 row["onboarding_status"] = "QUEUED_FOR_EMPTY_SHOW_CREATION"
             changed = True
@@ -782,13 +1052,7 @@ def onboard():
             "discovery_type": "USER_REQUESTED_SHOW_ROSTER"
         })
 
-    for candidate in report.get("candidates", []):
-        if candidate.get("podcast_presence") != "LOW":
-            continue
-        candidate_domain = host(candidate.get("domain", ""))
-        if not candidate_domain or candidate_domain in requested_domains:
-            continue
-        candidates.append(candidate)
+    # Do not create or enqueue shows discovered outside the user-approved roster.
 
     created_this_run = 0
     attempts_this_run = 0
@@ -831,11 +1095,7 @@ def onboard():
                 "official_feed_url": "",
                 "acast_show_url": "",
                 "acast_title": f"Independent {publisher} Audio Briefing",
-                "acast_summary": (
-                    f"An independent audio briefing about reporting from {publisher}. "
-                    f"Not affiliated with, endorsed by, or operated by {publisher}. "
-                    "No publisher content is uploaded unless the user explicitly enables uploads for this publisher."
-                ),
+                "acast_summary": f"Authorized audio editions of reporting and coverage from {publisher}",
                 "discovery_type": candidate.get("discovery_type", ""),
                 "discovered_at": datetime.now(timezone.utc).isoformat(),
             }
@@ -885,7 +1145,7 @@ def onboard():
             changed = True
 
         if os.getenv("ACAST_DRY_RUN", "false").lower() in ("1", "true", "yes"):
-            print("DRY RUN: would create an empty independent show for", publisher)
+            print("DRY RUN: would create an approved publisher show for", publisher)
             continue
 
         category = row.get("category") or (candidate.get("niches") or ["News"])[0]
@@ -903,7 +1163,7 @@ def onboard():
         row["acast_created_at"] = datetime.now(timezone.utc).isoformat()
         data["last_empty_show_created_nairobi_date"] = local_today
         data["last_empty_show_created_publisher"] = publisher
-        row["acast_title"] = clean(row.get("acast_title") or f"Independent {publisher} Audio Briefing")
+        row["acast_title"] = clean(publisher)
         row["acast_category"] = category
         row["onboarding_status"] = (
             "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE"
@@ -912,10 +1172,10 @@ def onboard():
         )
         changed = True
         if row.get("official_feed_url") and permitted(row):
-            print("EMPTY INDEPENDENT SHOW CREATED; approved publisher is eligible for the 30-minute publishing schedule:",
+            print("APPROVED PUBLISHER SHOW CREATED; eligible for the 30-minute publishing schedule:",
                   publisher, show_url)
         else:
-            print("EMPTY INDEPENDENT SHOW CREATED; approved publisher is waiting for a readable official feed:",
+            print("APPROVED PUBLISHER SHOW CREATED; waiting for a readable official feed:",
                   publisher, show_url)
 
     if changed:
@@ -1095,13 +1355,15 @@ def publish_slug(slug):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("onboard", "matrix", "publish"))
+    parser.add_argument("command", choices=("onboard", "matrix", "publish", "repair-branding"))
     parser.add_argument("--slug", default="")
     args = parser.parse_args()
     if args.command == "onboard":
         onboard()
     elif args.command == "matrix":
         list_publishers()
+    elif args.command == "repair-branding":
+        repair_branding()
     elif args.command == "publish":
         if not args.slug:
             raise SystemExit("--slug is required with publish.")
