@@ -1,12 +1,13 @@
 {
   "video_ids": [
-    "ffc7773dc9824d67decd8a75b114dadb00e01ac91008ec543ca20d04e4467a9d"
+    "ffc7773dc9824d67decd8a75b114dadb00e01ac91008ec543ca20d04e4467a9d",
+    "7df4efb4de3ea9247a97bc22abaa0ff46fa92025b655d912fed60e44728b3911"
   ],
   "skipped_short_ids": [],
   "last_published": {
-    "id": "ffc7773dc9824d67decd8a75b114dadb00e01ac91008ec543ca20d04e4467a9d",
-    "title": "Trump’s overridden veto; GLP-1s and alcohol; ‘Dunesday’; and more",
-    "published_at": "2026-12-20T07:43:33.642039+00:00",
+    "id": "7df4efb4de3ea9247a97bc22abaa0ff46fa92025b655d912fed60e44728b3911",
+    "title": "Trump vetoes Epstein files bill; alleged spy offer; this year’s top books; and more",
+    "published_at": "2026-12-20T09:02:14.429573+00:00",
     "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b21fc7e63b718193619832a"
   }
 }
