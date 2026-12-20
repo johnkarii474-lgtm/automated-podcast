@@ -39,6 +39,7 @@ jobs:
       - name: Delete only the Vox show from Acast
         run: |
           python - <<'PY'
+          import json
           import re
           from pathlib import Path
           from playwright.sync_api import sync_playwright
@@ -46,11 +47,10 @@ jobs:
           show_id = "6b270962baf5fbc0563f0acc"
           network_id = "68d25b71325b3a0ac83f88c4"
           show_url = f"https://open.acast.com/networks/{network_id}/shows/{show_id}"
-          state = Path("output/acast/storage_state.json")
 
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
-              context = browser.new_context(storage_state=str(state))
+              context = browser.new_context(storage_state="output/acast/storage_state.json")
               page = context.new_page()
               page.set_default_timeout(15000)
 
@@ -58,82 +58,122 @@ jobs:
                   req = response.request
                   path = response.url.split("?")[0]
                   if show_id in path and req.method.upper() != "GET":
-                      print("ACAST_DELETE_RESPONSE:", req.method, response.status, path[:300])
+                      print("ACAST_MUTATION:", req.method, response.status, path[:250])
               page.on("response", log_response)
 
               page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
               page.wait_for_timeout(5000)
               body = page.locator("body").inner_text(timeout=15000)
-              print("VOX_PAGE:", page.url, page.title())
               if "login.acast.com" in page.url or ("Vox" not in body and "vox" not in page.title().lower()):
-                  raise RuntimeError("Could not verify the authenticated Vox show page.")
+                  raise RuntimeError("Existing Acast session did not open the Vox show.")
+              print("VOX_AUTHENTICATED:", page.url, page.title())
 
               settings = page.get_by_text(re.compile(r"^Settings$", re.I), exact=True)
-              settings_control = next((settings.nth(i) for i in range(settings.count()) if settings.nth(i).is_visible()), None)
-              if settings_control is None:
-                  raise RuntimeError("Vox Settings control was not visible.")
-              settings_control.click()
+              control = next((settings.nth(i) for i in range(settings.count()) if settings.nth(i).is_visible()), None)
+              if control is None:
+                  raise RuntimeError("Vox Settings control not found.")
+              control.click()
               page.wait_for_timeout(3000)
               if show_id not in page.url:
-                  raise RuntimeError("Vox Settings navigation left the target show.")
+                  raise RuntimeError("Settings page does not belong to the Vox show.")
 
-              # Acast renders its Delete show control as a link-like interactive element.
-              delete_link = page.get_by_role("link", name=re.compile(r"^Delete show$", re.I))
-              print("DELETE_LINK_COUNT:", delete_link.count())
-              if delete_link.count():
-                  delete_link.last.scroll_into_view_if_needed()
-                  print("DELETE_LINK_HTML:", delete_link.last.evaluate("e => e.outerHTML"))
-                  delete_link.last.click()
-              else:
-                  matches = page.get_by_text(re.compile(r"^Delete show$", re.I), exact=True)
-                  visible = [matches.nth(i) for i in range(matches.count()) if matches.nth(i).is_visible()]
-                  print("DELETE_TEXT_MATCHES:", len(visible))
-                  if not visible:
-                      raise RuntimeError("Acast Delete show control is not visible.")
-                  visible[-1].scroll_into_view_if_needed()
-                  visible[-1].click()
-              page.wait_for_timeout(1500)
-
-              confirmation = page.evaluate("""() => {
-                const clean = e => (e.innerText || e.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+              # Find the actual DOM element behind Acast's custom Delete show control.
+              inspect = page.evaluate("""() => {
+                const clean = e => (e.innerText || e.textContent || '').replace(/\\s+/g, ' ').trim();
                 const visible = e => {
-                  const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-                  return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+                  const r=e.getBoundingClientRect(), s=getComputedStyle(e);
+                  return r.width>0 && r.height>0 && s.display!=='none' && s.visibility!=='hidden';
                 };
-                const roots = [...document.querySelectorAll('*')].filter(e =>
-                  visible(e) && clean(e).includes('are you sure?') &&
-                  clean(e).includes('cancel') && clean(e).includes('delete show')
-                ).sort((a,b) => a.outerHTML.length - b.outerHTML.length);
-                if (!roots.length) return {
-                  ok:false, reason:'confirmation panel not found',
-                  tail:(document.body.innerText||'').slice(-1800),
-                  links:[...document.querySelectorAll('a')].filter(visible).map(e=>({text:clean(e),html:e.outerHTML.slice(0,500)}))
-                };
-                const panel=roots[0];
-                const targets=[...panel.querySelectorAll('*')].filter(e=>visible(e)&&clean(e)==='delete show')
-                  .sort((a,b)=>a.outerHTML.length-b.outerHTML.length);
-                if (!targets.length) return {ok:false,reason:'final Delete show element not found',html:panel.outerHTML.slice(0,5000)};
-                const target=targets[0];
-                const details={ok:true,tag:target.tagName,html:target.outerHTML.slice(0,1500),panel:panel.outerHTML.slice(0,4500)};
-                target.click();
-                return details;
+                const walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                const matches=[];
+                let n;
+                while ((n=walker.nextNode())) {
+                  if (clean(n) !== 'Delete show') continue;
+                  const leaf=n.parentElement;
+                  if (!leaf || !visible(leaf)) continue;
+                  let chain=[], e=leaf;
+                  for (let i=0; e && i<7; i++, e=e.parentElement) {
+                    const s=getComputedStyle(e), r=e.getBoundingClientRect();
+                    chain.push({
+                      tag:e.tagName, text:clean(e).slice(0,180),
+                      cls:typeof e.className==='string'?e.className:'',
+                      role:e.getAttribute('role'), tab:e.getAttribute('tabindex'),
+                      onclick:e.hasAttribute('onclick'), cursor:s.cursor,
+                      rect:{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)},
+                      html:e.outerHTML.slice(0,900)
+                    });
+                  }
+                  matches.push(chain);
+                }
+                return {matches, buttons:[...document.querySelectorAll('button,[role="button"],a')].filter(visible).map(e=>({tag:e.tagName,text:clean(e),role:e.getAttribute('role'),cls:typeof e.className==='string'?e.className:'',cursor:getComputedStyle(e).cursor,html:e.outerHTML.slice(0,500)})).filter(x=>/delete show/i.test(x.text))};
               }""")
-              print("FINAL_CONFIRMATION:", confirmation)
-              if not confirmation.get("ok"):
-                  raise RuntimeError("Could not identify Acast's final Vox deletion control.")
+              print("DELETE_SHOW_DOM:", json.dumps(inspect, ensure_ascii=False)[:16000])
+
+              # Select the closest element with clear interactive semantics; only fall
+              # back to a pointer-cursor ancestor when the semantics are custom.
+              chosen = page.evaluate("""() => {
+                const clean=e=>(e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim();
+                const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'};
+                const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+                let n, leaves=[];
+                while((n=walker.nextNode())) if(clean(n)==='Delete show'&&visible(n.parentElement)) leaves.push(n.parentElement);
+                for(const leaf of leaves) {
+                  let e=leaf;
+                  for(let i=0;e&&i<7;i++,e=e.parentElement) {
+                    if(!visible(e)) continue;
+                    const tag=e.tagName.toLowerCase(), role=e.getAttribute('role'), tab=e.getAttribute('tabindex');
+                    const cls=typeof e.className==='string'?e.className:'';
+                    const interactive=['button','a'].includes(tag)||role==='button'||tab!==null||e.hasAttribute('onclick')||getComputedStyle(e).cursor==='pointer'||/button|clickable|danger/i.test(cls);
+                    if(interactive && clean(e).toLowerCase()==='delete show') {
+                      e.scrollIntoView({block:'center'});
+                      e.click();
+                      return {clicked:true,tag:e.tagName,role,cls,html:e.outerHTML.slice(0,1800)};
+                    }
+                  }
+                }
+                return {clicked:false,reason:'no exact-text interactive ancestor'};
+              }""")
+              print("INITIAL_DELETE_CLICK:", chosen)
+              if not chosen.get("clicked"):
+                  raise RuntimeError("Could not confidently locate the interactive Delete show control; no deletion submitted.")
+
+              page.wait_for_timeout(1200)
+              dialog = page.evaluate("""() => {
+                const clean=e=>(e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim();
+                const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'};
+                const roots=[...document.querySelectorAll('*')].filter(e=>visible(e)&&clean(e).includes('Are you sure?')&&clean(e).includes('Cancel')&&clean(e).toLowerCase().includes('delete show')).sort((a,b)=>a.outerHTML.length-b.outerHTML.length);
+                if(!roots.length) return {found:false,tail:(document.body.innerText||'').slice(-1800)};
+                const root=roots[0];
+                return {found:true,tag:root.tagName,cls:typeof root.className==='string'?root.className:'',html:root.outerHTML.slice(0,7000)};
+              }""")
+              print("DELETE_CONFIRMATION_PANEL:", json.dumps(dialog, ensure_ascii=False)[:8500])
+              if not dialog.get("found"):
+                  raise RuntimeError("Acast did not show its final Delete Vox confirmation. No final deletion submitted.")
+
+              # Confirm the final Delete show control inside the specific irreversible warning panel.
+              confirmed = page.evaluate("""() => {
+                const clean=e=>(e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
+                const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'};
+                const roots=[...document.querySelectorAll('*')].filter(e=>visible(e)&&clean(e).includes('are you sure?')&&clean(e).includes('cancel')&&clean(e).includes('delete show')).sort((a,b)=>a.outerHTML.length-b.outerHTML.length);
+                if(!roots.length) return {clicked:false,reason:'confirmation panel disappeared'};
+                const root=roots[0];
+                const controls=[...root.querySelectorAll('button,[role="button"],a,[tabindex],div,span')].filter(visible);
+                const target=controls.find(e=>clean(e)==='delete show' && (['BUTTON','A'].includes(e.tagName)||e.getAttribute('role')==='button'||e.getAttribute('tabindex')!==null||getComputedStyle(e).cursor==='pointer'))
+                  || controls.find(e=>clean(e)==='delete show');
+                if(!target) return {clicked:false,reason:'final Delete show element not found',html:root.outerHTML.slice(0,6000)};
+                const result={clicked:true,tag:target.tagName,role:target.getAttribute('role'),cls:typeof target.className==='string'?target.className:'',html:target.outerHTML.slice(0,1600)};
+                target.click();
+                return result;
+              }""")
+              print("FINAL_DELETE_CONFIRMATION_CLICK:", json.dumps(confirmed, ensure_ascii=False)[:3500])
+              if not confirmed.get("clicked"):
+                  raise RuntimeError("Could not find final confirmation control; Vox not deleted.")
 
               page.wait_for_timeout(10000)
-              after = page.locator("body").inner_text(timeout=15000)
-              print("AFTER_DELETE_TEXT:", after[-2500:])
-              if re.search(r"are you sure\\?|permanently remove your show", after, re.I):
-                  raise RuntimeError("Acast kept the deletion confirmation open.")
-              api_check = page.evaluate("""async (id) => {
-                const r=await fetch('/api/shows/'+encodeURIComponent(id),{credentials:'include'});
-                return {status:r.status, body:(await r.text()).slice(0,500)};
-              }""", show_id)
-              print("VOX_API_VERIFICATION:", api_check)
-              if api_check["status"] not in (404, 410):
-                  raise RuntimeError("Acast still returns the Vox show record; deletion is not verified.")
+              api = page.evaluate("""async id=>{const r=await fetch('/api/shows/'+encodeURIComponent(id),{credentials:'include'});return {status:r.status,body:(await r.text()).slice(0,400)}}""", show_id)
+              print("VOX_API_AFTER_DELETE:", api)
+              if api["status"] not in (404,410):
+                  raise RuntimeError("Acast still returns Vox show record; deletion is not verified.")
               print("VOX_SHOW_DELETION_VERIFIED")
               context.close()
               browser.close()
