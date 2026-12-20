@@ -1,0 +1,77 @@
+name: Acast Session Health Check (No Publishing)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/acast-session-health-check.yml"
+      - "acast_session_store.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: acast-authenticated-publishing
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  verify-session:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install session-check dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install cryptography playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Restore saved Acast session
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+        run: python acast_session_store.py restore
+
+      - name: Verify Acast login without publishing
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py verify
+
+      - name: Commit encrypted session
+        if: success()
+        run: |
+          set -euo pipefail
+          if [[ ! -f secrets/acast_storage_state.enc ]]; then
+            echo "No encrypted Acast session file was generated."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add secrets/acast_storage_state.enc
+          if git diff --cached --quiet; then
+            echo "Encrypted Acast session is already up to date."
+            exit 0
+          fi
+          git commit -m "Bootstrap encrypted Acast browser session"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "Encrypted Acast session persisted."
+              exit 0
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not persist encrypted Acast session after five attempts."
+          exit 1
