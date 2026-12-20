@@ -1367,8 +1367,21 @@ def load_feed_items(feed_url):
     return parse_feed_document(raw)
 
 
-def publish_one(row, registry_data=None):
-    if not publish_ready(row):
+def publish_one(row, registry_data=None, test_mode=False):
+    if test_mode:
+        # One-off manual tests may run after exact publisher titles are verified,
+        # without waiting for the user's manual artwork upload. This does NOT
+        # relax the regular scheduled publish_ready() gate.
+        title_ok = (
+            row.get("acast_title_verified") is True
+            and row.get("title_update_status") == "verified"
+            and clean(row.get("acast_title")) == clean(row.get("publisher"))
+        )
+        if not permitted(row) or not title_ok:
+            print("ONE_OFF_TEST_SKIP: publisher permission or exact title verification is missing:", row.get("publisher"))
+            return
+        print("ONE_OFF_TEST_MODE: one publisher episode only; no cron schedule is dispatched:", row.get("publisher"))
+    elif not publish_ready(row):
         print("SKIP: publisher is not approved or Acast name/artwork has not been verified:", row.get("publisher"))
         return
     show_url = clean(row.get("acast_show_url"))
@@ -1389,7 +1402,10 @@ def publish_one(row, registry_data=None):
         return
     if not row.get("official_feed_url"):
         row["official_feed_url"] = feed_url
-        row["onboarding_status"] = "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE"
+        row["onboarding_status"] = (
+            "SHOW_CREATED_ONE_OFF_TEST_READY" if test_mode
+            else "SHOW_CREATED_ACTIVE_12_HOUR_SCHEDULE"
+        )
         if registry_data is not None:
             write_registry(registry_data)
         print("Saved newly discovered official feed:", row.get("publisher"), feed_url)
@@ -1508,6 +1524,84 @@ def publish_one(row, registry_data=None):
     print("CONFIRMED PUBLISHED:", row.get("publisher"), "|", metadata["title"], "|", show_url)
 
 
+def test_publish_all():
+    """One-off upload test for the eight approved, title-verified shows.
+
+    This command is run only by the manual one-off workflow. It does not create
+    or dispatch cron jobs. Successful test uploads are added to the ordinary
+    duplicate history so a scheduled run will not upload the same episode again.
+    """
+    data, rows = read_registry()
+    approved_names = {
+        "The New York Times", "Politico", "CNBC", "The Washington Post",
+        "USA Today", "The Athletic", "Forbes", "Vox",
+    }
+    targets = [
+        row for row in rows
+        if clean(row.get("publisher")) in approved_names
+        and permitted(row)
+        and row.get("acast_show_url")
+        and row.get("acast_title_verified") is True
+        and row.get("title_update_status") == "verified"
+        and clean(row.get("acast_title")) == clean(row.get("publisher"))
+    ]
+    results = []
+    print("ONE_OFF_TEST_START:", len(targets), "approved title-verified Acast shows")
+    for row in targets:
+        publisher = clean(row.get("publisher"))
+        (OUT / "acast_published.json").unlink(missing_ok=True)
+        try:
+            print("ONE_OFF_TEST_BEGIN:", publisher, "|", row.get("acast_show_url"))
+            publish_one(row, registry_data=data, test_mode=True)
+            confirmation_path = OUT / "acast_published.json"
+            if confirmation_path.exists():
+                confirmation = json.loads(confirmation_path.read_text(encoding="utf-8"))
+                if confirmation.get("status") == "published":
+                    results.append({
+                        "publisher": publisher,
+                        "status": "published",
+                        "episode_title": confirmation.get("title") or confirmation.get("episode_title") or "",
+                        "acast_show_url": row.get("acast_show_url", ""),
+                    })
+                    print("ONE_OFF_TEST_PUBLISHED:", publisher, "|", results[-1]["episode_title"])
+                    continue
+            results.append({
+                "publisher": publisher,
+                "status": "no_episode_published",
+                "reason": "No verified Published response was returned; check this publisher's log lines.",
+                "acast_show_url": row.get("acast_show_url", ""),
+            })
+            print("ONE_OFF_TEST_NO_UPLOAD:", publisher)
+        except Exception as exc:
+            results.append({
+                "publisher": publisher,
+                "status": "failed",
+                "reason": clean(exc)[:1000],
+                "acast_show_url": row.get("acast_show_url", ""),
+            })
+            print("ONE_OFF_TEST_FAILED:", publisher, "|", type(exc).__name__, clean(exc))
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    report = {
+        "mode": "one_off_manual_test_not_a_cron_run",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "max_episodes_per_publisher": 1,
+        "results": results,
+        "totals": {
+            "shows_tested": len(targets),
+            "published": sum(1 for item in results if item["status"] == "published"),
+            "not_published": sum(1 for item in results if item["status"] == "no_episode_published"),
+            "failed": sum(1 for item in results if item["status"] == "failed"),
+        },
+    }
+    (OUT / "one_off_test_results.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    write_registry(data)
+    print("ONE_OFF_TEST_TOTALS:", json.dumps(report["totals"], ensure_ascii=False))
+    print("ONE_OFF_TEST_COMPLETE: no cron job was dispatched or run by this command.")
+
+
 def list_publishers():
     _, rows = read_registry()
     included = []
@@ -1532,7 +1626,7 @@ def publish_slug(slug):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("onboard", "matrix", "publish", "repair-branding"))
+    parser.add_argument("command", choices=("onboard", "matrix", "publish", "repair-branding", "test-publish"))
     parser.add_argument("--slug", default="")
     args = parser.parse_args()
     if args.command == "onboard":
@@ -1541,6 +1635,8 @@ def main():
         list_publishers()
     elif args.command == "repair-branding":
         repair_branding()
+    elif args.command == "test-publish":
+        test_publish_all()
     elif args.command == "publish":
         if not args.slug:
             raise SystemExit("--slug is required with publish.")
