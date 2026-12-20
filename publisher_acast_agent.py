@@ -1540,7 +1540,7 @@ def test_publish_all():
     data, rows = read_registry()
     approved_names = {
         "The New York Times", "Politico", "CNBC", "The Washington Post",
-        "USA Today", "The Athletic", "Forbes", "Vox",
+        "USA Today", "The Athletic", "Forbes",
     }
     targets = [
         row for row in rows
