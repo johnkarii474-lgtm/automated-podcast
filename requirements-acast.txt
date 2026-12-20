@@ -1,2 +1,3 @@
 yt-dlp[default]
 playwright==1.65.3
+cryptography>=42.0.0
