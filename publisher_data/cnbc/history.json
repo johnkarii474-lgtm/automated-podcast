@@ -2,13 +2,14 @@
   "video_ids": [
     "e7d10dd152ec67d53b66ed7f2c09ffe33e1bceb2523868097ee72440022d438d",
     "66684a918be78fae4618830f2a43feea497f7623b84608e388ef16f52098f415",
-    "7faf54919d53529767e23c8ace1fed3094044316b139c53d4197d9bd19adaaa0"
+    "7faf54919d53529767e23c8ace1fed3094044316b139c53d4197d9bd19adaaa0",
+    "b55b71b217d239d0c05dba50d161437100063c9f9a16746801f969b5c4d8b2fb"
   ],
   "skipped_short_ids": [],
   "last_published": {
-    "id": "7faf54919d53529767e23c8ace1fed3094044316b139c53d4197d9bd19adaaa0",
-    "title": "Market Open: Stocks Mixed, Micron Struggles, Holmes Wants Conviction Overturned",
-    "published_at": "2026-12-20T21:11:23.445023+00:00",
+    "id": "b55b71b217d239d0c05dba50d161437100063c9f9a16746801f969b5c4d8b2fb",
+    "title": "Market Close: Stocks Rally, Dow Gains 1,000, Congress Acts on Epstein Files",
+    "published_at": "2026-12-21T09:05:01.292820+00:00",
     "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b20e4bde1c91cc53fbc50b7"
   }
 }
