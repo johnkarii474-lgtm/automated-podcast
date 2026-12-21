@@ -1,255 +1,261 @@
 {
-  "generated_at": "2026-12-20T09:11:22.500290+00:00",
+  "generated_at": "2026-12-21T10:18:54.956224+00:00",
   "market": "US market (Google Trends geo=US and Google News US edition)",
   "trend_source": "https://trends.google.com/trending/rss?geo=US",
   "news_source": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
   "podcast_catalogue": "Apple Podcasts/iTunes Search API plus publisher homepage",
   "trends": [
     {
-      "title": "harrison ford",
+      "title": "nick frost",
       "approx_traffic": "100+",
       "approx_searches": 100,
-      "publishers": [
-        {
-          "name": "Aktualita.co",
-          "domain": "aktualita.co",
-          "headline": "Harrison Ford Earns Sixth Golden Globe Nomination at 84 for Shrinking"
-        },
-        {
-          "name": "People.com",
-          "domain": "people.com",
-          "headline": "Harrison Ford Recalls Working with ‘Generous’ Sally Field and Henry Winkler (Exclusive)"
-        },
-        {
-          "name": "Yahoo",
-          "domain": "yahoo.com",
-          "headline": "Harrison Ford Dishes on Sally Field, Henry Winkler Relationship in 'Heroes'"
-        }
-      ]
-    },
-    {
-      "title": "marvel",
-      "approx_traffic": "100+",
-      "approx_searches": 100,
-      "publishers": [
-        {
-          "name": "WSJ",
-          "domain": "wsj.com",
-          "headline": "Kevin Feige’s ‘Doomsday’ Plan to Cure Marvel Fatigue: Blow It Up and Start Over"
-        },
-        {
-          "name": "IMDb",
-          "domain": "imdb.com",
-          "headline": "Kevin Feige Admits The MCU’s Greatest Achievement Has Become Its Biggest Problem"
-        },
-        {
-          "name": "reactormag.com",
-          "domain": "reactormag.com",
-          "headline": "Kevin Feige Admits Marvel Studios Helped Create the MCU’s Homework Problem"
-        }
-      ]
-    },
-    {
-      "title": "ted bundy",
-      "approx_traffic": "100+",
-      "approx_searches": 100,
-      "publishers": [
-        {
-          "name": "Crime+Investigation UK",
-          "domain": "crimeandinvestigation.co.uk",
-          "headline": "Carole Ann Boone: Ted Bundy's courtroom marriage"
-        },
-        {
-          "name": "Peradaban.id",
-          "domain": "peradaban.id",
-          "headline": "Carole Ann Boone Married Ted Bundy During Murder Trial"
-        },
-        {
-          "name": "Demokratis.co.id",
-          "domain": "demokratis.co.id",
-          "headline": "Carole Ann Boone Married Ted Bundy During Murder Trial"
-        }
-      ]
-    },
-    {
-      "title": "cillian murphy",
-      "approx_traffic": "100+",
-      "approx_searches": 100,
-      "publishers": [
-        {
-          "name": "Deadline",
-          "domain": "deadline.com",
-          "headline": "Danny Boyle Says Sony Wants To Wait To Make '28 Years Later III'"
-        },
-        {
-          "name": "Collider",
-          "domain": "collider.com",
-          "headline": "Cillian Murphy’s ‘28 Years Later’ Sequel Gets a Complicated Update"
-        }
-      ]
-    },
-    {
-      "title": "bengals vs panthers",
-      "approx_traffic": "100+",
-      "approx_searches": 100,
-      "publishers": [
-        {
-          "name": "Cincinnati Bengals",
-          "domain": "bengals.com",
-          "headline": "How To Watch Bengals at Panthers Week 15: TV, Streaming and Radio Information"
-        },
-        {
-          "name": "Carolina Panthers",
-          "domain": "panthers.com",
-          "headline": "5 things to watch as two top offenses face off in Week 15"
-        },
-        {
-          "name": "Panthers Wire",
-          "domain": "pantherswire.usatoday.com",
-          "headline": "NFL expert picks for Panthers vs. Bengals in Week 15"
-        }
-      ]
-    },
-    {
-      "title": "loki",
-      "approx_traffic": "200+",
-      "approx_searches": 200,
       "publishers": [
         {
           "name": "ComicBook.com",
           "domain": "comicbook.com",
-          "headline": "Marvel Pulled an Infinity War Trick with the Most Important Death in Avengers: Doomsday"
+          "headline": "5 Things That Happen In Every Edgar Wright & Simon Pegg Movie Ahead of the Fourth Film"
         },
         {
-          "name": "SlashFilm",
-          "domain": "slashfilm.com",
-          "headline": "What Happens To Loki In Avengers: Doomsday?"
+          "name": "The Guardian",
+          "domain": "theguardian.com",
+          "headline": "‘I needed to work out why I was so unhappy and lost’: Nick Frost on defeating his demons to become Harry Potter’s new Hagrid"
         },
         {
-          "name": "ComicBookMovie.com",
-          "domain": "comicbookmovie.com",
-          "headline": "Loki Fans Aren't Happy With Avengers: Doomsday After Noticing Several Glaring Plot Holes — Spoilers"
+          "name": "Deadline",
+          "domain": "deadline.com",
+          "headline": "Nick Frost Reveals Moment He First Thought “That’s Harry Potter” When Watching Dominic McLaughlin"
         }
       ]
     },
     {
-      "title": "kathryn newton",
+      "title": "xmen",
       "approx_traffic": "100+",
       "approx_searches": 100,
       "publishers": [
         {
-          "name": "People.com",
-          "domain": "people.com",
-          "headline": "Kathryn Newton Reveals the Advice Paul Rudd Gave Her on Her First Day Working on a Marvel Movie (Exclusive)"
-        },
-        {
-          "name": "ComicBookMovie.com",
-          "domain": "comicbookmovie.com",
-          "headline": "Avengers: Doomsday: Kathryn Newton Suits Up As Stature In New Behind-The-Scenes Photo"
-        },
-        {
-          "name": "TMZ",
-          "domain": "tmz.com",
-          "headline": "Sunday Slay: Kathryn Newton's Hot Shots Are Marvel-ous!"
-        }
-      ]
-    },
-    {
-      "title": "did sentry die in doomsday",
-      "approx_traffic": "500+",
-      "approx_searches": 500,
-      "publishers": [
-        {
-          "name": "Time Magazine",
-          "domain": "time.com",
-          "headline": "'Avengers: Doomsday': A Complete Accounting of Everyone Who Dies"
-        },
-        {
-          "name": "Forbes",
-          "domain": "forbes.com",
-          "headline": "Why Ant-Man And Possibly Thor Don’t Really Die In ‘Avengers: Doomsday’"
-        },
-        {
-          "name": "Variety",
-          "domain": "variety.com",
-          "headline": "‘Avengers: Doomsday’ Cast: All the Deaths and Who Survives for ‘Secret Wars’"
-        }
-      ]
-    },
-    {
-      "title": "kindergarten",
-      "approx_traffic": "500+",
-      "approx_searches": 500,
-      "publishers": [
-        {
-          "name": "Boyens Medien",
-          "domain": "boyens-medien.de",
-          "headline": "Burg streicht 135.100 Euro für Petri-Kindergarten"
-        },
-        {
-          "name": "NUSSBAUM.de",
-          "domain": "nussbaum.de",
-          "headline": "Die Kinder des Kindergarten SparKi starteten mit Eltern, Geschwister und Großeltern in den Nikolausmorgen"
+          "name": "SlashFilm",
+          "domain": "slashfilm.com",
+          "headline": "The Fate Of Every X-Men Character In Avengers: Doomsday, Explained"
         },
         {
           "name": "Yahoo",
           "domain": "yahoo.com",
-          "headline": "Kindergarten teacher sends gingerbread man on worldwide adventure"
+          "headline": "Avengers: Doomsday Easter Egg Proves Reed Richards Isn’t the Smartest Man Alive"
+        },
+        {
+          "name": "Comic Book Resources",
+          "domain": "cbr.com",
+          "headline": "Avengers: Doomsday Directors Address the End of a 26-Year Marvel Partnership"
         }
       ]
     },
     {
-      "title": "daycare",
+      "title": "donald trump cuba",
       "approx_traffic": "500+",
       "approx_searches": 500,
       "publishers": [
         {
           "name": "CNN",
           "domain": "cnn.com",
-          "headline": "Justin Timberlake says he was abused as a child. Why his story matters"
-        },
-        {
-          "name": "Pitchfork",
-          "domain": "pitchfork.com",
-          "headline": "Justin Timberlake Alleges Childhood Sexual Abuse by Daycare Worker"
+          "headline": "Incoming Senate Armed Services chair says Trump must consult Congress before any military action in Cuba"
         },
         {
           "name": "The Guardian",
           "domain": "theguardian.com",
-          "headline": "Why everyone is talking about the Justin Timberlake documentary - The Latest"
+          "headline": "Escalating US threats against Cuba raise fears of surprise attack"
+        },
+        {
+          "name": "WSJ",
+          "domain": "wsj.com",
+          "headline": "U.S. Sending Marines to Guantanamo Bay as Trump Hangs Military Threat Over Havana"
+        }
+      ]
+    },
+    {
+      "title": "jonah hill",
+      "approx_traffic": "100+",
+      "approx_searches": 100,
+      "publishers": [
+        {
+          "name": "Consequence of Sound",
+          "domain": "consequence.net",
+          "headline": "A Lil Wayne Biopic by A24 Is Being Produced by Jonah Hill"
+        },
+        {
+          "name": "Dark Horizons",
+          "domain": "darkhorizons.com",
+          "headline": "Quick News: Wayne, Greyhound, Play, Piece"
+        },
+        {
+          "name": "Complex",
+          "domain": "complex.com",
+          "headline": "Lil Wayne A24 Biopic on the Way Produced by Jonah Hill"
+        }
+      ]
+    },
+    {
+      "title": "charlie kirk",
+      "approx_traffic": "2000+",
+      "approx_searches": 2000,
+      "publishers": [
+        {
+          "name": "BBC",
+          "domain": "bbc.com",
+          "headline": "Vance calls out hecklers as he's booed at conservative conference"
+        },
+        {
+          "name": "The New York Times",
+          "domain": "nytimes.com",
+          "headline": "John McEntee, a Trump Loyalist, Disrupts Vance’s Political Homecoming"
+        },
+        {
+          "name": "The Economist",
+          "domain": "economist.com",
+          "headline": "Young Republicans aren’t sold on J.D. Vance"
+        }
+      ]
+    },
+    {
+      "title": "adam sandler",
+      "approx_traffic": "100+",
+      "approx_searches": 100,
+      "publishers": [
+        {
+          "name": "Digital Boom",
+          "domain": "adigitalboom.com",
+          "headline": "Adam Sandler Movies and TV Shows, Newest First"
+        },
+        {
+          "name": "Demokratis.co.id",
+          "domain": "demokratis.co.id",
+          "headline": "Netflix Starts Filming Grown Ups 3 With Adam Sandler"
+        },
+        {
+          "name": "cwibc.co.id",
+          "domain": "cwibc.co.id",
+          "headline": "Netflix Starts Filming Grown Ups 3 in New Jersey"
+        }
+      ]
+    },
+    {
+      "title": "adhd",
+      "approx_traffic": "100+",
+      "approx_searches": 100,
+      "publishers": [
+        {
+          "name": "Medical Xpress",
+          "domain": "medicalxpress.com",
+          "headline": "Why kids with ADHD are more likely to get injured, and what to do about it"
+        },
+        {
+          "name": "VICE",
+          "domain": "vice.com",
+          "headline": "Is Vyvanse Really a ‘Divorce Drug’? The Viral Nickname Explained."
+        },
+        {
+          "name": "Nacionale",
+          "domain": "nacionale.com",
+          "headline": "Can Vyvanse change your personality? What doctors say about feeling flat or irritable on it"
+        }
+      ]
+    },
+    {
+      "title": "on",
+      "approx_traffic": "100+",
+      "approx_searches": 100,
+      "publishers": [
+        {
+          "name": "Reuters",
+          "domain": "reuters.com",
+          "headline": "Ukraine regains another 100 sq km on east front, senior commander says"
+        },
+        {
+          "name": "Kyiv Post",
+          "domain": "kyivpost.com",
+          "headline": "‘Vivaldi’ Gets a Fifth Season: Ukraine Retakes 100 Sq. Km and Kills Over 5,000 Russian Troops"
+        },
+        {
+          "name": "Наша Ніва",
+          "domain": "nashaniva.com",
+          "headline": "Ukrainian Military Announces Liberation of Three More Villages and 100 Square Kilometers — Result of Op"
+        }
+      ]
+    },
+    {
+      "title": "trump immigration",
+      "approx_traffic": "500+",
+      "approx_searches": 500,
+      "publishers": [
+        {
+          "name": "The New York Times",
+          "domain": "nytimes.com",
+          "headline": "Trump’s Immigration Push Is ‘Crushing’ U.S. Attorney’s Offices"
+        },
+        {
+          "name": "Reuters",
+          "domain": "reuters.com",
+          "headline": "Texas Democrats inherit Trump's deportation machine. Can they rein it in?"
+        },
+        {
+          "name": "AP News",
+          "domain": "apnews.com",
+          "headline": "Incoming Democrats could shake up state support for Trump’s mass deportation push"
+        }
+      ]
+    },
+    {
+      "title": "kelsey mitchell",
+      "approx_traffic": "200+",
+      "approx_searches": 200,
+      "publishers": [
+        {
+          "name": "Yahoo Sports",
+          "domain": "sports.yahoo.com",
+          "headline": "Indiana Fever’s Kelsey Mitchell Shares Official Update Outside WNBA"
+        },
+        {
+          "name": "NewsBreak: Local News & Alerts",
+          "domain": "newsbreak.com",
+          "headline": "Caitlin Clark, Sophie Cunningham & Others React After Kelsey Mitchell Makes Emotional Admission Over Her Activity Outside WNBA"
+        },
+        {
+          "name": "Lyndy's Sports Annuals",
+          "domain": "lindyssports.com",
+          "headline": "Fever free agent Kelsey Mitchell shares tribute to her late father"
         }
       ]
     }
   ],
-  "google_news_items_checked": 547,
+  "google_news_items_checked": 540,
   "candidate_count": 30,
-  "trend_linked_candidate_count": 17,
-  "recent_local_watchlist_only_count": 13,
+  "trend_linked_candidate_count": 18,
+  "recent_local_watchlist_only_count": 12,
   "candidates": [
     {
       "publisher": "U.S. News & World Report",
       "domain": "usnews.com",
       "trend_topics": [],
       "trend_topic_count": 0,
-      "article_count": 13,
+      "article_count": 16,
       "niches": [
+        "business",
         "education",
         "health",
         "sports"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 22,
+      "trend_score": 28,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5ZWExUN1pQWUNRM2ZYZXVfb3RvaG9zNTdoNjlsVmVFQlVSaS1RYlpwbmItbjZwSTJsM25kSDZ5RTNsNnduRXlZc3pjdWw4ZlkyR016N1VjblFXdw?oc=5",
+        "https://news.google.com/rss/articles/CBMi2gFBVV95cUxORnZ5UzF4QzFFcWxaSHJsa3NnVXNzOVJMaUMxLWxydVVyUDJiTUVlY0NrWk1CbW5BQTZRbkZBVnJZZDZRU1JNM3lHdHlUY1NoMkRlNzc3VjE2a0s2T2gyY0kxYXM2QkJ3cEE3MlRiYUxENGFXY0RMZnFnSmtMR0F3b0lCWWZQNzM4Rk5JOUh5anI0N20wOE9wU2g1VUpyamRSLVdwbkFtU1BYSXhKbC1UX1VKV3hSQzdvOTk1ZDJWX2N6ekQyaThiWmN3Z1JJd3FEUEpXVWxpeGtndw?oc=5",
+        "https://news.google.com/rss/articles/CBMiWEFVX3lxTE56MjhZS1ozc1JQSmwxMXdPTk1sV3BXd0tHOFRWUkRZaDlYdmVTdG5jV1Y3UEg1LVVBRnhWcGlOYWhaQV9oNkhpZUNkT1pvZjRLdmlMUFp6ck8?oc=5",
+        "https://news.google.com/rss/articles/CBMia0FVX3lxTE9ITEM5aklNbkhxZV9jT2Q1MGFCS3g1dkk4OXljSFh6d0g0SXpPYmtQaVFrQnRjcjR6alJsQzlmZTlib3J6MDBtNHJxbkpWLVgteUs4cW16Rm9KdkNoRHZOUlhxRFFyTWlXbjBj?oc=5",
         "https://news.google.com/rss/articles/CBMibEFVX3lxTE4wM25yZWNRdXV4NGJSQTl4Mmg2X2VsMl93WFJhakRkTXBWMEJmNXdGWkRNdkRHNWdIb1prLTlWTzdGbjlzRUxabi1Qbl91RnZqc19JN1lSQ2syYTB4MXdSMDBBNlBpZXg4bURVMw?oc=5",
         "https://news.google.com/rss/articles/CBMic0FVX3lxTE50WTJNd1BYZjI4MkhmeXVTMUV3Y1RENDdZVXE4RF9IcHRUTW9wVlVNN0F4TFNtS2JwZmM3MVhoQzFsR0xmckN0VE40Q3hwNjlQdjBORVJnRko5UVZlcXhkOHJvWGJ6Yk1oXzJTdFUwNzEtRzg?oc=5",
-        "https://news.google.com/rss/articles/CBMiekFVX3lxTE5wT0NYdGZBTU9HeTFLdFV6cDJKQ1pITFdyc2tTVUVZVDBaOUN0RmFBSGlSZ3dZWkdJM0RkQ2V6eEFmODNycWk5RHFXSFhQbk4tS1dMNDJMN25CTUgxVmZzX1d0blpFMU5oNmRwVFJiNFpFdl9UcmtlaklB?oc=5",
-        "https://news.google.com/rss/articles/CBMinAFBVV95cUxOeE5DRjBadVdMVXZVSk14V3hMOW81ME1zVTUxcGxNemlVQ0plajFXekZjLU5NV1NxSENiQ2U5NXBBUmRnMmFDOUhVRHZHZ0VxdVlWZ3NXd2lZUDZRZHBHUFQwOXRUYWs3Vml3ZDhvVjFuc3FlTm1IMmp6aFQyZE5lUzNULWhocWR1WS1DdWhFbW9fQmJqV0JYOEI4NTQ?oc=5",
-        "https://news.google.com/rss/articles/CBMiogFBVV95cUxPQWM1UElkVUdFdkxqeUZxU1NjUlpTWmVObF96ZThJUlFQZExZYXhVU1JvXzJJZFlyUUVucHJOdFBua2lGVlFhRWZhNmV1OV9yY0NLY0w2RDBOOFFlcXAza2xPOGZrOHBvRFlBOFg0SUJuZmVOOVhrU0dTQmRoam4ySWlvMWpJbDJFdmFoQnoxOFRIMW4yX3M2TTZ6dkVjcjdVNVE?oc=5",
-        "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQaDItTW4yZHZTY1RMeGlRa0g3OGdNUjFUbmU2alRRaDRLUkNpU1lXdXpKTG83MUtDMDcyRzBQQTdqT0R1YlZrb3pJLVBsR0NuRDd3eWFXZDg4cUU3V2N0MU9IRGNmanpNdlJlUEoxZktTNGhIa0hfa2VaRDctUGV0UHJvcjkyRi1sUzA4MHg2VU1YVHNxem5OZWJZSmlBMldKSDlTZEpRZ3c?oc=5",
-        "https://news.google.com/rss/articles/CBMivgFBVV95cUxQX0FwQUtfcUh5YThIaWZJOS1oRlktY0I1bTVsb3RvTmFMWXFQV1h3UEpKMmlnZGVDRGZIaW41SGcxUWdRc2c4UEk2NlljcXc1Yk5hd2xVcWJkN2hIRjh0dGRMd0E0MWtvTVlCRTM4d3BFamlwVk1qeWJCZHRSTzh5WWp0QTNRUlBnQXRYeWxrNjFRSDNrSmlqSURUZFdzX3pKQTR0Mm9QR2NseEE3SkZjTW1FSjJpalJxbHpoZjFR?oc=5",
-        "https://news.google.com/rss/articles/CBMixwFBVV95cUxPNnk3OWs3OEtvUzIyWkFPNW51Skx0eTcxNmdmanVMcll3d3h5Y0lyR2pNMHExemRvZUxObllNWVl1bF85SWhrZVpnSDBkRUw2OWswVHZ0bVBudWYwNjJfMTJzVk5vbHBmREY3aVJzdEtlNEdMeGlvR1pscDFBQlBvYXUtS3VYT3d3U21kZVF6SC05WjJMV01VZGtBd1FOMUxuUUM3M3ZYRWt3c0swa1FkTEZlWnlvdWw1cXBtbFEyOWJlZ2ZxUEw4?oc=5",
-        "https://news.google.com/rss/articles/CBMiygFBVV95cUxNXzZYaTJ1eWdqTndfZWVKUnRDbUxKU3Y0QnJyWGw0NldqN0l3NzVPOEVPT2VxajM1QzFvWjVJWmVKMV9oNEhOTjR4dFZ3dlFUa29pYjJMc3ZFWUx5UEphRFBmbFhKM25hRHdaaXE0RzM2ZnRaY3BpeVZlbGRYTEo2cHZVaFNlNmpBOG4xQTVDSUpGMTNEYl9tV21YS0NZYW96dktrbDFTelMxSHFFUkJTNDdjTlNoRHlIZzRqaDFOTm9wOG51TU5YSzZR?oc=5"
+        "https://news.google.com/rss/articles/CBMicEFVX3lxTE5nZzkxdlVycEZubHlxV29vQVRUVGJWNmtIUGJldlFFYVdNSG5xWGs1MERlMkNxM29XcGprZFRwcnRrcjlaM1k3Z0xWNXQtQUVIMmo5aF9TZUUzRTU2UmVqNWMyVnJBa0FVcnBRS1ZMZjg?oc=5",
+        "https://news.google.com/rss/articles/CBMicEFVX3lxTE9uRURkamdkLWRjMlFsMmJzTkozdll3T3hKZmIyNDd1VTJId3VkaV94cU9hWFRKQ3VacnRaSXVSTXRsZ1lOeE9NeVlCTzJ6UGtxbUJ0UTAwZEFmWmw1cURuMDd4VzlBYlRoajlxWXY5NDQ?oc=5",
+        "https://news.google.com/rss/articles/CBMidEFVX3lxTE1Oa1hhWjB1VnZlTTV0LWpyQ1paUDgtaHJxSzFKR0x6X19nVXZGX2paaExrU2VWY24wRFNDT2tJUTA3VmlMNUt5bE1XREVHSTZtS3IwR2FMZkRydExvSXFsX3ZTWUN1a0FjYWF1YXdBUWhqUnhD?oc=5",
+        "https://news.google.com/rss/articles/CBMiekFVX3lxTE1scmQ5UVdDWVAxNE9Lb29NZ0hpem12VWVGaVNTd3Y0cEl6LWRhU3ZCaHlsdFdCeDBROE1PejcxMHpLX1E2UlptSjhyX24tUnBQS01kdVl6TUJveTBmRWF6ZTZQMmsxMVNaUVV4VTJyaWZsVExNQ200NGZ3?oc=5",
+        "https://news.google.com/rss/articles/CBMiekFVX3lxTE5wT0NYdGZBTU9HeTFLdFV6cDJKQ1pITFdyc2tTVUVZVDBaOUN0RmFBSGlSZ3dZWkdJM0RkQ2V6eEFmODNycWk5RHFXSFhQbk4tS1dMNDJMN25CTUgxVmZzX1d0blpFMU5oNmRwVFJiNFpFdl9UcmtlaklB?oc=5"
       ],
       "apple_podcast_count": 2,
       "apple_podcast_status": "checked",
@@ -280,95 +286,23 @@
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
     },
     {
-      "publisher": "ComicBookMovie.com",
-      "domain": "comicbookmovie.com",
-      "trend_topics": [
-        "kathryn newton",
-        "loki"
-      ],
-      "trend_topic_count": 2,
-      "article_count": 2,
-      "niches": [],
-      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 22,
-      "article_urls": [
-        "https://comicbookmovie.com/avengers/avengers-doomsday/avengers-doomsday-kathryn-newton-suits-up-as-stature-in-new-behind-the-scenes-photo-a231600",
-        "https://comicbookmovie.com/avengers/avengers-doomsday/loki-fans-arent-happy-with-avengers-doomsday-after-noticing-several-glaring-plot-holes-spoilers-a231594"
-      ],
-      "apple_podcast_count": 0,
-      "apple_podcast_status": "checked",
-      "apple_matches": [],
-      "homepage_checked": true,
-      "homepage_podcast_signal": false,
-      "homepage_podcast_links": [],
-      "homepage_error": "",
-      "podcast_presence": "LOW",
-      "rights_status": "PERMISSION_REQUIRED",
-      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://comicbookmovie.com/",
-      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
-    },
-    {
-      "publisher": "TAPinto",
-      "domain": "tapinto.net",
-      "trend_topics": [],
-      "trend_topic_count": 0,
-      "article_count": 10,
-      "niches": [
-        "education"
-      ],
-      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 13,
-      "article_urls": [
-        "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNekR0YkdWOVlVMFpNR0otcnF2TTFhSTlNMS1seE1vZnAzQ3JkY2pNV05nd05GTEpibXNraDg0QTYzNnd2MzhRNkM0Tl9iQVlhNGRuMmVIYkMwX1pmVWFGbDJic0llRDhETExjaW5kZGxTUjNIby1iMlNCTjJRcmNOVmVpTzF5QW1zTVVGNWJROTU4V1RxY00zbUI5REJyM25EcWppeWhBYW9lSGRYZm1HTWdjLWpteVB3RGJxSGRabzZfNEtHQlc0Y29HRlZfM05pZHFxbXlB?oc=5",
-        "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOS1VsZ3JvR2l3Qmp0cnRJc3NobXFNaTBaM2VrYTFHQTd5SVhiUXZuaXpnd0pqTURXTHo3c1A0WXhZRDRmOWFHejRXbDNiVXd6cHlYdU5Mb25aWUo3MHNrc0RCdVZUcFpqVlp3V3lMZkNyZVpwNUNPT09KemhyLXpJd3NOQ2toaW1pT0FoWk9pLWdXaGJkWkZYR2lxb3JCTHUzN1pYTUJFcTgxWkNoV1JJVEQxams0VHl0LXpxOUZ0SV9lVkFXYWJsQWF1NGFNQlNxUFJDMzlEazE?oc=5",
-        "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQaF9BOUVpZ3djbjlramZFajdORXNqSFRrc0NLZDRBYjRFek1ndDR1cXctcjN3azZOZWtPMzdxVmNnUHhOdklEaVN1bjB1TzRmeDUxX3ZucmxFdTlxMVlnNnN3RVBTYlFINTJpa3ozeDBtNTVnUUNxQUR5WjczaHZXOHRBY3dIbjNGZ1JobHY0RHVvVkRiNEI0bTk2cU00RVFNUTVaS25MWF9PdV9QTmQ1ZDJCQ2hydnRKTGh6a0w1ZkFMbGU2b0dudEZBeGt6RTJPYmM4V3Vaa3E?oc=5",
-        "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQc29NZWlzekdlTzYyM1p0ZDUxVDNUVTNvNXFPT0hQcmNjOUltNk9GU051UkpyS2pjVl9oVkNuZnZmbzZDQjRlN3M1enRRQ3prbDNjRXprclZWaFBRd2NGVFN3akxZMFN2V3BVc3NJZVNPcFB1QVQ2UmlYcDVMZFh0Mkt6eWpnbmpGMVVnZEc3NzBwejhaaGk4SHdoNldyd0h3OHQ0LWFYVDM3OENRNUZzUElPd25mRlp4VFRXc1F6Zk9zV09sR0xwVEE4bTY1Y2JkWEpWN0FRVXpnd29aU0E?oc=5",
-        "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQMFJLMzJzZWQ3OUQ1djV2R2h6R3JiX05JdkZnb2JQTGFkLWxHVEZJOE5HUXp5NjVqcmtlUlF0WE41dFNFVkRqQXg5a2VhUjNDeldBeWNuUlpJS3hGWDhfcFliTVh6Y3VLalRLdzVoV2ZVQTVYaEFOWm43RDBqbExGZTZJRkpNVmhINmUtT2pkdUdILVZkcExtM0hSdHhYX28zNnNHV3hTOGFwYUNUM1daMTlmZTlBS0pobFo1TnJnTHZTcUZkd2REQWhua3ZJbUZkbThKamx5bExicXlONjIwZEZMcW5NZw?oc=5",
-        "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNeWprUm8xZ3R5bk40R1drQl9qUWpwZ3g1RC00QTNHNmtRQmVUQnpFRlV2RTNpZmNzWDk5SjBSSjRvUDNuMUdQVXZyak1wcHo3Vnk1RFpqeURTR3pwME1wSG9WNFh5ZFFUTWtrVmJjMF95aERqQTlrUVJjdkFrS3VaWTU3M3prRDBHVkpNZnlNdmkzQjlrMzltR3J3bWdMZUVtRFdqX0E1VklaTmY4d1B6VV9EQVJQX0RJZFJLcG1SY25Bb1BHbkpEUkRFaGlHUTR6SV9IellEN1RlRGZHaVFYYms5aE8tVWc1VHd2S2stTQ?oc=5",
-        "https://news.google.com/rss/articles/CBMi_wFBVV95cUxQRUxOSDRURElzQmF2ZGZsN2gtbXhLUnhsNEJFeGtlYjBEd2hXYlJiMmxuZ1hQVzMwY19zNkpkYVJSN09GWW5JWndyTlU4dnVjRnJYZDJycEhKWUFLcVFJc0VOSmxiR0xRWFY2bWpmLVUtNG1UemhkQzV3VjE5QVh1STlHcGxCczlzQ3FUT0tFX0xDZUJ0NFlvb09TTU1uNkpBZ1lHWXZZbXRvQ0VjY1JGamhlOUhRdkNBRFZpd0ZlLWk3OEtCUXVSbGFjZ1BSN1FLSDctM3hoekFMSTVsLVRqUGE2QmlHV19ENy1YRXM4TTRYNjVCNzIxdlZxRmFVQ1k?oc=5",
-        "https://news.google.com/rss/articles/CBMiygFBVV95cUxPU1FUWmVqWjduNU95dkI1aS1JSGxkSnVGVFBNd3dXXzFMTjJNbWUwWnhjNzVVdjVKMFJsMko3eEgweG1oTUVXUVY1TGNSNzd3M0FGZU1rVC04WkZJRUZCOGpMWnVvQThPbWZNcy1aUUhWemhDTVp1V2tqT2M4RE1xUjZoY1BObC1yOWk2Z2NuX182UG9Fa1VqbHAzeW5TOTNab2s1WVJINS15LXUteHNiWFJOMmlicENXOV9vUWNJNE1WY01NQUFxQ0dB?oc=5",
-        "https://news.google.com/rss/articles/CBMiygFBVV95cUxQbkc3ZXlac1hzSkxlS2FfS1lvOU9JdElMeF8wYWh2aDBjelFTa2FBSWxYZ1k3Y0hzZUpjTGRDM1Y3OTdFb1RWYkNVd0JaaXB3ZDc4b2hZajRWcnNIbHhrSDFUZkJhMzZUZUxpXzJKRUVzbTYtQWI4cEJlcWROQkZMeUVTbVVyelJiMWlnbm5VX1dnNVUyOWljeHZheC1sVTMxNmlvYVI0NkQyTUxfMjV6eWVGdFphVE9ra2VwX3IwX3R2Sy1RRDlfY05R?oc=5",
-        "https://news.google.com/rss/articles/CBMizAFBVV95cUxNSUhKQmFuRHBXVEJVQTRlSnhnMFpnWEZMMUs4TWJjMzd0NzE1UENmX19hVHg1Wm12Nm45UEJaRWJNaFpYTllkUkZ2SlVIdFdZZVQ0SVYtVllRNml6MGstanhlSjhpQWt6cERFNnpNSDJxaV9wdk15R3Btd2FRbHRfd3I4QjFXRlNSS2lxYXRVbUUwbTNmSlBUSmdiMG5RSUp2WjJ6aHpicm1PTFZZa0drMVFta0tmRW1YMVNiTnlZN3JFeGxSN0dVMnBJX3I?oc=5"
-      ],
-      "apple_podcast_count": 1,
-      "apple_podcast_status": "checked",
-      "apple_matches": [
-        {
-          "title": "Tapinto You!",
-          "artist": "Joey Novick",
-          "url": "https://podcasts.apple.com/us/podcast/tapinto-you/id1553473935?uo=4",
-          "feed_url": "https://anchor.fm/s/4967935c/podcast/rss",
-          "match_score": 1.0
-        }
-      ],
-      "homepage_checked": true,
-      "homepage_podcast_signal": false,
-      "homepage_podcast_links": [],
-      "homepage_error": "",
-      "podcast_presence": "LOW",
-      "rights_status": "PERMISSION_REQUIRED",
-      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://tapinto.net/",
-      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
-    },
-    {
       "publisher": "NewsBreak: Local News & Alerts",
       "domain": "newsbreak.com",
-      "trend_topics": [],
-      "trend_topic_count": 0,
+      "trend_topics": [
+        "kelsey mitchell"
+      ],
+      "trend_topic_count": 1,
       "article_count": 3,
       "niches": [
-        "entertainment",
         "lifestyle",
         "transport"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 12,
+      "trend_score": 19,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNYW01WGl0WGg2R1FCTGQ5MGt1S1ZhRjhDeHdKNTdpSnhPQzdaSWJGRXFZWFI0ZklrZk1YeTlybVFKTmFPYjlQaHZlSFd2NkdsQUp0QjNZbnhiaG4yQjdDNXBmalNmdFJVa24xaUFEd3ROX19vcVFwczI0QS11ZW9rY0N5aXlzSDAzYXdqTTI4QzJTWk5TUlhtNDVFRnVnTWJ2WG5na21mMlNtWjVXbFQ2YWxJU2Q1Zm1PT1hqUDBrYS1IMVZ0LVVGSmVOZkdDeHB5LVF3bmZfTF9LWWktM2c?oc=5",
         "https://news.google.com/rss/articles/CBMiiAJBVV95cUxOUnU4bnNSSWhJOHFyekJPV2N1NFZzWTB0cUZnbXc5ZTZHbzhLbHZrMGxaSElPT0lYSW9vTzBsSGVveXVwRjlkTUk0UGUyb3lQR2x3Y1lQdm9tWlI3WDJzOHdoRllWdnF0anVBcFlfUXZKLW93R1A3ZUx3elVtYUp3TTZqcTB2SThkLTlOWEYwRG1fNnRnTmVUanBMeEV2eDJfdWh6YzhPNWVvRUN3ZVB4NXhGLVo2czJCdGJzYWs2OG1ZNE90NWdTeEFyV0h2NEhfUGVrXzA5UzNLMXd4bzZfbWdCaWRTYXBVZTd3YzJZWXpqVEZnRml4Z3pxa3l6eUVJVEpCR1VKNFY?oc=5",
-        "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPRU0tUXg5VFZhZ0JHSWFXU0RRekNEY20yOWdPYy05UFZIY0tRcl9Da0p4TEJzTkNjeWtha19yYy1ycjNQZTdhWjh0S184YkpKd0dqMUxuUnlIRXcwbEE2akYwYlN4emNLOWVnd3BudUIyTk9adnRDbE85SjlQdTdIYnZHbkZLdFQzTDZoLXUtZkVtTktkZ3dEc2JNMlJkcU5tLU9Zd3lnN05GaHNqVXRVUUpSRlhaTmg4RjJ3?oc=5"
+        "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPRU0tUXg5VFZhZ0JHSWFXU0RRekNEY20yOWdPYy05UFZIY0tRcl9Da0p4TEJzTkNjeWtha19yYy1ycjNQZTdhWjh0S184YkpKd0dqMUxuUnlIRXcwbEE2akYwYlN4emNLOWVnd3BudUIyTk9adnRDbE85SjlQdTdIYnZHbkZLdFQzTDZoLXUtZkVtTktkZ3dEc2JNMlJkcU5tLU9Zd3lnN05GaHNqVXRVUUpSRlhaTmg4RjJ3?oc=5",
+        "https://www.newsbreak.com/essentially-sports-363861119/5082325619551-caitlin-clark-sophie-cunningham-others-react-after-kelsey-mitchell-makes-emotional-admission-over-her-activity-outside-wnba"
       ],
       "apple_podcast_count": 0,
       "apple_podcast_status": "checked",
@@ -381,37 +315,34 @@
       "rights_status": "PERMISSION_REQUIRED",
       "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
       "homepage_url": "https://newsbreak.com/",
-      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
+      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
     },
     {
-      "publisher": "TechPana",
-      "domain": "techpana.com",
+      "publisher": "US News Money",
+      "domain": "money.usnews.com",
       "trend_topics": [],
       "trend_topic_count": 0,
-      "article_count": 8,
+      "article_count": 3,
       "niches": [
-        "technology"
+        "business",
+        "finance",
+        "transport"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 11,
+      "trend_score": 12,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMia0FVX3lxTFBuVzJaU0VsLTdzNjJsR0tYTWtsWWJtRkdobGYxTWV6WUd1OC10QVdCQ1hTZlowM3lwakUwcXhMRVFHWGFoSnI2cVgxY25FX0E5SUw4dzQtZWtzSmgyQzlDYmU3SFU4YWQ1WTBR?oc=5",
-        "https://news.google.com/rss/articles/CBMiggFBVV95cUxNNGoyVDFIWTRPMGI1cmRlZEoyVHVBZXg2ZHEzYzVNTWlGSjdibGFvR2Z6YUJxZmNxSy1wWjd1Zkw1MEYzOTNMMWdBUzFueXNVaEUyZzBBWTJFV2Y4ZGktaTgtNFB4WEFYN2tXNXFsV01vbEVyY2JTelNtdWFyMnBNRXpn?oc=5",
-        "https://news.google.com/rss/articles/CBMihgFBVV95cUxNbmN1QWZlaU9jNFZBNjZHQ09nUHllamZ0OEtlMDBCdk1WVXRoNk9MelFVQXZtblFCemNObVY4ak9LcTIwZUtxLXluUkRMTEN5TnFaaEczV1JOeFVOZjJhVFlOalZaMDFKc19sSUZ6NjVyQmljUnhuY2taTWRKT094aTNxNjZwUQ?oc=5",
-        "https://news.google.com/rss/articles/CBMihgFBVV95cUxOWmd2eG9zR3lkUjRKR1BQU1FfekZfMGVaNjhkVU5pYk1MUGZLWHJKemJJSHROWUlVcWZPSEZ4SmhNdTlublNHdVFXd3d1VWFKZ0hrNEhhenNJZU93d0l2RU1VX3B4LVhFcmNtN2RaNGlIY19WTzhNSDZuLXdXZGhKejVXb3VMZw?oc=5",
-        "https://news.google.com/rss/articles/CBMilAFBVV95cUxPYXVZVGlEd1pzak9vX1ZlUHg1YVZyd216ank2ZUliazNETExSZEkyRmw1bzRHeTREbGwzckVrTXhsVkpqR2hDRWZOSGtfUW1pbWhfX2VFWDNOT1F5RVI3ZGowLTJ5SER4QXZBOXBvVEthUGZtMkdsV00zOGxoQmxQekRyUHBreWZYMm53c1lTYmJ0RVVj?oc=5",
-        "https://news.google.com/rss/articles/CBMinAFBVV95cUxOMEVSV0xhcVpFQUVBeG5CeUU0cC0yZGxTVWdfRlJLa2lDcmdKWk10X19GV0NaSEI2SlNhcG1oMy14S0VnZ0NjbVQxODFZTUxjLU5QeUpBU1FNc1N4UTFqdFBpakR4UTc3YjZBY1RLaXYtVkVOWkhkb0N1UDhFQnhfM1BWOEdSQ1JmQnREYXgyT250Ym9tb3ZZX1ZESEw?oc=5",
-        "https://news.google.com/rss/articles/CBMingFBVV95cUxQTVAyNlk4eHFPVkJIaWpvbHBqbnBjY1ZMQnIwWHp0czZSUFpTbkRVd293QTNEUm5MX19BSlNJM1dBVHZ1OWRRRHZWdXFDN0NFV0JKVFNzcXdNRVp0V08xLWxnbno5SFhHLWF4TjFKMGhyN3VFcUFxTWJ3dmZ6blpyQk04QkhfWk1uYUl6aGNuVEVZU1JhVDZIdHd1alJsdw?oc=5",
-        "https://news.google.com/rss/articles/CBMiogFBVV95cUxObzhlUzlqR3plUWlBS01BUHFoY2l1ZktQdjBIWFlBNlpuVkdOSDNJOEE0VzMzTHh6OU5HSklhWXJuaDdScTdxeFREclp5NVJyQmVGVDJyemJUSzZwVWdkZElDYjVZNUxvcURBb3AybkVYdXh6bXRMdk5sa0daRzhYSkxhbGNYR0puSGlSdmo1LUdqdmVyUVJFTVpReVVDcll2eUE?oc=5"
+        "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1PdlVXTDlnVHAyT0hhRlJVSERBN3NrLXJ6VlVrWkszWGZjU01oczhFYmJyVlZoQ1YyV29KcGk4dzQxR0czaEdiNmhZam1LRGdqY3l6RHNvM1Q?oc=5",
+        "https://news.google.com/rss/articles/CBMijgFBVV95cUxOTU1hSFNSX05waWI4RnRfZEgyRlNhcHdfZ3lNb2R0WERKY3k0RmhLdzJ6d0ItNmdCZEVZaE8tejhPUklqZ3RBejliUHJGSVN2NlJMc01NNjlldHBFcXBibjJqODVoTGlFc01rWXRwM2NTZlFvVVFNMk5FeDloMG5XSE1tZGwzR2cyTV9LbUVB?oc=5",
+        "https://news.google.com/rss/articles/CBMilgFBVV95cUxQNjE5aXBRVmFqb09sdHFIRV90LV9wQWl0bDFsY1JmNFVGUnpiM1lDejA3QllJeUk4V3BIZnE0Ry1yUnJFWkFqcDB3UkJxS0w5bmp0dWhRd0FMeTBIWklZMVBsWjdFSXR6Z0dHaWZBQzJuU2hsZzZSQ3FMdFRVbHZPMldFbGRMc2VSWWY4Vy1RWFY3cVJiRWc?oc=5"
       ],
       "apple_podcast_count": 1,
       "apple_podcast_status": "checked",
       "apple_matches": [
         {
-          "title": "TechPana",
-          "artist": "TechPana Media",
-          "url": "https://podcasts.apple.com/us/podcast/techpana/id1886403241?uo=4",
-          "feed_url": "https://media.rss.com/techpana/feed.xml",
+          "title": "US News | Money and Business",
+          "artist": "US News & World Report",
+          "url": "https://podcasts.apple.com/us/podcast/us-news-money-and-business/id274661040?uo=4",
+          "feed_url": "https://feeds.feedburner.com/USNewsMoneyBusiness",
           "match_score": 1.0
         }
       ],
@@ -422,14 +353,60 @@
       "podcast_presence": "LOW",
       "rights_status": "PERMISSION_REQUIRED",
       "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://techpana.com/",
+      "homepage_url": "https://money.usnews.com/",
+      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
+    },
+    {
+      "publisher": "IEEE Spectrum",
+      "domain": "spectrum.ieee.org",
+      "trend_topics": [],
+      "trend_topic_count": 0,
+      "article_count": 3,
+      "niches": [
+        "climate",
+        "science",
+        "transport"
+      ],
+      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
+      "trend_score": 12,
+      "article_urls": [
+        "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBsb1dSTklnM3B3enZ4bkdyTnkzSEtlZ3FlcF9tenhaT0hLQXVWRVJISHZLdkw3SHRlMTNnS0YyOGxMaTZpTEJTQm5haDNXdlR1ZWRTYzFDamJzdENRQ2c5YjdR?oc=5",
+        "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1UXzRCcVZkdjIycU9mV3pVSEFWY0huenVCY1gzUFFZelpTdVdrWG9zT0lNUDNueW9QSXQxUGg0alR4QVpLeHRBYXJRTkdrVExKcE1oYmZ3dEF6cndIUUF6SHJ6ZzY?oc=5",
+        "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5GZlNjMnBwN0xMN2N3MWRPc0pXb3ZRdXFZdFJMNjVWX00yRmNubXBZcXhZRXZXQzdmYnB5RzJqWjRPMUVqTUk0b3RIRmNjSzJVRDJCTGlOcURvUlA1T2xvQ3ZUQWw?oc=5"
+      ],
+      "apple_podcast_count": 2,
+      "apple_podcast_status": "checked",
+      "apple_matches": [
+        {
+          "title": "Fixing the Future",
+          "artist": "IEEE Spectrum",
+          "url": "https://podcasts.apple.com/us/podcast/fixing-the-future/id1533114670?uo=4",
+          "feed_url": "https://feeds.transistor.fm/radiospectrum",
+          "match_score": 1.0
+        },
+        {
+          "title": "Chatbot",
+          "artist": "IEEE Spectrum",
+          "url": "https://podcasts.apple.com/us/podcast/chatbot/id1695950315?uo=4",
+          "feed_url": "https://feeds.transistor.fm/chatbot",
+          "match_score": 1.0
+        }
+      ],
+      "homepage_checked": true,
+      "homepage_podcast_signal": false,
+      "homepage_podcast_links": [],
+      "homepage_error": "",
+      "podcast_presence": "LOW",
+      "rights_status": "PERMISSION_REQUIRED",
+      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
+      "homepage_url": "https://spectrum.ieee.org/",
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
     },
     {
       "publisher": "SlashFilm",
       "domain": "slashfilm.com",
       "trend_topics": [
-        "loki"
+        "xmen"
       ],
       "trend_topic_count": 1,
       "article_count": 1,
@@ -437,7 +414,7 @@
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
       "trend_score": 11,
       "article_urls": [
-        "https://www.slashfilm.com/2349844/avengers-doomsday-loki-death-explained/"
+        "https://www.slashfilm.com/2349184/x-men-character-deaths-avengers-doomsday-explained/"
       ],
       "apple_podcast_count": 1,
       "apple_podcast_status": "checked",
@@ -461,30 +438,335 @@
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
     },
     {
-      "publisher": "WSJ",
-      "domain": "wsj.com",
+      "publisher": "Comic Book Resources",
+      "domain": "cbr.com",
       "trend_topics": [
-        "marvel"
+        "xmen"
       ],
       "trend_topic_count": 1,
-      "article_count": 7,
+      "article_count": 1,
+      "niches": [],
+      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
+      "trend_score": 11,
+      "article_urls": [
+        "https://www.cbr.com/avengers-doomsday-directors-address-last-patrick-stewart-ian-mckellen-scene/"
+      ],
+      "apple_podcast_count": 0,
+      "apple_podcast_status": "checked",
+      "apple_matches": [],
+      "homepage_checked": true,
+      "homepage_podcast_signal": false,
+      "homepage_podcast_links": [],
+      "homepage_error": "",
+      "podcast_presence": "LOW",
+      "rights_status": "PERMISSION_REQUIRED",
+      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
+      "homepage_url": "https://cbr.com/",
+      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
+    },
+    {
+      "publisher": "Dark Horizons",
+      "domain": "darkhorizons.com",
+      "trend_topics": [
+        "jonah hill"
+      ],
+      "trend_topic_count": 1,
+      "article_count": 1,
+      "niches": [],
+      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
+      "trend_score": 11,
+      "article_urls": [
+        "https://www.darkhorizons.com/quick-news-wayne-greyhound-play-piece/"
+      ],
+      "apple_podcast_count": 2,
+      "apple_podcast_status": "checked",
+      "apple_matches": [
+        {
+          "title": "Dark Horizons",
+          "artist": "Dark Horizons",
+          "url": "https://podcasts.apple.com/us/podcast/dark-horizons/id81552059?uo=4",
+          "feed_url": "https://www.darkhorizonsradio.com/podcasts/shows/Dark_Horizons.xml",
+          "match_score": 1.0
+        },
+        {
+          "title": "UAP Dark Horizons",
+          "artist": "Alex Sterling",
+          "url": "https://podcasts.apple.com/us/podcast/uap-dark-horizons/id1782967416?uo=4",
+          "feed_url": "https://api.substack.com/feed/podcast/2788181/s/167265.rss",
+          "match_score": 1.0
+        }
+      ],
+      "homepage_checked": true,
+      "homepage_podcast_signal": false,
+      "homepage_podcast_links": [],
+      "homepage_error": "",
+      "podcast_presence": "LOW",
+      "rights_status": "PERMISSION_REQUIRED",
+      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
+      "homepage_url": "https://darkhorizons.com/",
+      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
+    },
+    {
+      "publisher": "Наша Ніва",
+      "domain": "nashaniva.com",
+      "trend_topics": [
+        "on"
+      ],
+      "trend_topic_count": 1,
+      "article_count": 1,
+      "niches": [],
+      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
+      "trend_score": 11,
+      "article_urls": [
+        "https://nashaniva.com/en/412094"
+      ],
+      "apple_podcast_count": 0,
+      "apple_podcast_status": "checked",
+      "apple_matches": [],
+      "homepage_checked": true,
+      "homepage_podcast_signal": false,
+      "homepage_podcast_links": [],
+      "homepage_error": "",
+      "podcast_presence": "LOW",
+      "rights_status": "PERMISSION_REQUIRED",
+      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
+      "homepage_url": "https://nashaniva.com/",
+      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
+    },
+    {
+      "publisher": "CNN",
+      "domain": "cnn.com",
+      "trend_topics": [
+        "donald trump cuba"
+      ],
+      "trend_topic_count": 1,
+      "article_count": 6,
+      "niches": [
+        "business",
+        "entertainment",
+        "health",
+        "politics"
+      ],
+      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
+      "trend_score": 28,
+      "article_urls": [
+        "https://news.google.com/rss/articles/CBMid0FVX3lxTE90VkdDMEJWclp2d0lGd2I4VFpRVDNSem9kRWVOZTc0TkNqVDFhc2lJaXkxRE9BLUFtd3VOS2xmNktYTjk0TXhQSV9SRG96Z2hCYkJoMlBqSzlxNDNHaWkwN3BUTzlRWUUxVWFyRXRMaTNfZFNTbng4?oc=5",
+        "https://news.google.com/rss/articles/CBMif0FVX3lxTE1rTENvWlhWZEpQVzlXd1hQUWxNa0h5ZENJQkRXdGFyOUdNSHBDSE1WaDdRS0xKMjMyZkZjTl9VcllCNTBUOUp6OGZhRUhqdGgzQVo3b3U1SjJOYUJlX09NLXFnZ2lGOUU1Yk5sUV8zM1RvTWxtTFB3eFVEeHplT0E?oc=5",
+        "https://news.google.com/rss/articles/CBMifEFVX3lxTE1tbDllZFVJQmR6cVBsWms0bVlfc0czWFFtUGF3MHNsSUNjLW4tUTFCTjlMQmU5OFNxelpCUTZ1Z09LS1hzU2ZaQ3l2MXFBM2QxWUJUcEV1QXU1VTBzS2UtZVdFa1pHWGpQSHBkNkFxT0lmNGU0RF9Cb2NUMTk?oc=5",
+        "https://news.google.com/rss/articles/CBMigAFBVV95cUxNMjBkVG52ODByWkFJWWFrU204TU1vX0ZFekJkc0pMX2NsdVhucEZZTlZnZmtuUWNMX2FjVDFFSU9IWmtWVkRydG00VXF0ZTVhRTRWZXd2NU5RaVlGamZ5eVpyWjNzdmxXd0JDb21nZG9NRjRWM2pPYnhLbjN0eWhjRQ?oc=5",
+        "https://news.google.com/rss/articles/CBMiggFBVV95cUxQT2RaMm96N3ByNzl1Ql9TWWFvYzY1czl6WmhRY2NjTzJiaVNLeFpkRXFjaGlISmVmWkphek1vWHRrb0d2TWpJQTlCZVl3VWwzY3hHV2o0WEE3YmRiMmFidzdyc3dEOG03b0FiQ1pBZk5KNThWZFlNclFuZ0x5SkhyV1pB?oc=5",
+        "https://www.cnn.com/2026/12/20/politics/democrats-trump-congress-military-cuba"
+      ],
+      "apple_podcast_count": 50,
+      "apple_podcast_status": "checked",
+      "apple_matches": [
+        {
+          "title": "The Source with Kaitlan Collins",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/the-source-with-kaitlan-collins/id1696974077?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY9548726236",
+          "match_score": 1.0
+        },
+        {
+          "title": "Anderson Cooper 360",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/anderson-cooper-360/id425179503?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY1640189360",
+          "match_score": 1.0
+        },
+        {
+          "title": "The Lead with Jake Tapper",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/the-lead-with-jake-tapper/id1034974185?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY4053344139",
+          "match_score": 1.0
+        },
+        {
+          "title": "CNN Inside Politics",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/cnn-inside-politics/id1368668108?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY2364873047",
+          "match_score": 1.0
+        },
+        {
+          "title": "Erin Burnett OutFront",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/erin-burnett-outfront/id475738195?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY3156145666",
+          "match_score": 1.0
+        },
+        {
+          "title": "CNN NewsNight with Abby Phillip",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/cnn-newsnight-with-abby-phillip/id1742002302?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY6221692713",
+          "match_score": 1.0
+        },
+        {
+          "title": "CNN This Morning",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/cnn-this-morning/id1652102240?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY6944338691",
+          "match_score": 1.0
+        },
+        {
+          "title": "The Situation Room with Wolf Blitzer and Pamela Brown",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/the-situation-room-with-wolf-blitzer-and-pamela-brown/id1046150836?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY7959758346",
+          "match_score": 1.0
+        },
+        {
+          "title": "Amanpour",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/amanpour/id1060761517?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY4537236541",
+          "match_score": 1.0
+        },
+        {
+          "title": "Laura Coates Live",
+          "artist": "CNN Podcasts",
+          "url": "https://podcasts.apple.com/us/podcast/laura-coates-live/id1393858741?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/WMHY2755404993",
+          "match_score": 1.0
+        }
+      ],
+      "homepage_checked": true,
+      "homepage_podcast_signal": false,
+      "homepage_podcast_links": [],
+      "homepage_error": "",
+      "podcast_presence": "ESTABLISHED",
+      "rights_status": "PERMISSION_REQUIRED",
+      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
+      "homepage_url": "https://cnn.com/",
+      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
+    },
+    {
+      "publisher": "Yahoo Finance",
+      "domain": "finance.yahoo.com",
+      "trend_topics": [],
+      "trend_topic_count": 0,
+      "article_count": 8,
       "niches": [
         "business",
         "finance",
-        "politics",
         "real_estate",
         "technology"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 32,
+      "trend_score": 20,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMikAFBVV95cUxQTks4MXRPWDdONTAwaEVrbkkxNnpEM01sTHNlOFRLa2NxQzE5dFpQYWdWLThyeklvank2NnFrQW9Id2pwdmg1Zlk2OUZudElwYnRHWFI0U2E1LS1fc0UydVJCd1piR3A4ME00ekEwVW5Yd05zbW9jX2lmNG9YOUZMRmVTUVJpTmZGUWlmcENuNWM?oc=5",
-        "https://news.google.com/rss/articles/CBMipgFBVV95cUxNN3J4RFNkcXNBNG5kUm9qV0VWSTBWcmNmTlA3dVlSTWJzWlIwQ2dVelJab1pSSTNYa0ZISVczVUQySnp2ejNfekt5TGdJSUduUFBSaFNuWXVldjBram1zaDFoc1Jzd1Z1Z2NFRXVJU3ZHejM5NVB4STdUdncxaXJKOGgwR2NMOTJXX0tUeFhMRDZ4WF85bWJQbVpyT1NLUktIblJMek9n?oc=5",
-        "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOOHZSVHlCSVFrd01Idkg4NnFxSTJRbktQRGdGT1MyTFpxaXZpWWhrRUZjM0N2NXJKbmVDMDNhby1SLVJubHNaNzZkQTltZFlNc0FXRXItV09TQ2J1NEtDYlZKbE1MckNnY19Sajg3UzNhMkhncTlVWU83NlF5azZ1RTFmcEZBN2NySE5fRVhDaUszLVp6eHNxeWNqMDZvUzFIaDJDZko0YVM2UQ?oc=5",
-        "https://news.google.com/rss/articles/CBMirAFBVV95cUxPMUxuSE9FMFo1UFZlT0NyNk10WUMtQ0Z1ZjY1RDJObFhLWERWZEc0aFppYUl3eS1UMmJ5aVpwS0hVdDdLMUdaRm9UbExpVlNzLVdud3g5WmhCZWljWFFoejJ0SVpTaGtnTVdpYjZwU2JCQVA1U2FaNXdxQmxidUhEelhPZXo2RDZKcXF1bkxaUTM1R2RCM3ZYbzdwVHc0azZlUEk1U3ZEVHRENUk4?oc=5",
-        "https://news.google.com/rss/articles/CBMitAFBVV95cUxOUi13c3V2X3pWRWxmN25RekxnU2tZVzFyUW52SmhVeWRRMWhIT0VsMEZYZWdzUl9BVUNJa2lmZHdMYXM0dkNPanUtUjhRVXM0N0FIbjg5SWpxX0wwMUxzdjlKZlo4T0d0UkZ6aHhIQXJvRUV1ODNiVENsTFFxQ2V0NFFqMzdlMi1HYlkxYWtfRHNQSldxWUdiX2lqWVdDU1J4OFhZWk5qM1F5WXRqMWsyYWRoQlM?oc=5",
-        "https://news.google.com/rss/articles/CBMitAFBVV95cUxPSFZXb0UzM28teTBIUzRQUllPVF9QOElEbXhNck5WWkhkcU5Va0oyaXdYTW0teGxKbXQzVmFyeHRnckh6MUxPSkZaVmV0Y3N0d0NKWHBjVW5DdlJmSy1va0RPTXh2SEdLNUVpMXZPV09PS2l5VlZJWUJlQ3R6RFZoMXV3N1MzR01fNnVIc3ZRRUV3Z2c3dWJENlVObmpRdDIwbVJJWEJXWUhUSTMwdkh6Tl9hcFA?oc=5",
-        "https://www.wsj.com/business/media/kevin-feiges-doomsday-plan-to-cure-marvel-fatigue-blow-it-up-and-start-over-5170548d"
+        "https://news.google.com/rss/articles/CBMijAFBVV95cUxOWFhOR3VnRDRaeVlMYjhiUzdFOHIyYmJUc3l1ekV2d0JmeHBMUkp3R2xXOWp4LVNIcEJiZHlva2xBVEU4OWhrSW9tNmh2UGY5amVRa2ZlbTZQaHp1S0JEajBVZXRVM203ZUNoZUp2Ty05cTR6UjZscDh6RDlLZWNudmlqWHY0b1o4Z2NMZg?oc=5",
+        "https://news.google.com/rss/articles/CBMilwFBVV95cUxOYkI4emczSkVLNG4zSkVsZmhJNTB6aGdjQmp1Q1N1bzBiR05EdkJ1M1h6WEYzb1AwMVdhM3JYNFF3WHhlQThrRWIyTVZwQUVQRUdwWFB4VjBuRThlRU1taC1mTzRQSmZVYUJrQUFiRnZCdk4zeGpreDlSVzNnTXRCYkxXUkJnWlB0OEIxNEY5SEtYNXUwVGZJ?oc=5",
+        "https://news.google.com/rss/articles/CBMimAFBVV95cUxPMFU1ci1EbnpLcnAyRzdtZHd4WHY0Z2Z0aE1JbEduendyYmUzaURrcFpza2lJMEtubVl6dEVfeEpFTTlKa0RIaGhzSXRWSWVVcTZxZjd1M2tQWDdla0ozcXQ4M0FwaEZ6bVg1RG9BVDI1R1pfRjlBU0l5dmtJVUlzNkk5Ul81SDJKQjRNYjMtTUZMdmV4TVNwSw?oc=5",
+        "https://news.google.com/rss/articles/CBMimAFBVV95cUxPdGNXOVk1X0FIYnhvNjZFNndWSFp5MHA2ekVkd1dHMWhVYTNOc0hXZDZNMWZwRzlraFpHUnVseEZhUFFOOXF5RmdCRzZTUk5HRkR4ajYwOWVlWHVVRDV6bnF6OXQwUFpoYXNDU0o2UWhLOEhrN2VER0wxeDd0TURtLUFtVm5tMHlqLW40WHZHNHd6WjRJdUhrcQ?oc=5",
+        "https://news.google.com/rss/articles/CBMimAFBVV95cUxQRkdJbDZ2Z3VSdm9MSUxlamlBVHNDaGxwMU81bDVLNnFPcDNMeEpDMUZSSy02QlI1bWduSXRBbGdQVWdVeThpNy0zakNTTXl3b3MzSGRiMmp6TmRSS3IzdW9YTk13UGNic1M1SEFNYTVDUjkwYjZ3SFdIUGZVU2dKaExfckxLQzd0YnpiMnIxSkFwS0N3dVI0Mg?oc=5",
+        "https://news.google.com/rss/articles/CBMimwFBVV95cUxOdkZNc2tZUEIwU1QzaFVsSTVnVnphdnprSjBXZVNYM0M2NGtsMTBUMnZlSWx2ckRFZmZOQWFpQmhfT2Y4Z3pGdklkZlJ4QmQzc2VnNHZEMm9xOFZhQ0h6cHhrWTJENFdzTHpQZEtlaW0teWd5aVF2THVrODRSM19Kd2drZXpxOW5WMzZ5cnF5czFKUjJmb05OQ29Faw?oc=5",
+        "https://news.google.com/rss/articles/CBMinAFBVV95cUxQWEZyMm9kaHNocXg2Ym9vT1BxeFRSUVRnRHU1VDlZUS1GVHpRSEpTWl9QMUJsUmZCNGlNOFpSMzViRlFHU1ZnUEpzX01kLXNfR2JPeEpnWmM1bFpObkRDQ1hqUkNfenhJc1RHMXVJaWtlZjlKV2t0RHlvQUpXUnYwU2ZQZTB3MmVndzJKYkZtQW5MVUpOZWo4UkFxWC0?oc=5",
+        "https://news.google.com/rss/articles/CBMiywFBVV95cUxQZ0FuV2JEVWJSLUxTQWd5YThQbDBSay12UmpaWnVaRTFZVlp2WlY4R2ZYd0lrVG9jbUNDWjVLVlFYanAxaWx6NmlCRHVONkpNY21mMTN6eHpZYzNvQ2tzc0VzQ3lUaGdMcEhaS21OQk5RblhtR2xJakVwNG9xWWFJRENPbVdueVlyRVNwVHJpRVA3aGh2Z3VYQ25NOHkyMS1fX1A3NWZWdlN3QTRZTHBXT3JwWDdRd0gydjF6V1U1VXRROWFQdURYTlpOZw?oc=5"
+      ],
+      "apple_podcast_count": 32,
+      "apple_podcast_status": "checked",
+      "apple_matches": [
+        {
+          "title": "Morning Brief",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/morning-brief/id1749117993?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/YFL9168094296",
+          "match_score": 1.0
+        },
+        {
+          "title": "Sozzi Unleashed",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/sozzi-unleashed/id6813509360?uo=4",
+          "feed_url": "https://feeds.simplecast.com/xfTkdFnP",
+          "match_score": 1.0
+        },
+        {
+          "title": "Stocks in Translation",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/stocks-in-translation/id1749117130?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/YFL9269307554",
+          "match_score": 1.0
+        },
+        {
+          "title": "In The Loop",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/in-the-loop/id6814606495?uo=4",
+          "feed_url": "https://feeds.simplecast.com/aWFZJL9m",
+          "match_score": 1.0
+        },
+        {
+          "title": "Trader Talk",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/trader-talk/id1792014778?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/YFL2645942525",
+          "match_score": 1.0
+        },
+        {
+          "title": "Mind Your Money",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/mind-your-money/id1749118843?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/YFL4852741200",
+          "match_score": 1.0
+        },
+        {
+          "title": "Market Hang",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/market-hang/id6813212413?uo=4",
+          "feed_url": "https://feeds.simplecast.com/ALG6KrMG",
+          "match_score": 1.0
+        },
+        {
+          "title": "The Daily Wolf",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/the-daily-wolf/id6820540011?uo=4",
+          "feed_url": "https://feeds.simplecast.com/U7yVqqcJ",
+          "match_score": 1.0
+        },
+        {
+          "title": "Decoding Retirement",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/decoding-retirement/id1766311976?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/YFL9248250664",
+          "match_score": 1.0
+        },
+        {
+          "title": "Yahoo Finance, Davos: The World Economic Forum",
+          "artist": "Yahoo Finance",
+          "url": "https://podcasts.apple.com/us/podcast/yahoo-finance-davos-the-world-economic-forum/id1790444978?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/YFL6417938293",
+          "match_score": 1.0
+        }
+      ],
+      "homepage_checked": true,
+      "homepage_podcast_signal": false,
+      "homepage_podcast_links": [],
+      "homepage_error": "",
+      "podcast_presence": "ESTABLISHED",
+      "rights_status": "PERMISSION_REQUIRED",
+      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
+      "homepage_url": "https://finance.yahoo.com/",
+      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
+    },
+    {
+      "publisher": "WSJ",
+      "domain": "wsj.com",
+      "trend_topics": [
+        "donald trump cuba"
+      ],
+      "trend_topic_count": 1,
+      "article_count": 3,
+      "niches": [
+        "politics",
+        "technology"
+      ],
+      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
+      "trend_score": 19,
+      "article_urls": [
+        "https://news.google.com/rss/articles/CBMiigFBVV95cUxOb2FrRXF1UGxCRkhsaE5RUi1SRVZZUVg3SldTV0libzdxVndmQmI5N2hyQmZtQ20wSzhMMjVfdVk1WDF0TDFMck4wQlk0YUVHVHF4dnNSQUVXMHFQdC1LWldpZnhmbEJlRTJ4TFNYbURqcGk3TWJsdzQ0N2NVb0xRTUdPemhKUE4yaVE?oc=5",
+        "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOLVhfSHM4dEJ3TEJFOE9OUGM1WUF3WkJfWG1qVG1DRjJ3cHNHSXNoTHhSMWUtU0Z3R3R2WFZyZlZIRWcxblhsYW5ZbnpwZ3BWRDRtc25MYzltWWk2cU9hOXU0dlpKNmpSTlBKVXVZLXpEN0pKV01PaC1keF9uTnFGSHlMQjNjQ3hBZ0lsYy13ZHE5MkZGb3ZxRy1ZOGktQXVuOUQ0TFVKSTg1UQ?oc=5",
+        "https://www.wsj.com/politics/national-security/trump-cuba-marines-guantanamo-948ffdcd"
       ],
       "apple_podcast_count": 24,
       "apple_podcast_status": "checked",
@@ -546,17 +828,17 @@
           "match_score": 1.0
         },
         {
-          "title": "The Intelligent Business",
-          "artist": "WSJ. Custom Studios",
-          "url": "https://podcasts.apple.com/us/podcast/the-intelligent-business/id1448378367?uo=4",
-          "feed_url": "https://video-api.shdsvc.dowjones.io/api/legacy/podcasts?column=the%20intelligent%20enterprise&doctype=468&partner=itunes",
-          "match_score": 1.0
-        },
-        {
           "title": "WSJ Secrets of Wealthy Women",
           "artist": "The Wall Street Journal",
           "url": "https://podcasts.apple.com/us/podcast/wsj-secrets-of-wealthy-women/id1292819540?uo=4",
           "feed_url": "https://video-api.shdsvc.dowjones.io/api/podcasts/wsj%20secrets%20of%20wealthy%20women/feed",
+          "match_score": 1.0
+        },
+        {
+          "title": "The Intelligent Business",
+          "artist": "WSJ. Custom Studios",
+          "url": "https://podcasts.apple.com/us/podcast/the-intelligent-business/id1448378367?uo=4",
+          "feed_url": "https://video-api.shdsvc.dowjones.io/api/legacy/podcasts?column=the%20intelligent%20enterprise&doctype=468&partner=itunes",
           "match_score": 1.0
         }
       ],
@@ -571,296 +853,72 @@
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
     },
     {
-      "publisher": "Legal 500",
-      "domain": "legal500.com",
+      "publisher": "TechPana",
+      "domain": "techpana.com",
       "trend_topics": [],
       "trend_topic_count": 0,
-      "article_count": 22,
+      "article_count": 14,
       "niches": [
-        "climate",
-        "real_estate",
-        "transport"
+        "technology"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 31,
+      "trend_score": 17,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMi-AFBVV95cUxPTXFHOHNOaEZkUFgxVnRDdzJLS0ZzUTc0UFJ3ODlzam0temVCM3VWTDVuVXlQYW15UVFIVG82ZUxQUkk1SlplUzgzVW9JM05pV2xsZ3VZTEt4UHIwbVByQUQtXzRNSW9pc0hFU3huNk5vc0drWW1RQnMzalV3NG52YldhSGRUakgzVzBxUkJma1RLR21RcndMdFBiYjlrMjJ6NTRiZENuU1JOc1VxVkR3ZnoxRGZMV1BtVHBzYWhEU3V4T21YaXp6S0doOUdSQnZ0dTN0Vjd1TnpzM3dhT1FxZEQyU2NMNGVRWjBmWVMzbzM1ODQtLUdjWA?oc=5",
-        "https://news.google.com/rss/articles/CBMi-gFBVV95cUxNY0h3aWYyYzBTdk83QnE2Qmt3RVJ0eUVJbG4wandQRGFtT21ZSXRmVklmaFZRTmNZWXVvdFk1ZjVFOFM4SkNJeTZGekdfb2lHRU9SdmdJMWt2Qk1LZ1NscGVlckh4UHU2VXhpcVJoSzdoT2w4czUzTTFwRmdjMnRoZ1V2MlN1d1d0N2licnhkQko3UHdDay1uSUlmQmZ1UXZ1RzNUMjFzUTdpTmo4WF9tZFYxTnBudnFPUXV1NEVtTkI4d0g1QmNBdDlYQ3pjLVk5eU9fZlB2LUFEZ3ROY0hzS05vT21FckxxNWtiTVZkRnpzRWhreks1UGNB?oc=5",
-        "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOckJGS2xUUHBiMmx4andsd3lTMk53aVJxekdKTmQ2LXVBVnhIbnBmSHB6LUhaR2dwS1gyN0lzcmZoUHNmMk5ISmk2aTB6SWVrWmJaLUNPdFY1NmQ4TTRORWNRbnhlSW9QSk9TcWhpa3dLSTRERno4MXZJRkxHdGZNWFhnNnYtTXE5eFNsaXFsWmxlVmdPdUxpNTNzbm9wV19FaF9VVVl5WmlSaTdyR2RiZDlwTVhnOHhIb0M4MXBsamZ2eFFjdXZ2S1l6VG10NmgwX2l0REwzWjdWbEI2YWNCQXluX2wyc3ZBbFZyc21BRmFVVU85QmxGaEhB?oc=5",
-        "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOUTdZOUQwd2JuNEZ1c0czcFVUUHpxT2JGNldPUFlPZUEzWmI4a2d6YWhEdm9kcE1YZURvSVFVbzhMdFJQVzhmbU5BM3d3Q0QtX0tTWHBxaDgxQ1lQekFxMzNPQUd6T1JfNk8xMDZjclRua2x5VGVzM3RNX21UR201Z1MxNm1paGlwNWJQdVN0ejN6TmdpdGZWbkoxYlVRTjBCRmF4Ni1DR3RvajJDNHowdGtabE1iVmN2N2lmQURhcng1cVBaU0FjZmhkMzgwZnY3aXJRYVNB?oc=5",
-        "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNVTNVVllmZWt2a0ZEQzFFc0lCWmZaSEtKbFVvSVFfSXNaMkpJUnhuNV9oa1VQSHA3RGVZWFpEeF9Bb0NkZHRqdWZyQWViNDlzRjNJTGFKa01RRlc2a29ybzd6alE4UkpsenlFVFpWZWZZTXh5VmdYLWlvY3VzYk1yZlh6SGJMMERPZDVsbDRfSU1pclE4alJCZUU4TWw5ZHFOWVJ4R3JIZE1kRFNXV09EQU9MR0RHbmtIa0h5QlRyNVpLVUdZYmVOVDVCeXVkS09vc3A0U1ZxVQ?oc=5",
-        "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNQkZsTEw1UVlRUXZTWldpU3RDanRQVEJwVlBFS2lRQy10Q3JGM1ZQV0dYWklUYWdCWHJHSVNJNmVjdEt3ZEpXVjNSZmxjdVloUjFGSzhjblhzeHJSTDNJRFF6Q1prYjhqTldBRkE5ekxxLUZlaWV0dW1LOHVBNEJlbmducjZvVEJRc3l1eHNKWVJnaDVXak5KbmZnVkxsUFpqUHpWOWxYYi1tNzdwblZpN2pUaWpfTjFfUVMwZzIwUFJRNTRvckNvZEI5OGNmbzV6R1BVRmZzRXdrMFZ3Vnc?oc=5",
-        "https://news.google.com/rss/articles/CBMi3gJBVV95cUxQQXVIYmFCQ1ZJUjViLTJzbHVLN0NZODRKSG5hY0hRaW5DUXFHekJac0pjRDU5YjFleElaVDdSczhIZnJGZkxBekRxakU1MzJhTld2aWk2MEtka1lEOTJ6LVdmLVZSbWN4dlVaYkNrQmFLUXRLZXhTVF92ZjN3UTRxUXlIU2hHOWVkQkRnbWtlS1AxTTJNNV90djFzNWlZQnNhWTkyZS1vTVNHT080emR3ai1ZVExSdGxOWmtTTVljX1U2N0VsWXhyT19nSGRHcldPckgtOUFmVlZmekp6d2RwYWdVdFpnWWgyLXQwOFB4X3FUdDJyemtLOXZJSjRPS0dUblZHWVFVeWt1ZEUxWnBPTmlSM1hnRk1JMVAxWjZMbmhOdkRTbUlRSzk3d0lreUxyUVg4X21ROVZuS084YWhsY3ZFV29odTRyWUx4UlhVXzN1OEw2MDhmaEF1WjNLQQ?oc=5",
-        "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOSzNRZW5IYkF4Y3dORWduQVBGSzZ1bjBnU2pUTGdzZmFfQUs0OFNTZ0hkd3BrSnRuN0lGdGxMQ0o1MlBNQzU0eUhLdVYzYVNMODhMZlVvN3RmaDJVUDk1RXpfbW5TSDNUTExmM2FSYlRRMGZJZXNkdmJWMGtCSTRLVmNJa1RSUnV5bENaWm9zd2FOelZJR3RBLU85eFJvSlVPR01ad1Z2SlVIcjFxZE85TW5BTHcwcEhWNzQyd2Noa09raDZPR2ZSX0IzRFkzcngwWW53ZDMyY2VpR0J2ZXFlRDhB?oc=5",
-        "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNWkZ2SjR2VV8wZnUwb2RiNGN2YmdMVUNsdU9FV3NBaUNidHdrekpLTE1LX0FFcXV3UFJ2RzE1M1lQQ2dnMU51OFhzRTdNcjdBTU9uenE1YVRHcEFkRlJ2XzZ1MGFKTlRWYzlPYkZHY0NHUjZ2MnBuTU8wY3F0UGpzYjFaUlZmN1hCVFo3YkJod1FyYUZkNFpNc2hZcHROVU5kZ0VoNDdlT3l3d3p3UjFGcVAtODYxTWxOT0Z0RVd5SlJHNERsWVVmeG42Wl96VWtLc0xHVExqQ2VDLXFMeEMybTI3NGhadw?oc=5",
-        "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNX1EtS1gtQm9Kc0tYcjB2Rk9lN3BFa3JNOEg1am9SczdJdG1BNndDWUl4N1BVMkVfelROVXBZTWJCVXl0eGxEM3o1QkdNTjhNX2x4WWIzcEtRUk9ZN3c3dW5ESXR0aEpyd3hXQVdGV3hBSzE4R2xOMG5TNWFfUUV6cXY0ZkE3OWY5bWgtZXhTaWpmdl9IOFE1YmxXZnVmbEdrcXNURmxTbWFnLXd3V3pqMkRZWXNKLUVlWG1CRk1CTDE5ekhsVktrR01FdVlXX3VjV3NRQUx3STk0WE0xcXNwXzN4TmRiYmtnNUM4?oc=5"
+        "https://news.google.com/rss/articles/CBMib0FVX3lxTE5BTE1sNDlkbTRzOWlLUDVVdW15THNYbWZaUk1mdXRDZ3ZUb2FZMGNEQUlOcGJpalRhOHViLVZybHhyYU95ZjlVM3lqbWtUMWdqODMyWHdHc285Slh3T3I3Ym51UFo5RkkxUmdfMjZzNA?oc=5",
+        "https://news.google.com/rss/articles/CBMic0FVX3lxTE0tU0JCRzd6cktWS19MV05tVGM3djhUaTR3REdnMzVXUThlQk9rQVA0c1VIenN4bmUzSV9qczdQOUpLcHl4QjlkSWdGOVp1MUJGVnJDbUtmZkdndlp4cW5FcU5tWFo2Y0F1bDVhbG9ldExGV1E?oc=5",
+        "https://news.google.com/rss/articles/CBMiggFBVV95cUxNNGoyVDFIWTRPMGI1cmRlZEoyVHVBZXg2ZHEzYzVNTWlGSjdibGFvR2Z6YUJxZmNxSy1wWjd1Zkw1MEYzOTNMMWdBUzFueXNVaEUyZzBBWTJFV2Y4ZGktaTgtNFB4WEFYN2tXNXFsV01vbEVyY2JTelNtdWFyMnBNRXpn?oc=5",
+        "https://news.google.com/rss/articles/CBMiggFBVV95cUxPbWJoR20wbURZemJmVzIzc1pZMmhUaFZwdmQwOVBzQkc4YThPcUVEM2x2Tml2UDBkMjduRUNSbG1zbHJtczAwTjlPaGFtX3VoYmtfdVRfNzVzOHA4Rk1vdEhjQ0VmS2lyZnk0cW45OElENGN4YUJQbWVDWXRlUXBBUGxR?oc=5",
+        "https://news.google.com/rss/articles/CBMihgFBVV95cUxNbmN1QWZlaU9jNFZBNjZHQ09nUHllamZ0OEtlMDBCdk1WVXRoNk9MelFVQXZtblFCemNObVY4ak9LcTIwZUtxLXluUkRMTEN5TnFaaEczV1JOeFVOZjJhVFlOalZaMDFKc19sSUZ6NjVyQmljUnhuY2taTWRKT094aTNxNjZwUQ?oc=5",
+        "https://news.google.com/rss/articles/CBMihgFBVV95cUxOWmd2eG9zR3lkUjRKR1BQU1FfekZfMGVaNjhkVU5pYk1MUGZLWHJKemJJSHROWUlVcWZPSEZ4SmhNdTlublNHdVFXd3d1VWFKZ0hrNEhhenNJZU93d0l2RU1VX3B4LVhFcmNtN2RaNGlIY19WTzhNSDZuLXdXZGhKejVXb3VMZw?oc=5",
+        "https://news.google.com/rss/articles/CBMijgFBVV95cUxONXNsaTdlQlFfTktHUjFibEx3ZVdqa0h0OF81cUxVQzFxcGlqeEVzdmQzZEVSOGlpbFNmOUVVM1dJeU9KbmswMzJZeWJyMnBfaElxblF1OGhJT1czSTdkeFA5NzhhTk81clExZjF5ZHVWWU5UalNEaVc0bzYtZElfbFg1N2VKbjctaWE2VzJ3?oc=5",
+        "https://news.google.com/rss/articles/CBMilAFBVV95cUxPYXVZVGlEd1pzak9vX1ZlUHg1YVZyd216ank2ZUliazNETExSZEkyRmw1bzRHeTREbGwzckVrTXhsVkpqR2hDRWZOSGtfUW1pbWhfX2VFWDNOT1F5RVI3ZGowLTJ5SER4QXZBOXBvVEthUGZtMkdsV00zOGxoQmxQekRyUHBreWZYMm53c1lTYmJ0RVVj?oc=5",
+        "https://news.google.com/rss/articles/CBMimwFBVV95cUxQV1ZtYXNWb2tRX1FDVWd2ZDhJSTBOcnh2QkQxM3ZSV0cxcU92a2tGRDRibzA3c0M4UjdualNhb2RMbFhoMFUtZVRWVDlob1liMktVdjhGQ2VtTkNUN0NaUlpES3RqT0lwUkVGVzB5NS1sdF9CczFlbTV3elZneDlySmg4VklDOWNDdWNwR1FKcmQwUmd0VHRvOGNqZw?oc=5",
+        "https://news.google.com/rss/articles/CBMinAFBVV95cUxOMEVSV0xhcVpFQUVBeG5CeUU0cC0yZGxTVWdfRlJLa2lDcmdKWk10X19GV0NaSEI2SlNhcG1oMy14S0VnZ0NjbVQxODFZTUxjLU5QeUpBU1FNc1N4UTFqdFBpakR4UTc3YjZBY1RLaXYtVkVOWkhkb0N1UDhFQnhfM1BWOEdSQ1JmQnREYXgyT250Ym9tb3ZZX1ZESEw?oc=5"
       ],
-      "apple_podcast_count": 3,
+      "apple_podcast_count": 1,
       "apple_podcast_status": "checked",
       "apple_matches": [
         {
-          "title": "Legal 500: Brief Encounters",
-          "artist": "The Legal 500",
-          "url": "https://podcasts.apple.com/us/podcast/legal-500-brief-encounters/id1814099514?uo=4",
-          "feed_url": "https://rss.buzzsprout.com/1415164.rss",
+          "title": "TechPana",
+          "artist": "TechPana Media",
+          "url": "https://podcasts.apple.com/us/podcast/techpana/id1886403241?uo=4",
+          "feed_url": "https://media.rss.com/techpana/feed.xml",
           "match_score": 1.0
-        },
-        {
-          "title": "Legal 500 Podcast",
-          "artist": "The Legal 500",
-          "url": "https://podcasts.apple.com/us/podcast/legal-500-podcast/id1513154770?uo=4",
-          "feed_url": "https://rss.buzzsprout.com/1010737.rss",
-          "match_score": 1.0
-        },
-        {
-          "title": "Legal 500: Brief Encounters",
-          "artist": "The Legal 500",
-          "url": "https://podcasts.apple.com/us/podcast/legal-500-brief-encounters/id1537093632?uo=4",
-          "feed_url": "https://rss.buzzsprout.com/1415164.rss",
-          "match_score": 1.0
-        }
-      ],
-      "homepage_checked": true,
-      "homepage_podcast_signal": false,
-      "homepage_podcast_links": [],
-      "homepage_error": "",
-      "podcast_presence": "MODERATE",
-      "rights_status": "PERMISSION_REQUIRED",
-      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://legal500.com/",
-      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
-    },
-    {
-      "publisher": "People.com",
-      "domain": "people.com",
-      "trend_topics": [
-        "harrison ford",
-        "kathryn newton"
-      ],
-      "trend_topic_count": 2,
-      "article_count": 3,
-      "niches": [
-        "entertainment"
-      ],
-      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 26,
-      "article_urls": [
-        "https://news.google.com/rss/articles/CBMisgFBVV95cUxNWVU1NVZyVzVjaHdld2pSRGlqdVI2LTBxcm9ubzBUZ0I2ODd4dzBtblh6SkNzWFBEWXVSbU5UUTY5T2VnUnA3QTE1eDZLREhYdUJ1ZHpRT0V5a0duLXk3eTc1Rnd6a2tmQ3ljYU1qY0Z0Y3R6NW9iUnNWSGo3V0lhUWktN2x1YkVJOVNEVEUzaG4tRHJQTTlEcDFRMFpFamxsRVZ3VUJrTU1MWGxmd2tLb2hB?oc=5",
-        "https://people.com/harrison-ford-recalls-working-with-generous-sally-field-henry-winkler-exclusive-12352353",
-        "https://people.com/kathryn-newton-reveals-the-advice-paul-rudd-gave-her-on-her-first-day-on-a-marvel-set-exclusive-12383450"
-      ],
-      "apple_podcast_count": 35,
-      "apple_podcast_status": "checked",
-      "apple_matches": [
-        {
-          "title": "Orchard People",
-          "artist": "Susan Poizner, OrchardPeople.com",
-          "url": "https://podcasts.apple.com/us/podcast/orchard-people/id1078657833?uo=4",
-          "feed_url": "https://feeds.transistor.fm/urban-forestry-radio",
-          "match_score": 1.0
-        },
-        {
-          "title": "Managing People",
-          "artist": "Pete Fullard, CEO at UpskillPeople.com",
-          "url": "https://podcasts.apple.com/us/podcast/managing-people/id1671588604?uo=4",
-          "feed_url": "https://anchor.fm/s/c634b964/podcast/rss",
-          "match_score": 1.0
-        },
-        {
-          "title": "Trivia People",
-          "artist": "TriviaPeople.com",
-          "url": "https://podcasts.apple.com/us/podcast/trivia-people/id964459813?uo=4",
-          "feed_url": "https://rss.libsyn.com/shows/62910/destinations/246849.xml",
-          "match_score": 1.0
-        },
-        {
-          "title": "The Chosen People",
-          "artist": "iHeartPodcasts and Pray.com",
-          "url": "https://podcasts.apple.com/us/podcast/the-chosen-people/id1771442062?uo=4",
-          "feed_url": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/d7052964-f738-48ef-a4cf-b4d6010c336d/02e4c125-23c8-4ff3-b0f0-b4d6010c3377/podcast.rss",
-          "match_score": 0.85
-        },
-        {
-          "title": "People of Packaging Podcast",
-          "artist": "www.adampeek.com",
-          "url": "https://podcasts.apple.com/us/podcast/people-of-packaging-podcast/id1466640620?uo=4",
-          "feed_url": "https://api.substack.com/feed/podcast/1060538.rss",
-          "match_score": 0.85
-        },
-        {
-          "title": "The Elevated News Podcast",
-          "artist": "SupportDopePeople.com",
-          "url": "https://podcasts.apple.com/us/podcast/the-elevated-news-podcast/id1695611065?uo=4",
-          "feed_url": "https://feeds.redcircle.com/c92b5ef1-8dcc-470b-be30-b91783720d3e",
-          "match_score": 1.0
-        },
-        {
-          "title": "Plug Into Audiobooks — Quick Handy Compendium For Busy People.",
-          "artist": "thebookvoice.com",
-          "url": "https://podcasts.apple.com/us/podcast/plug-into-audiobooks-quick-handy-compendium-for-busy/id6830915580?uo=4",
-          "feed_url": "https://mediabooks.space/b/a2/961/index.xml",
-          "match_score": 0.85
-        },
-        {
-          "title": "Meet The Best Of Audiobooks — Quick Focused Curation For Busy People.",
-          "artist": "thebookvoice.com",
-          "url": "https://podcasts.apple.com/us/podcast/meet-the-best-of-audiobooks-quick-focused-curation/id6836124640?uo=4",
-          "feed_url": "https://mediabooks.space/b/a2/1168/index.xml",
-          "match_score": 0.85
-        },
-        {
-          "title": "Get Hooked On A Audiobooks Curation For Product People.",
-          "artist": "thebookvoice.com",
-          "url": "https://podcasts.apple.com/us/podcast/get-hooked-on-a-audiobooks-curation-for-product-people/id6834167753?uo=4",
-          "feed_url": "https://mediabooks.space/b/a2/1098/index.xml",
-          "match_score": 0.85
-        },
-        {
-          "title": "Meet The Best Of Audiobooks — Quick Polished Episodes For Busy People.",
-          "artist": "thebookvoice.com",
-          "url": "https://podcasts.apple.com/us/podcast/meet-the-best-of-audiobooks-quick-polished-episodes/id6832130806?uo=4",
-          "feed_url": "https://mediabooks.space/b/a2/1030/index.xml",
-          "match_score": 0.85
         }
       ],
       "homepage_checked": false,
       "homepage_podcast_signal": null,
       "homepage_podcast_links": [],
-      "homepage_error": "HTTP Error 403: Forbidden",
+      "homepage_error": "<urlopen error timed out>",
       "podcast_presence": "UNKNOWN",
       "rights_status": "PERMISSION_REQUIRED",
       "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://people.com/",
-      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
-    },
-    {
-      "publisher": "CNN",
-      "domain": "cnn.com",
-      "trend_topics": [
-        "daycare"
-      ],
-      "trend_topic_count": 1,
-      "article_count": 4,
-      "niches": [
-        "business",
-        "health",
-        "politics"
-      ],
-      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 23,
-      "article_urls": [
-        "https://news.google.com/rss/articles/CBMifEFVX3lxTE1tbDllZFVJQmR6cVBsWms0bVlfc0czWFFtUGF3MHNsSUNjLW4tUTFCTjlMQmU5OFNxelpCUTZ1Z09LS1hzU2ZaQ3l2MXFBM2QxWUJUcEV1QXU1VTBzS2UtZVdFa1pHWGpQSHBkNkFxT0lmNGU0RF9Cb2NUMTk?oc=5",
-        "https://news.google.com/rss/articles/CBMigAFBVV95cUxNMjBkVG52ODByWkFJWWFrU204TU1vX0ZFekJkc0pMX2NsdVhucEZZTlZnZmtuUWNMX2FjVDFFSU9IWmtWVkRydG00VXF0ZTVhRTRWZXd2NU5RaVlGamZ5eVpyWjNzdmxXd0JDb21nZG9NRjRWM2pPYnhLbjN0eWhjRQ?oc=5",
-        "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPYkFjeTByUVhCMXZVUVBUZ1haYjNSWmJSVmw5elI2UlIzZkItWFZwSGpaSExteUgtekdDM3Q2TjlWSkJvcnh4SzNDZ2wzQi1YbEYyWjl3bVVEQnNLQnRTem44X3gxdFJWVkkxb1V1Z0RWYlRRaDFRSUx3d2hvekhVZXRoNldBejhX?oc=5",
-        "https://www.cnn.com/2026/12/17/health/justin-timberlake-abuse-docuseries-wellness"
-      ],
-      "apple_podcast_count": 50,
-      "apple_podcast_status": "checked",
-      "apple_matches": [
-        {
-          "title": "The Source with Kaitlan Collins",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/the-source-with-kaitlan-collins/id1696974077?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY9548726236",
-          "match_score": 1.0
-        },
-        {
-          "title": "Anderson Cooper 360",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/anderson-cooper-360/id425179503?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY1640189360",
-          "match_score": 1.0
-        },
-        {
-          "title": "The Lead with Jake Tapper",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/the-lead-with-jake-tapper/id1034974185?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY4053344139",
-          "match_score": 1.0
-        },
-        {
-          "title": "CNN Inside Politics",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/cnn-inside-politics/id1368668108?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY2364873047",
-          "match_score": 1.0
-        },
-        {
-          "title": "Erin Burnett OutFront",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/erin-burnett-outfront/id475738195?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY3156145666",
-          "match_score": 1.0
-        },
-        {
-          "title": "CNN This Morning",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/cnn-this-morning/id1652102240?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY6944338691",
-          "match_score": 1.0
-        },
-        {
-          "title": "CNN NewsNight with Abby Phillip",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/cnn-newsnight-with-abby-phillip/id1742002302?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY6221692713",
-          "match_score": 1.0
-        },
-        {
-          "title": "The Situation Room with Wolf Blitzer and Pamela Brown",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/the-situation-room-with-wolf-blitzer-and-pamela-brown/id1046150836?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY7959758346",
-          "match_score": 1.0
-        },
-        {
-          "title": "Amanpour",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/amanpour/id1060761517?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY4537236541",
-          "match_score": 1.0
-        },
-        {
-          "title": "Laura Coates Live",
-          "artist": "CNN Podcasts",
-          "url": "https://podcasts.apple.com/us/podcast/laura-coates-live/id1393858741?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY2755404993",
-          "match_score": 1.0
-        }
-      ],
-      "homepage_checked": true,
-      "homepage_podcast_signal": false,
-      "homepage_podcast_links": [],
-      "homepage_error": "",
-      "podcast_presence": "ESTABLISHED",
-      "rights_status": "PERMISSION_REQUIRED",
-      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://cnn.com/",
-      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
+      "homepage_url": "https://techpana.com/",
+      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
     },
     {
       "publisher": "Hindustan Times",
       "domain": "hindustantimes.com",
       "trend_topics": [],
       "trend_topic_count": 0,
-      "article_count": 14,
+      "article_count": 10,
       "niches": [
-        "business",
-        "lifestyle"
+        "lifestyle",
+        "sports"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 20,
+      "trend_score": 16,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMi-AFBVV95cUxPWHVObFBXN2tiNkZKTm81N1hSUks0X0VFc3g2ZGNjOUozb1pvRGRRUjdRZDNHdmJ1TUtQSGlxSGVleVdva2VYR0s1dXBqRTFkRS1DS1ZaekxlY0ZnQ01BOUM1aGtTdWwtSHl5SF9yRVh5VWxVRXVtdlVpZkItNWhpU1VCZ0tTcTdmUm1RMDBvN2RVXzRVOThTR1REc0Vvd1hOMl9BelhyTU5tWUdodXJDU1NCRURJcUZ6TjRJWF94NHhxa1Mta2tPalZSSkR1TF9TQUgweFZONDdUV1NDa2hUcU5SMHVlYmJSdzg0RElSZ2Z5bHg2ZVZaUdIB-AFBVV95cUxPWHVObFBXN2tiNkZKTm81N1hSUks0X0VFc3g2ZGNjOUozb1pvRGRRUjdRZDNHdmJ1TUtQSGlxSGVleVdva2VYR0s1dXBqRTFkRS1DS1ZaekxlY0ZnQ01BOUM1aGtTdWwtSHl5SF9yRVh5VWxVRXVtdlVpZkItNWhpU1VCZ0tTcTdmUm1RMDBvN2RVXzRVOThTR1REc0Vvd1hOMl9BelhyTU5tWUdodXJDU1NCRURJcUZ6TjRJWF94NHhxa1Mta2tPalZSSkR1TF9TQUgweFZONDdUV1NDa2hUcU5SMHVlYmJSdzg0RElSZ2Z5bHg2ZVZaUQ?oc=5",
-        "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNd2ducTlmRDNGbkd3TzhIQXRFamF3aGRPdmo1VGF6aEJmRXhXbUtlSnVGcGl2ZFNheVFUODVTY1dBbXJpXzM2cXoyNDhtc01kRXRxZ20xendjR3Q1UUFwVlZ3QklaOUJLR0lhbzU4Q2RxMGw2MnhDM2NaTkQ1VUZ2VEV2Yi1KNXh6azYwR1lhMVFHQThqMHhGRjhvdEVvbzQ2YWVJc1p2RFRGbzhNUFo5dzloU1dPTmZEdXhmTHlJaTk2Mm1hdXhZQmNjYjU3SEtJaTR6VNIB1AFBVV95cUxNd2ducTlmRDNGbkd3TzhIQXRFamF3aGRPdmo1VGF6aEJmRXhXbUtlSnVGcGl2ZFNheVFUODVTY1dBbXJpXzM2cXoyNDhtc01kRXRxZ20xendjR3Q1UUFwVlZ3QklaOUJLR0lhbzU4Q2RxMGw2MnhDM2NaTkQ1VUZ2VEV2Yi1KNXh6azYwR1lhMVFHQThqMHhGRjhvdEVvbzQ2YWVJc1p2RFRGbzhNUFo5dzloU1dPTmZEdXhmTHlJaTk2Mm1hdXhZQmNjYjU3SEtJaTR6VA?oc=5",
+        "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQV2RjV3ZUUy00aFNrd01HVnRJQzFOQkdoU2RZb2dDb1d4N1ZpVUZsNmtVRVNuSUhXU0hSbjIxNkJvT0xMN01tY1hwa1RIQy1jaGxGRXhVRmYzbTd4Y3dUWFdqeXo1UDllYTd2ZWlvRHN4ZWl3Tk5vZ2RoV1pDamVoYk80R3VlcEFxSjBZdlJxeE41VmpTVUNPNGF4MUY5UWxTVi1OdkhqUjJ4SGYzT2o3RVg4MHM1M0lEZmRmY3hoNWZScFhpU2FuTGUxOHdVSnB5TEHSAdcBQVVfeXFMT1JYRmd5cUxGd1lBZS0xdlA5Qm5YQng1ZjJ5djFrSnFfLUxqZlFUa2pZMTRFY1VEemhrd2ZUbmxYaGxOZGJMT2dGeUhwUmpRZ1R5dTZ5UjEzZTlleXJqTm9Dc2FkT1RDd3ZfX3AzRkNMbEZtdlhmTVVqeVowejBhM2pCbDJBN0RYX2RFV3M3eS1UcHdzUFotU0J2ZS1GSHdoSE1LREpZZXFWS3I3dGUxWHE3U0RpdHJFSmppaWlJYklnZkxHb3NrLUZWYzAtWHl0X3FtZFFTR0U?oc=5",
         "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPRHFfSC12VTQzdFBmWExxMXptMkRzTTJiS0l6dTJUbFNJeGhpUHJuZ01FR3Q2ZU95dUEyOFRKbDhZRVhyMVczU1VnR1lOSXp1MlVYeU9lbm9oVWxJWmVRdlZaYXBqemhKZW5ZN0hrbTRWcXZremhtOFZ2SENsM05DeVAzTGxpUlhHTXJUc1ozakdsdEI4UEpITU5maTR5bTlDTXlhRnNxalJHU1VvWkp0Mkh6Qjd5dThKamRRNjZFZmZmTV9jOXlUaTc4ZWRPMU9FdzVFYmtxT1NoN0ZhOGfSAeMBQVVfeXFMT2xPUnlESjBKYkN4eDhLMG10TFRtQlIxQkJVTURRQUJ6X0F4NGZfSUF2UHgxc0pxUGVDSWdsRDUtUC02OV9mWklsZElhcFhpUDN0SGc4dDdNVDZhMnUtLVdlc0M2aGk2T3dSNW45dXhKZjAydTZET1duNjh6ZVVnREJvcHBRNUs4b21QUHNrUE8tMUhCcFRha3RDaU1TbzVESXlnZ1R0RTVSRHliWGI5WlgyUWF3d0M4aUhwdFJiUkpTamVCV09TVmN1QjdSLXVvaGdrUTdSdlJWZjdNaW9rSk14VnM?oc=5",
-        "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQNW1ZbmhwX0dsTmJDYVZreXRLS25XQjB1T2gzem95VkZwelNpNjNnZ2ZxV0F6SjZnUXY5RW5zUnI1NWVLMTkzVk5xeTE5bHlOSHRzWGRNY2Q2aU1TdVpCYXVqM25iOVd5TURzdUFDOVBUN3ZIYzNhT0hXTXlGYXZtWFNDRVB3bFE2VVktQ3VUODNGcHludFFER3VNU1BBODhDT2FxMGlhTy1GMlRvRXk0d0tfTkpzM3VMLV9NR2l4Q1RmcDZGZ0JpWThVVzNlMVJjMktZZERUWHp5Q1hhRFdjajJMaXFQV1NMU1NDRNIB8gFBVV95cUxOUzN0ZTdGcURUZXdVUFI5aXZqVldqLWJXX29BZ2dYVlo0Yk5maHFlbmszQ2JzRjVNOHdaUUZOclB5NUF1LXBmMW1fRVprRl9ZU2dOLXVocHFOOV9rZ3lHdWxxam5zZXNBZzI1djlBbmxWZFE3T01ELU93YmxHMElKb0pWRnRsLUNvNmUxa1ExdmlrWkxLcTJjaDRNVmt0V1U0OS1oeHBCUmpPYVQwVk9OQ1JaU2NjSTlYdndxTHhjdFh1YjNxZzVfREFCcW4zdkZVNC16S0QyLXZXUDUwbDdLTEowUGNCVGRkT0JtTHBVTXQ1QQ?oc=5",
+        "https://news.google.com/rss/articles/CBMi_gFBVV95cUxOQVJUNkxLdHZmZkNPcWNNM1l4dGV5d1ZfX1d3VHF5bFZyaW9fS2VFcUNCZHRDLW5fVnFGWFlHWVNOVmgyQkdjaEFmSVdvaEdaQ0ozcjRKYXZzZjEzRTlEc3loNFk2dENMaTJPNnExMGFfaUdwWUN6NllESU1YSkMwY1lQenVzaEw1U2JhcWF2a3RDRlZLVE1BaXFob3o2em1xekxzSFI5bmJydFJnSDdDU2ZTaEV4Y2dsS0VHaHROZnZfOHlPOGtWdHF1YThxRXJUcjJJV01Pbkxmd2NwUUllVjJ2M2lXREY1dWEweHVkajFnSm5MeW5PMy1LU1U0QdIBgwJBVV95cUxOZGZDWXV4QVZOMU9BWjRvUVJ6S1hOYUsxUkg1aDNCLUYtYUMxRDQwN0VJX3RfWjVkYmU3a1gxOXdpODZVVXNQV1gwZGdMbU1PdjgyTldrc1pXZTVkaU13LWZxUGdrQXRXSHJ0M2xsSUkybXFhWGxwRE9UM1F6N1Z1QnBaMXBkMjZDbU9FZjZTaXNzMkVoU2ptNzl2Y0Z4WktpY1FzTGlpaEJ4QzJXWHQzLTE4RUptRVVuMG0yem1NbXRIZW1hbl9jOHVDajhZbTNQS2p0dW1uM0xhdGxtcVB4OFRHOEhEM055WlhEelFZdHJZRWpGZVVKQzVaNDZlNFhWcGtz?oc=5",
+        "https://news.google.com/rss/articles/CBMigAJBVV95cUxQVkQ0Z3BDckNtM2t2MjQ5LWg0bC1pYXhCNHJzb1pfeEh2bVdNLXIyMlNuRjlXZ2pKTWNLV0lYRXBXdmhUZnU4R0FUM0VqZ0Z2alJRUF9adHNmWDlWNDhCbnZla18yM0VzUkFBd0RCalNaY2ZybXNCcWdhUXY4VkNiY2RqUV9MQkVTcGRUWTZSckdTWTBLYUVoN0VzZWlaREZhNjVDanB3RUExenZhdFZYZ1U0eFRXcmpfUE95MGZzVzRYSVBLU2EwNFQwUDhLd3lvbWFVTzNrOVB1MGt3WkUyM2h4bXVjU0tiNXlIUk9wVmV4d1p2VlBoRDNDZ1ZKTmhJ0gGGAkFVX3lxTE5SMG44bXh4OG9JVnBmTjhwZDhPU19fR3FkdFk5TWEwd2xsNmc2YmZyM3pCaHNYZFA1QTB3T1ByQkR1RERocGVzUFZ4Ymk0a1BOLUtTTEtSMERZaVctd0EzOFMza3VLNVZiLWZCQU94VVF5UUIyS1kwTUVyOTMtM3pnalllSVg4bFVLakNadlFqSERBZl9aUkN0MXVoN2FUNnUwR0M5TENPY0dqVXU2U2hQU2prc0p4WHRIZDF3Vk1BcTdzSmJ5TjFCbEdOZW4wZTlFR2Y1d09ZYzZCcnN4Y1RsQndIZWdmMEdFOGxMRG9TQ2p0MjNDVkxyYmt2eFhocE0zTnIxcGc?oc=5",
         "https://news.google.com/rss/articles/CBMiggJBVV95cUxPMUowRW9MRTRFdjNHalJ1RE03RG1BdmRoTHpvbEVKMlVyZVBvUDZIbm9pTlktNDgwclFudTZuNmlxVlV1Slc3Yzc4elg4ano2SjZ6ajl5eUJnQXU0ZEZMa0Nyc2xwU0c3OUF2d2RmQ3duaFYyOVpmZmVMVTVZcWdLVnN1MU9qa29yUGsxNUdpbXFjZjJWTGNQck5jNWpRMGExb0F0NEtQdjc2LVNSVDVzTS1YWVNsd3NKdFdvQllZSTZGOEhiM2FTSjF5STBjWkxXZHlKdkQwMjkzN21XR3g2T1BLa0JNMmhpOE9HSnRiRnE0UFVQN0dLenI4N0lYdGdJN2fSAYICQVVfeXFMTzFKMEVvTEU0RXYzR2pSdURNN0RtQXZkaEx6b2xFSjJVcmVQb1A2SG5vaU5ZLTQ4MHJRbnU2bjZpcVZVdUpXN2M3OHpYOGp6Nko2emo5eXlCZ0F1NGRGTGtDcnNscFNHNzlBdndkZkN3bmhWMjlaZmZlTFU1WXFnS1ZzdTFPamtvclBrMTVHaW1xY2YyVkxjUHJOYzVqUTBhMW9BdDRLUHY3Ni1TUlQ1c00tWFlTbHdzSnRXb0JZWUk2RjhIYjNhU0oxeUkwY1pMV2R5SnZEMDI5MzdtV0d4Nk9QS2tCTTJoaThPR0p0YkZxNFBVUDdHS3pyODdJWHRnSTdn?oc=5",
-        "https://news.google.com/rss/articles/CBMihAJBVV95cUxNdURSSU1WOU1KQVBha1owU25BNkdGVWU1OE5EenlCN1BRbHk2THA1d0JkZ056Yjh0NzBjZDJIN0YzZlRzdWQ5dFlRR2pybm44Vnc5djhrcHQxU0JGZEthbTdjNllKT24ySXhzTU5YMEw0aldsM1pxa1pHTGgtSnpoZUxISjJRcndwQURFb2FfYUwtS1lPTFN0LVJtenFibEVBZkY2OEtYZ3V4NHZRQWlieGduTjBzb2N0Mk1jTHdhVVBIcTV0NGpaMHJBcE1rdWhmTW5FcE5ubVMwa2hjSUZ0LXhhSlJfWlk3cXdxUGNMaWZXLWZmTDZPVkdhbTkyTXdNN3Fhb9IBigJBVV95cUxNSGMxN1Z6S2ZiQ0J0WGk0Q2NMbE1UbnViMG5tUkw4VjByTVRXYzV3ZjdYMV95OHpkX3d5MDZHclZveHNnVlpISjcwNGVkbnBFV3luWktwcnRVNFJmTlVmQXdfYzR1RWx4aE51aDBrTHdDQjJmUnl6QTRuc3lsRHQ1TVVFUkZLSTN6Z3BUb2E1cURPLU9JRWxGVzVLOGR1TlplRUJXSHhTVkpVLXZybkFVSHJYcW5ncHJZTy1MdTE5WjhLZlFVaXdjWnZlbFBLYlRzQ3VxeERRSllRVnVUdWU5VnY1UWR1em9jZUFUVjR3OHpuM3VZdHR4Rmc0WnZYV1NySUpaZGZBYmNoZw?oc=5",
-        "https://news.google.com/rss/articles/CBMiigJBVV95cUxNMzJ6QzUyM0hqNWVmbzk5bW44VWVPNFU1dmxnTi1BYVRkeXFsU3hENmlhY1RCczdCNFZELXFZUVoyZlgyMzdQZDBVWWtiY2hDdTVNWUxpdFFmY0JEX1pZYlVuSzdyYXB2U2g1RGJFWGhON1dobjRWVG9rVElueXZKSWo4VnBkZFAtaC1naGRUMVBoeVI5dWZGNXI5T0lycWRwc2VRTy1ZN0dBa0pjNUdwMVNnOUZDWE5NNzhCQURZMENrNmduMGxFU0E5M0FMamVXcFh2QVZrNlFOQmZpUmltMGkzMzJVVFMxa1Z0VHVBR0JOYUQtUFVNZFNWdldsTU9SRDAtdERTOW1sQdIBigJBVV95cUxNMzJ6QzUyM0hqNWVmbzk5bW44VWVPNFU1dmxnTi1BYVRkeXFsU3hENmlhY1RCczdCNFZELXFZUVoyZlgyMzdQZDBVWWtiY2hDdTVNWUxpdFFmY0JEX1pZYlVuSzdyYXB2U2g1RGJFWGhON1dobjRWVG9rVElueXZKSWo4VnBkZFAtaC1naGRUMVBoeVI5dWZGNXI5T0lycWRwc2VRTy1ZN0dBa0pjNUdwMVNnOUZDWE5NNzhCQURZMENrNmduMGxFU0E5M0FMamVXcFh2QVZrNlFOQmZpUmltMGkzMzJVVFMxa1Z0VHVBR0JOYUQtUFVNZFNWdldsTU9SRDAtdERTOW1sQQ?oc=5",
         "https://news.google.com/rss/articles/CBMijAJBVV95cUxQQkg0RzhzQXZvYTRPdVphWkoySkJETmtJM1NYNFljYUk5eklWbkVfTVJxdGVmNUp6Qlg0T2lqeFNmaDBNZFZpRW8temk3YTBaR3UxTDNFb2psYk5rSU5QR0xRLWVDNFUzQ3kxcGtWbUx3TkFvVzdJTWhZd1VGSkdXYVRZcHJyY3RGS21GS3JDRUJHcEtuZHpCZ0RxZDBQVS14V3NDZ2RjaHBIa2gyOGhTUzFKbGp0TThDdEIyaTNlczFDNDdFR0l4Ym41Y083YXhTSVVlUTBEOHdmX1psTHE3SDhQVGNBVmdlZ2NlMkkwTjVIUVhlc2RRdXRYTm5ISDVRNmF1UG4yeHRURng20gGSAkFVX3lxTE5fQm1WVnZDaHFhNmhHeUVNM1ZYMEpmM2ZmVXlzbkFfQnAwUmU5QzQ5bE85M1JSTFVEZEVHaHY4Sm0zUWhTY3NXSUh2ajVfeWE1Um5lbU1adlBzXzJwQmFWS2V3S3dKTGNGLXRJTUxxWnhqbDhLLUQwY1h0ZF94OC0xaTJCUEZIYXA5aTg0a3pIckdoLS1ITVdIUDQtOTBVbElYbHloRTJrWU1xVktOVGhpazNLcWl1c0lsZEFpTDIxdVBQOURrMEctbWhKb2s0bVFRWHFXWG8xZFhlazFrNzU3N1pXbGJRYjQ2LXI4d1VnUDg5eXloM1N5N0VWczRLc0JwOGhpLURpWUhpTVBjRkdsM1E?oc=5",
-        "https://news.google.com/rss/articles/CBMiogJBVV95cUxQZW9LMmxEaEhTQzBkaWlURUZHS0poYnNyZWV1VGdwODZRMmdaYkJzakJJVkJzV3FldFczczRoU1pPdlNmMWN2V0lZbjE3NmlCU0NaMmI2bUtaNk5LUjY4T3pyY1RoMnRNdzZJT0RlUXdYWlY4Z2ZwVkZFSnpfdmdjSzFDU0VEdXRiS19ZTTdiRXRUNzNpaDJvSXNORjJSM0ZWNUVzZVlVRkQzamhkeERXTTFMb0M0ZGZySnVEUHJrdjJJOTBBLXlrcXdlVE8yY0VnLVF6dzZOUlFJZldNNTJNUV9GdUVsMjFCdFF0RkpOWmNJZFY0czlsMEZtT2pnV2xFQ05Bazd3UVdqemdsMnBNaVBtMkoyZW8teHBrTlJvT0l0UdIBpwJBVV95cUxPR00wMWEyd0VOWGtxd3JmcmtEclhDWEFsOVBVNzllQ09UOFBNYUZTUFBRMDdjTHBYaF9CckQyQWg1aktraksxRnQ2cmJNZi1nR0hLQVdRYmJPLWMxRUp1ZkRsdHhMSTRaMHBFTi0xaWtraUczN3ZNNHoxMFpNY2k4VUYtZ3ZLNXcycHI2YVhpbUJvc2NFeGZsQTFyYTZnYUoyQzJVLW9CRzFFN2xyZlFqekltVlNQd2Q1Vk41SUt2M2VKYWJKMHljU0ZIeFJnMlpDb1FURDRWMzVNTHNCSi1IZm9oQXN6X1FKR2JuTEhFUkRxcDdyWnBteFJ1U2Y1UWlScHM3WWY2UG1fM3pjVTJFdERPa3hOclpXRHlyR0FUUkc2MnB3bmtV?oc=5",
-        "https://news.google.com/rss/articles/CBMixAFBVV95cUxQNURjM19pMEs5UnREYTNSd2xhc084b0Z6ZERrSU5uaHNDLXZyWmZJSDdGYnZNaUFHcndKTXZrX3cteENobjRLQUVJeHBpWkVZcjl0SWx5cFl5QndnWXY1eVdqX1JsclFveW1MUHhaR0I0WU5NQnlVdTZEdkR2Rko3VlFJSW4wVEgtaGN6VERQSkV0UGdoM2plZFNfa2FXR1dOQllBWDlwaW1QNF8xOUFLYlFXWTdXdzdPTkdrdWdvV1hTVkwz0gHKAUFVX3lxTFBXU2d2eG1hM0drM0pBN3hGRXNFRGR0aktDcnZoSUdwckZXZkY1TzROckxaM2hxdVkwN0RCZHV3eDVEcUU2YmZCaGR4OXZoUjBYSTR5U29aTFRlMlRMZEtqb3hHLWR5TDVTSC1tZWxDM1UwM0NoN1hsRlRuYl9JdnE2UjhDcGp6T3gxZ0o2VjVRVkhLZzFVNHB6MW5wX0VzZVROVUktd2FHdHlOLUJLT2lVeF9rSXR5RVA3c1hBREM0Q2l6SXJfLWJwMHc?oc=5"
+        "https://news.google.com/rss/articles/CBMinwJBVV95cUxPVk1rNi1FUGlKdlBfY0NRUE1VZkx3MHBOOVZPYUVrRGlvWmZUT1k0LThyWU9sd1FJMDQtb2dvd0RPYXdtVWtsajNOWTFhc3hoMXlVeXhiMTNkcnhqWDROSVJGRGRJYktrVDNKOS1HZ3NJb2xRMjFEemxfT2w0TWtsSG11c1FiYVhNelQxOWRxOUU2S2l0cEREUWgyUkJWbXFtQnhtRG5oMUYxRHZxUVAyUEl5QmU1RVNqR05YZklDSm5UdVBQZXdDNUtrNDQtVm8zSHVnRjBFMUNaZUtZNGxPbU9FNGFJUWtqZkN0S2hTcGFXeFdwQ3FKWjlzanhPdEhqWjNqZ3I1OWh5UExNSFdyaEN5ajBiRFVBNnEybm1aUdIBnwJBVV95cUxPVk1rNi1FUGlKdlBfY0NRUE1VZkx3MHBOOVZPYUVrRGlvWmZUT1k0LThyWU9sd1FJMDQtb2dvd0RPYXdtVWtsajNOWTFhc3hoMXlVeXhiMTNkcnhqWDROSVJGRGRJYktrVDNKOS1HZ3NJb2xRMjFEemxfT2w0TWtsSG11c1FiYVhNelQxOWRxOUU2S2l0cEREUWgyUkJWbXFtQnhtRG5oMUYxRHZxUVAyUEl5QmU1RVNqR05YZklDSm5UdVBQZXdDNUtrNDQtVm8zSHVnRjBFMUNaZUtZNGxPbU9FNGFJUWtqZkN0S2hTcGFXeFdwQ3FKWjlzanhPdEhqWjNqZ3I1OWh5UExNSFdyaEN5ajBiRFVBNnEybm1aUQ?oc=5",
+        "https://news.google.com/rss/articles/CBMiygFBVV95cUxQY2N6NW1TNTZtcDZUd3hPWkF3TFR5TV9CUkFNajRrMk8wRU5RYkZHX3JsNXppaDQ3SWJOc1ZnXzlKRUQ5UnRxb3JOLUY3QnlFS1RnSWZUeFlrbHhNZ3RMZlI0NVh0RVE3dTBCUGRUeDg1QTMteDNwOTNpSTZiTERCczkzUXdyQWdMQk1yeEFPeVloV05LZlNyTGhUY3k4QUROX19sQjVVbldUSVNBZVFKcGR4X05FWGtkdXVVdVpBVTVHbFgyUW1YWm530gHPAUFVX3lxTE5lbU1NRXV1eFdlYVB4MGdmWWwtN0F1VmlSNE1BNFNmNnFWTG9nYkd0UTdxcjFUZmpSRzgwNk9fYkF0OWZJQ29mWmc3ZVkxSzVuWkNfZGpNSVFwWjgtN3hJeGZWRVFLNEx5MmhIQkxYdFhvTjRySk5QcnZqV1VyZHQzdl9pRG1MNFhmV3BfWlJJMFhWaXJLdmU1RjdYdW1vQi1NbmVBdERBQm1uWEZoaTFibmNyVUc1Y2x6Smw0bmM0M1NzelhXdXF1dDFybk5pMA?oc=5",
+        "https://news.google.com/rss/articles/CBMizAFBVV95cUxPamhSRDRlVXBuanZFRjR2V1lpVjZBUWdFY3JfRkhHenl4WWtQTnQ1UXNZT0hzV1JEaU5jUUE4QTFBMFg0bFNQejUtSDRpRWEyblpwSWY4LVNReDlyVFBQSUsyczF6bmhvUkp0WDRiRi02ZHlOeEdTbm01UHZxM25EZE1EYTJzTEExV01NZ0gxNWlueEhzczFaYWJOV0p2SnUyRTlBdnR4QjhpVlVkT0N2N2tWRFZSUTFheW11OTV5elU5T0ZKRzFuc2ZLUHjSAdIBQVVfeXFMTmJMcEM5NS1iUE42ZDZGVmh3Z3kwS3dBQUFjWWlVR3V1SkRyaHV1RTQxMXphb1NsR19UZW8tUDNHUjNMRDVfMEpIZlE0clotbXNBdzR4akZuY1RYSi1Ud2RTaVlwOFlTckdLbmpJUThMZWxaNkt5MllXd2VkUGs4Vjlhc3dIMUxOcU1zM044OTlyb3NCQnk3aXdHRnJCVG9RSkNpNVQ5d18teEFMZEgyZ0owOHZJZ1o2TWZ4MEdRN0h5ZnZDWTc0YmpJMmotS1huaEVB?oc=5",
+        "https://news.google.com/rss/articles/CBMizAFBVV95cUxQdVBlUDBzcUhlSV82S1BYSkZpY3ZhYzMwRHdfaXc4ZFhxMTNqVVlIVmx3b05kaDRZM3E2VnJTQkdrb2VKVGk1Rk5ORjVkTEJESGl2M0pFVmh3Z0xHbS1xLUg5Rk9wZXo5VW4yaXF3dk1jOUZ1ZER0WkI1V3ExTHBvU0FmYm81NjU2YXMzRFFDcHZvYzZWeVRReXNvakpHbkV4dVlPSEUzMDNySm9GdTdqcy1ESVRBTDhXNFJwVjZTNkNWOTdvUVNZNTVzMUzSAdIBQVVfeXFMT2tzUGhLaE9tNzJUaGdncW9VU25EbHptVVFnY0JXNVJqNWFDMVV3Y1duRXRxVHVQaFExN3VQa2Z4T0QxNXFuNTBKMlJoT1NoTTN2ZS1wSTExQXY3UlZaMjVmZUtrWHljMWdYVzA3dmpDTUstbTZ6aHNkbXo3Um1yYkpFb3FwZVYtVk9CRnBBZ1hOZFdpZ0stQm10SGRVYlFFNnYwUHVhSXF1djhPWDV0RGxGZkd3YloyZmFOcE5SMjBjQkkxei1ubUNlbHdEU0pDZkZ3?oc=5"
       ],
       "apple_podcast_count": 37,
       "apple_podcast_status": "checked",
@@ -929,10 +987,10 @@
           "match_score": 1.0
         },
         {
-          "title": "Aur Batao",
+          "title": "Hindustan Times Leadership Summit Highlights",
           "artist": "Hindustan Times - HT Smartcast",
-          "url": "https://podcasts.apple.com/us/podcast/aur-batao/id1483555834?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/HTMEDIALTD6091214351",
+          "url": "https://podcasts.apple.com/us/podcast/hindustan-times-leadership-summit-highlights/id1490541417?uo=4",
+          "feed_url": "https://feeds.simplecast.com/AQ_odOfg",
           "match_score": 1.0
         }
       ],
@@ -949,213 +1007,108 @@
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
     },
     {
-      "publisher": "Yahoo Finance",
-      "domain": "finance.yahoo.com",
-      "trend_topics": [],
-      "trend_topic_count": 0,
-      "article_count": 7,
-      "niches": [
-        "business",
-        "finance",
-        "real_estate",
-        "technology"
-      ],
-      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 19,
-      "article_urls": [
-        "https://news.google.com/rss/articles/CBMijAFBVV95cUxOWFhOR3VnRDRaeVlMYjhiUzdFOHIyYmJUc3l1ekV2d0JmeHBMUkp3R2xXOWp4LVNIcEJiZHlva2xBVEU4OWhrSW9tNmh2UGY5amVRa2ZlbTZQaHp1S0JEajBVZXRVM203ZUNoZUp2Ty05cTR6UjZscDh6RDlLZWNudmlqWHY0b1o4Z2NMZg?oc=5",
-        "https://news.google.com/rss/articles/CBMimAFBVV95cUxPMFU1ci1EbnpLcnAyRzdtZHd4WHY0Z2Z0aE1JbEduendyYmUzaURrcFpza2lJMEtubVl6dEVfeEpFTTlKa0RIaGhzSXRWSWVVcTZxZjd1M2tQWDdla0ozcXQ4M0FwaEZ6bVg1RG9BVDI1R1pfRjlBU0l5dmtJVUlzNkk5Ul81SDJKQjRNYjMtTUZMdmV4TVNwSw?oc=5",
-        "https://news.google.com/rss/articles/CBMimgFBVV95cUxPOHJoWjFEVXFfUXJzQm9NVkkzZ2dHelNBOEhjVXh4bktyVEpTQzE4ZWNSU245bXplcGFTZ2JHLTMzUFV4X3BXSG1vMnhyWUFtRWN0MHQ5d291blNNX2xUbERMUW5uMXI1bFpFLW0tNnBJWHNneG1mX1JuU1dTdVJRNUluUmk0Tlp5MGZYZHk3ZzA2UUJTVWVMMmpn?oc=5",
-        "https://news.google.com/rss/articles/CBMingFBVV95cUxQSGxlRFNGT3BncHFWSUJEay1zZnJvUEcxNHYwQ2JaRWhDSHgzYlFRbWxtSkRSQUplWXV4RUpwVnZNZ3E5NEJKM1FXeHd6T21GRldZRnVxc0V0WXpzS3M0UGZod3lYSXRLajNnX0l1N0JIVk9xblY5cFVmeXU0aWswYkVjNXpxYWo4czJURmJyNi1yVDg4ODVKZkd2bFJtZw?oc=5",
-        "https://news.google.com/rss/articles/CBMiogFBVV95cUxQempNMlU1SGhocGhQMUtwdDQ5WTB4V09TMUs1eUZiVm5MTXRsT3VyMm1kZDVYZ2FfU1pnR3BSc2U0dTAxdzlyTVIwcFBqWll4RzltY1Y2RXZVT3dibmhzTUpXYk1XZUtRMk5STTcyV0gxU1ZzSDQ5MUhwTU1pRmp0U2I4dEhVWnN3eFVLQXpud2p5eUx4SmpCUXFLRXpQcjNka0E?oc=5",
-        "https://news.google.com/rss/articles/CBMipAFBVV95cUxOY2lia3pZbERuVktWRU9uY2sxWkxHYVhodW9UZHBPUFc3SFBUNnV1VUpRQlRtdjBFOUI0WFJMUl9tYnBsOTV3a3hFN3BjWklZU2pZU3d5UEtYdERkdlhsOUdlSVExZUJ1UVVpTkVUUTRKQUF4RUVFcnVRam90d29EZEJOQ2p6aUpURnU4YmpPcEEwWGhmcnJTUEpGdU5vbk9rS2VuQw?oc=5",
-        "https://news.google.com/rss/articles/CBMiygFBVV95cUxONGRxNFQ1UzJXR1BYVmJYdjJUMUI5WEdDZGJ5cGhWZlY0VnU5Tk9aazN4M0lFT2J5Sm1PMWNZSy10bmg3V2dsSHFtUHlNQm5wMGxSYmp4SFVOZWkzcWRFTFF3c21DN1R6ekQ3bmQ4QlNsazVkbXBDTExMSnVLemQzSXl4MUtvUmVLTWluTm5ueEVXWGtjWmhKbERpeUNPVnR3SnhuMTFYX25BUF9ROE9wVXVPeUlBYnFDUDBtUnRLdC1xenVTNFhuWk53?oc=5"
-      ],
-      "apple_podcast_count": 32,
-      "apple_podcast_status": "checked",
-      "apple_matches": [
-        {
-          "title": "Morning Brief",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/morning-brief/id1749117993?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/YFL9168094296",
-          "match_score": 1.0
-        },
-        {
-          "title": "Stocks in Translation",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/stocks-in-translation/id1749117130?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/YFL9269307554",
-          "match_score": 1.0
-        },
-        {
-          "title": "In The Loop",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/in-the-loop/id6814606495?uo=4",
-          "feed_url": "https://feeds.simplecast.com/aWFZJL9m",
-          "match_score": 1.0
-        },
-        {
-          "title": "Trader Talk",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/trader-talk/id1792014778?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/YFL2645942525",
-          "match_score": 1.0
-        },
-        {
-          "title": "Mind Your Money",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/mind-your-money/id1749118843?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/YFL4852741200",
-          "match_score": 1.0
-        },
-        {
-          "title": "Sozzi Unleashed",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/sozzi-unleashed/id6813509360?uo=4",
-          "feed_url": "https://feeds.simplecast.com/xfTkdFnP",
-          "match_score": 1.0
-        },
-        {
-          "title": "Market Hang",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/market-hang/id6813212413?uo=4",
-          "feed_url": "https://feeds.simplecast.com/ALG6KrMG",
-          "match_score": 1.0
-        },
-        {
-          "title": "The Daily Wolf",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/the-daily-wolf/id6820540011?uo=4",
-          "feed_url": "https://feeds.simplecast.com/U7yVqqcJ",
-          "match_score": 1.0
-        },
-        {
-          "title": "Decoding Retirement",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/decoding-retirement/id1766311976?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/YFL9248250664",
-          "match_score": 1.0
-        },
-        {
-          "title": "Yahoo Finance, Davos: The World Economic Forum",
-          "artist": "Yahoo Finance",
-          "url": "https://podcasts.apple.com/us/podcast/yahoo-finance-davos-the-world-economic-forum/id1790444978?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/YFL6417938293",
-          "match_score": 1.0
-        }
-      ],
-      "homepage_checked": true,
-      "homepage_podcast_signal": false,
-      "homepage_podcast_links": [],
-      "homepage_error": "",
-      "podcast_presence": "ESTABLISHED",
-      "rights_status": "PERMISSION_REQUIRED",
-      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://finance.yahoo.com/",
-      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
-    },
-    {
-      "publisher": "Forbes",
-      "domain": "forbes.com",
+      "publisher": "Deadline",
+      "domain": "deadline.com",
       "trend_topics": [
-        "did sentry die in doomsday"
+        "nick frost"
       ],
       "trend_topic_count": 1,
-      "article_count": 4,
+      "article_count": 3,
       "niches": [
-        "technology"
+        "entertainment"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 17,
+      "trend_score": 16,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMirwFBVV95cUxNSExlZnJsM2FVVkpmMTlPQXdkbUZNUnd6S0VFOFlWRS1LOGJ6ZHZIMjRkY1JBZi1RSWt1Wi1GRDBkcXlITGVQMjl6Rms4T1lyV2F5NXpoWVY1TVl0c1NtNEYtNUd6TmlOMGh6a3dKcXdNWERVR2ktWkRwWjJfSlRGN3NwWnJQd3ZVS2R1N043LTEtUkM3R2YxeHFmajNGeXFRRnMxaDFnNUtPT0U0YXVv?oc=5",
-        "https://news.google.com/rss/articles/CBMiugFBVV95cUxQdUtWQklaYm5ZOU1WYjdZVUxsZm5ZcUoxR0R3QXdhNFJNa25NZ3BtRHpiWmUzYmx1QzJXa3BvbGpPUmlxaTQxY29YdUJTcFM0R0VWRmRmUTVCVnVxMFg1V1A0ZGxLbDdRNWhuSUlHV2pFTzhNZVdnVUFqWEpva0tVaEVtQVp4MEhaQ0VuSUNQdHBmQ0p4bE1YdTA0WDRZeUtuakI5dzJHak9VY1hzcUdudUVyVW9kTWJTLXc?oc=5",
-        "https://news.google.com/rss/articles/CBMixgFBVV95cUxOWXBpV2FidHNqMDY0T1NwNENZbXJmUVJkUzR2b1R1aHYzMDgxZF9DNHZXdjBrR1NRNUR5Z1pqOVRpbDk3QlBlNHA5eEVzc2NheS1aZ1hRVzRkeEtMWTlkNUhwVDdmNjh2V3otb1RUU0l2OVdSRXRFNV9BZEpBY05YVTQtSzhWS1JiU2NRQng1eFdFUHRKOWxsMkpwSXRUWUhLUGVBS2o2bGNQZlZFQlZEY3U2V0J5TGVSTTRwakRYUW53VlgydlE?oc=5",
-        "https://www.forbes.com/sites/paultassi/2026/12/19/why-ant-man-and-possibly-thor-dont-really-die-in-avengers-doomsday/"
+        "https://deadline.com/2026/12/nick-frost-harry-potter-hbo-dominic-mclaughlin-1237226588/",
+        "https://news.google.com/rss/articles/CBMimwFBVV95cUxOdGg4QjJyZUJKQ2FiQTJmTllYMEE0WlN6V19uVXlWVjROc0ZVMUd0RV84VExSb2U3U05kbzdWVVBJdC1PLTV4UC1VREMtMHVfZW05VGpQS09JX3JPWERkQVM4eWdic1BtVldkeGJIeURUTlFRMlp4MjU4T1BRRXlNdUR3TEJZcnRfbWxTdWQxNUZjbk5PR2ktc1NlUQ?oc=5",
+        "https://news.google.com/rss/articles/CBMiogFBVV95cUxNSUZoS2l2YkxTSWlsZVBsSFRURHQ3a3A4cUIya1hkbHVJc1VwMW1ORzNrc0dMa01nZmNfdUVmd1pCV2oyc05jQVU5V3dEZFlXS0ozTlNwZ2JJUWhHZnI4WElfcGxiX1dUNXBFRU1fYkx6MWlDV21wMWoxRzJDcVlsc3Zfd0FNSFd2RWJhRWtfd2RqY0s1dWdyTGstWnRHX2FCcUE?oc=5"
       ],
       "apple_podcast_count": 49,
       "apple_podcast_status": "checked",
       "apple_matches": [
         {
-          "title": "Forbes: The Enterprise Zone",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/forbes-the-enterprise-zone/id1803229541?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML9872096422",
+          "title": "Deadline: White House",
+          "artist": "Nicolle Wallace, MS NOW",
+          "url": "https://podcasts.apple.com/us/podcast/deadline-white-house/id1367201919?uo=4",
+          "feed_url": "https://feeds.simplecast.com/iDG4OTeq",
           "match_score": 1.0
         },
         {
-          "title": "Forbes Talks",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/forbes-talks/id1471174289?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML5078253203",
+          "title": "New Hollywood",
+          "artist": "Deadline Hollywood",
+          "url": "https://podcasts.apple.com/us/podcast/new-hollywood/id1174096753?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/PMC9969135270",
           "match_score": 1.0
         },
         {
-          "title": "Forbes Newsroom",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/forbes-newsroom/id1668240783?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML9853265742",
+          "title": "Deadline: In Conversation",
+          "artist": "Deadline Hollywood",
+          "url": "https://podcasts.apple.com/us/podcast/deadline-in-conversation/id1434230448?uo=4",
+          "feed_url": "https://anchor.fm/s/68ccb60/podcast/rss",
           "match_score": 1.0
         },
         {
-          "title": "Forbes Daily Briefing",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/forbes-daily-briefing/id1783189665?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML7016083627",
+          "title": "Doc Talk: A Deadline and Nō Studios Podcast",
+          "artist": "Deadline Hollywood",
+          "url": "https://podcasts.apple.com/us/podcast/doc-talk-a-deadline-and-n%C5%8D-studios-podcast/id1712365528?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/PMC1629252086",
           "match_score": 1.0
         },
         {
-          "title": "C-Suite Unscripted with Maggie McGrath",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/c-suite-unscripted-with-maggie-mcgrath/id1882416588?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML4489789703",
+          "title": "Crew Call with Anthony D'Alessandro",
+          "artist": "Deadline Hollywood",
+          "url": "https://podcasts.apple.com/us/podcast/crew-call-with-anthony-dalessandro/id1434867623?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/PMC6268402651",
           "match_score": 1.0
         },
         {
-          "title": "Forbes Daily Briefing",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/forbes-daily-briefing/id1660983645?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML7016083627",
+          "title": "True Crime DEADLINE",
+          "artist": "Matt Johnson",
+          "url": "https://podcasts.apple.com/us/podcast/true-crime-deadline/id1464115779?uo=4",
+          "feed_url": "https://rss.buzzsprout.com/329648.rss",
           "match_score": 1.0
         },
         {
-          "title": "Steve Forbes: What's Ahead",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/steve-forbes-whats-ahead/id1453789640?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML2351498990",
+          "title": "After Deadline: The Media Podcast",
+          "artist": "Marc Silverstein and Kathy Fowler Silverstein",
+          "url": "https://podcasts.apple.com/us/podcast/after-deadline-the-media-podcast/id1546745400?uo=4",
+          "feed_url": "https://rss.buzzsprout.com/895750.rss",
           "match_score": 1.0
         },
         {
-          "title": "Forbes Topline",
-          "artist": "Forbes Media LLC",
-          "url": "https://podcasts.apple.com/us/podcast/forbes-topline/id1670675234?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML1431996687",
+          "title": "Comedy Means Business",
+          "artist": "Deadline Media",
+          "url": "https://podcasts.apple.com/us/podcast/comedy-means-business/id1820337770?uo=4",
+          "feed_url": "https://feeds.megaphone.fm/PMC5242559303",
           "match_score": 1.0
         },
         {
-          "title": "Forbes Top Creators Show",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/forbes-top-creators-show/id1786663947?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML2413636637",
+          "title": "Deadline Junkies Screenwriting Podcast",
+          "artist": "Deadline Junkies Screenwriting Podcast",
+          "url": "https://podcasts.apple.com/us/podcast/deadline-junkies-screenwriting-podcast/id1565085802?uo=4",
+          "feed_url": "https://anchor.fm/s/1043b2914/podcast/rss",
           "match_score": 1.0
         },
         {
-          "title": "Forbes True Crime",
-          "artist": "Forbes",
-          "url": "https://podcasts.apple.com/us/podcast/forbes-true-crime/id1826808529?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FSML8150141602",
+          "title": "Dead Before Deadline",
+          "artist": "STP Productions",
+          "url": "https://podcasts.apple.com/us/podcast/dead-before-deadline/id1701522192?uo=4",
+          "feed_url": "https://rss.libsyn.com/shows/482415/destinations/4106859.xml",
           "match_score": 1.0
         }
       ],
-      "homepage_checked": false,
-      "homepage_podcast_signal": null,
-      "homepage_podcast_links": [],
-      "homepage_error": "HTTP Error 403: Forbidden",
-      "podcast_presence": "UNKNOWN",
+      "homepage_checked": true,
+      "homepage_podcast_signal": true,
+      "homepage_podcast_links": [
+        "https://deadline.com/tag/comedy-means-business-podcast/",
+        "https://deadline.com/category/podcast/"
+      ],
+      "homepage_error": "",
+      "podcast_presence": "PODCAST_SIGNAL_FOUND",
       "rights_status": "PERMISSION_REQUIRED",
       "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://forbes.com/",
+      "homepage_url": "https://deadline.com/",
       "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
     },
     {
@@ -1211,17 +1164,17 @@
           "match_score": 1.0
         },
         {
-          "title": "The Economic Times",
-          "artist": "The Economic Times",
-          "url": "https://podcasts.apple.com/us/podcast/the-economic-times/id1477045736?uo=4",
-          "feed_url": "https://feeds.soundcloud.com/users/soundcloud:users:686535956/sounds.rss",
-          "match_score": 1.0
-        },
-        {
           "title": "ET Startup School",
           "artist": "The Economic Times",
           "url": "https://podcasts.apple.com/us/podcast/et-startup-school/id1654975600?uo=4",
           "feed_url": "https://www.omnycontent.com/d/playlist/60b2e926-e5f8-4b90-a465-aef901163001/bdf1ec1d-93e3-4b25-8779-af4e000becf3/2a671f28-18cc-4bed-b723-af4e000e8910/podcast.rss",
+          "match_score": 1.0
+        },
+        {
+          "title": "The Economic Times",
+          "artist": "The Economic Times",
+          "url": "https://podcasts.apple.com/us/podcast/the-economic-times/id1477045736?uo=4",
+          "feed_url": "https://feeds.soundcloud.com/users/soundcloud:users:686535956/sounds.rss",
           "match_score": 1.0
         },
         {
@@ -1250,128 +1203,21 @@
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
     },
     {
-      "publisher": "Deadline",
-      "domain": "deadline.com",
+      "publisher": "Nacionale",
+      "domain": "nacionale.com",
       "trend_topics": [
-        "cillian murphy"
+        "adhd"
       ],
       "trend_topic_count": 1,
       "article_count": 2,
       "niches": [
-        "entertainment"
+        "real_estate"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
       "trend_score": 15,
       "article_urls": [
-        "https://deadline.com/2026/12/danny-boyle-sony-wants-gap-before-28-years-later-iii-1237255113/",
-        "https://news.google.com/rss/articles/CBMimwFBVV95cUxOdGg4QjJyZUJKQ2FiQTJmTllYMEE0WlN6V19uVXlWVjROc0ZVMUd0RV84VExSb2U3U05kbzdWVVBJdC1PLTV4UC1VREMtMHVfZW05VGpQS09JX3JPWERkQVM4eWdic1BtVldkeGJIeURUTlFRMlp4MjU4T1BRRXlNdUR3TEJZcnRfbWxTdWQxNUZjbk5PR2ktc1NlUQ?oc=5"
-      ],
-      "apple_podcast_count": 49,
-      "apple_podcast_status": "checked",
-      "apple_matches": [
-        {
-          "title": "Deadline: White House",
-          "artist": "Nicolle Wallace, MS NOW",
-          "url": "https://podcasts.apple.com/us/podcast/deadline-white-house/id1367201919?uo=4",
-          "feed_url": "https://feeds.simplecast.com/iDG4OTeq",
-          "match_score": 1.0
-        },
-        {
-          "title": "New Hollywood",
-          "artist": "Deadline Hollywood",
-          "url": "https://podcasts.apple.com/us/podcast/new-hollywood/id1174096753?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/PMC9969135270",
-          "match_score": 1.0
-        },
-        {
-          "title": "Deadline: In Conversation",
-          "artist": "Deadline Hollywood",
-          "url": "https://podcasts.apple.com/us/podcast/deadline-in-conversation/id1434230448?uo=4",
-          "feed_url": "https://anchor.fm/s/68ccb60/podcast/rss",
-          "match_score": 1.0
-        },
-        {
-          "title": "Doc Talk: A Deadline and Nō Studios Podcast",
-          "artist": "Deadline Hollywood",
-          "url": "https://podcasts.apple.com/us/podcast/doc-talk-a-deadline-and-n%C5%8D-studios-podcast/id1712365528?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/PMC1629252086",
-          "match_score": 1.0
-        },
-        {
-          "title": "Crew Call with Anthony D'Alessandro",
-          "artist": "Deadline Hollywood",
-          "url": "https://podcasts.apple.com/us/podcast/crew-call-with-anthony-dalessandro/id1434867623?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/PMC6268402651",
-          "match_score": 1.0
-        },
-        {
-          "title": "True Crime DEADLINE",
-          "artist": "Matt Johnson",
-          "url": "https://podcasts.apple.com/us/podcast/true-crime-deadline/id1464115779?uo=4",
-          "feed_url": "https://rss.buzzsprout.com/329648.rss",
-          "match_score": 1.0
-        },
-        {
-          "title": "Comedy Means Business",
-          "artist": "Deadline Media",
-          "url": "https://podcasts.apple.com/us/podcast/comedy-means-business/id1820337770?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/PMC5242559303",
-          "match_score": 1.0
-        },
-        {
-          "title": "After Deadline: The Media Podcast",
-          "artist": "Marc Silverstein and Kathy Fowler Silverstein",
-          "url": "https://podcasts.apple.com/us/podcast/after-deadline-the-media-podcast/id1546745400?uo=4",
-          "feed_url": "https://rss.buzzsprout.com/895750.rss",
-          "match_score": 1.0
-        },
-        {
-          "title": "Deadline Junkies Screenwriting Podcast",
-          "artist": "Deadline Junkies Screenwriting Podcast",
-          "url": "https://podcasts.apple.com/us/podcast/deadline-junkies-screenwriting-podcast/id1565085802?uo=4",
-          "feed_url": "https://anchor.fm/s/1043b2914/podcast/rss",
-          "match_score": 1.0
-        },
-        {
-          "title": "Dead Before Deadline",
-          "artist": "STP Productions",
-          "url": "https://podcasts.apple.com/us/podcast/dead-before-deadline/id1701522192?uo=4",
-          "feed_url": "https://rss.libsyn.com/shows/482415/destinations/4106859.xml",
-          "match_score": 1.0
-        }
-      ],
-      "homepage_checked": true,
-      "homepage_podcast_signal": true,
-      "homepage_podcast_links": [
-        "https://deadline.com/tag/comedy-means-business-podcast/",
-        "https://deadline.com/category/podcast/"
-      ],
-      "homepage_error": "",
-      "podcast_presence": "PODCAST_SIGNAL_FOUND",
-      "rights_status": "PERMISSION_REQUIRED",
-      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://deadline.com/",
-      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
-    },
-    {
-      "publisher": "Bloomberg.com",
-      "domain": "bloomberg.com",
-      "trend_topics": [],
-      "trend_topic_count": 0,
-      "article_count": 5,
-      "niches": [
-        "finance",
-        "real_estate",
-        "transport"
-      ],
-      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 14,
-      "article_urls": [
-        "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPdUladmFuc0ZGUkJ0eGRXakxzTkpKdnJrRS1EOGYzTjhkSWZQMmF6YVM0clZBNzFvY2tRVzJqSWc2SEk2Y3ZMNk5jUnFndTJoU2JueXFWLTVzVzVOOTY2ZnQ3dkVVY2RnQkgtS3pjdmhRVnhXZm9JazhDa04tM29GU1pVU3BvNHNWaVg3Y2xpa0JoZi1SMWJqNjhJX1RGcTFFM2tJVE96STFKcFpSdnEzZlctR1FIeUJpOHRBeGNHOGlHOEw4ZG51SFpnNXFRUDUxTENqWXhRRQ?oc=5",
-        "https://news.google.com/rss/articles/CBMirwFBVV95cUxOaERFY0hHeTdpVWUxczRBYW9CUklnTVJGOF9jYV9qYVE5T0xSZVVmemV1emRQb1pFbUc4RlRlRWEwRmc2ZFc1ZURjeXVwZURCU1ZiZjU5Rl92MHk4ZE9GazN5YWczSzZCeFU5MHdNazdibUdCcHEyaXdkUTFkMzJhUG1PZkNycExXLVR4cXByaktGSmR0N21kdHNvdzY2LXowbUZlUkxsWThGMkhsYUdJ?oc=5",
-        "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcEZ6TXJXVFJOOU1lYTM0WEZjNkpYdzctMHR0RThhMmg1akdPUXE2VlhOSU9CMHE2NE1MWnpGZmF1WW5nX1I2QkxQMU41aV9mUjZKV1RyQXJvaFllYjBMVXE1MHBxM1BpZlViYm84cjJPVWRHeDJYWDhSU2U2dnhjREdNeENqX1Rldl9UU1lMWDIzYmFtWWh4cjBiZnhGclNocnNPNG9KR1d3aVZ1YzFNXzA0UQ?oc=5",
-        "https://news.google.com/rss/articles/CBMiswFBVV95cUxOQVRrbDNZSzZoNi1oenJwTG5oTUF4Ymk0aEctYkdaanBzX0tOb2RjNk5ET2Zfc3djRU9ONTZXdldpLWZoZ3kzR3RCQW5uby1xbVlmVXVXWjFTSzZ6YVplUkU2YVV6NVpHTUQxblR3V3l5XzRueXc1bEJLLU9adWlVX3F2LVVRYUJsNkUzMFNiMXBtTy1FakhqRThjd1pWY1JPaVVIdzlHWEFueVhlRTFrSXprcw?oc=5",
-        "https://news.google.com/rss/articles/CBMitAFBVV95cUxQaTlEN0JaLXU3ZnlqMFowc0U4dHNocEF3b1gyTlp1ellHZHdQN2Jhb1M5WElDRGxnVlFkN2pTdEUzVUV0blVJS05zWXFna2lCdHdoUS0tTmZSOHU4UTRHbTljN2twNHlKTURtRGFfRklkZVVES0VWNEtJUkVEZ0NzSHVZaDhLcm1wbmJBTmo0ZzJiY2E2UG4yelROQ2w0NlNsU19NckdXWUplNE5fZl9mQmgyTnI?oc=5"
+        "https://news.google.com/rss/articles/CBMitgFBVV95cUxPcnBqbXpwaGw2OFNRTXVmamY0TFl5V08zWnlSbXE4VmNQVFJhTFRNWnpva19NQWctZFNiWWZGNW5nanF6VTdab2FweWpyM2NQemkyM2F1VGQtOEp0a3VZSlNjZGdOOFE4R0dKRFMwYjVzcUt0aXE2QVJoSzdoLWxFa3cxSUVwcTN3RE0xQ0NZbG1aNk50OW5WbEhzcEwyRjc5X3ZhdHZsWE5WNlpFdm5CV0M5a1ZVZw?oc=5",
+        "https://www.nacionale.com/en/articles/can-vyvanse-change-your-personality-adhd-medication-relationships"
       ],
       "apple_podcast_count": 0,
       "apple_podcast_status": "checked",
@@ -1383,30 +1229,31 @@
       "podcast_presence": "UNKNOWN",
       "rights_status": "PERMISSION_REQUIRED",
       "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://bloomberg.com/",
-      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
+      "homepage_url": "https://nacionale.com/",
+      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
     },
     {
       "publisher": "Us Weekly",
       "domain": "usmagazine.com",
       "trend_topics": [],
       "trend_topic_count": 0,
-      "article_count": 9,
+      "article_count": 11,
       "niches": [
         "entertainment"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 12,
+      "trend_score": 14,
       "article_urls": [
         "https://news.google.com/rss/articles/CBMioAFBVV95cUxQME96ZFp4aHJjQnpJU0hZTHhsYURsMTFFRXhHOUNKZUVtODdWWjdicGxwODZSS3VLWDl1WnQyS3VyRnJnRW1jMEZfVzktN3RYMXpYdkU3WHJxNWEzaHgwRWZoZ1JMaFFCWFJvSmlYLWgwYzhONXZwLURkVENObk1BdVduQVhLdENSRmFFaUNSRlVDVGRvUkxGd1pmWXNHR3dp?oc=5",
+        "https://news.google.com/rss/articles/CBMioAFBVV95cUxQOGRRX1BsMVdhVEVTQXRwUlhjS2h1ekhDTmtvWkNKNDVSYmxIVHZTT3doWEFfVkYwVENvdFBGVDRWMjIya29aRmVNRG9xSm9QVFpoMzhnY3g0RTFnX1RJTUJRbmRnZDJocEVXZGFPNEZzekRxMWx4OXkwX2pYUEtKVzcwNW9ZLS1TSTNnSm1xQ0FSLXEwUGpCNkFkZ3BERzdZ?oc=5",
+        "https://news.google.com/rss/articles/CBMiogFBVV95cUxPa1RaMGJ0MEp6TFdDUXVNOG8xYUpaMW5lSW1ibGFBMnNESjQ2OXZwLWowYkduQzRsZkZVaTBnTmZWYmxWTmRybkNFMjA3NnJFblVPOXEwS1FhTG83X2MtUktESGhyNTVRUVBQQVNkR2NWTGtuT0g2enp1N2N4b1RfQU12c3lJaXJ2V3B5Z0x1VE5rX2ZjN3FRSmEybi1wNWFOMlE?oc=5",
+        "https://news.google.com/rss/articles/CBMiowFBVV95cUxPUE5pcEFiWEhIY3RQeWhXM21zWU1RdmtlZS10UW1YR2ZyaVZWZFB3ZS1PLVhteXRzUTBteDU5bWNJOTI3MEVCRWpteGJWdy1kQ0xQVzFEaGdCRUFMQkg2c1U3OWVjMGE0SHdwNUtITkFZQXFPYTkyN0FieVFfbDVyRWZubEliZlZmZmhvNDBmOUd4cW1WUGd2WXZmazVwQmVaY21r?oc=5",
         "https://news.google.com/rss/articles/CBMiowFBVV95cUxQU0xoeTczNHhib25GRUNiaVJwdnNuU0RLUmNPSkFhaDZoRlhXMWZKSTN4bWNrWkpkX09iNUpxSFg5ZmxfQjVheWNkcGJhOE5IUXlUOVBaeDRxQlBPazBhbnEyb2VfamdhaUFKczM1UGFod1I2elFwWWlmOVRDdngwUFk1anVSZnZVa21hRXdJUUNxWC1Vci1Xek9PUDBOaG1CN3JF?oc=5",
-        "https://news.google.com/rss/articles/CBMipAFBVV95cUxNTy1KamVNX1NTS0xLWjBQdlo1NWx2TDNHcFNuNkVCT1I1YXdDWklQWG5MaWdxWTNfRG1KV2RCMEk4cHFuLWVjaUczYkxmN2hwalRGZ09zLTZMaEFGVGpRLVZMYk02X09PdFptR3ZITEExTGg4WWMtMHJtaVZpdHVCN2FDX09JU0tQTTMxQ1RSTUF3dlRMcEdWenRadExyRHhnSV9Qcw?oc=5",
-        "https://news.google.com/rss/articles/CBMipgFBVV95cUxQUHNOaXF5ODQ2RnNyREI0QW51UlZQMWdkd2NkNm80VHB5d0NuQTA2RzBKV0E4VWlVemV3ZUtDSjlnckVWblBOX0p3U3prNm5pNEhrZlJhR3hvX2U5Q041ZWpUcVFnYTNOZG1hbEVFVU1xUXEzWUgtNGxMa3MyaTAxZjA3eWhiNWNYV2d5NlUycUNQMkMybkRQQnRPa0FuVjcwUk9QMEZR?oc=5",
-        "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNcUVYeFZiekRoZzhCZGxyQjA3QkUxWWI2T0UwWnBidFk3eHlUOHhKNmhnOTlQeWs5TXVyajducVRFQU5KNFdrbkZlaHNLSFRzcUJaQVRQLWtYTzF1U1FPR3NDZ2dDVW1XaUk1OEVobklIaFBfa2NlZXdEbDNHeFZ2TFE5S3lRaUZKR2hiU1M2aVZ5cmk0VFpDVlVWSE5lU2ZDRWtHaXNwV0NuUQ?oc=5",
-        "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOdW9FWjdzb1hUb2xTZUw2SUJIVEhVZjlfZkFXYXVIVHE0aXVMc2l1Y2daVThoRkVQNlduUEc4aE43bmlKcVlYdlI3T1lkOTNiN3lVVEZfMGlfYXZXZjMwNEZ5ZXQzem1EWDY5bTd6eXdqNGZDbzNLZFI2ZVJ6bzJDNE41eXVfOTZiSjViclYzMF9zdHFpaHlhYUg5TjJvZ28yd0RJc2dxWVFXZw?oc=5",
+        "https://news.google.com/rss/articles/CBMiowFBVV95cUxQZUN3OElmZzNOUU1YVzNDSUNrOXhOVVgxT0taRkdXN3I2N0Y2REdfemJkVGMyWk9McjBQTXVZOFZfT0gweWc0akFOVkYwWDk4VGlxV1RUNjdjRzhsX3AxSmw5dHAyZ2NkNVl4UWVGeFdUeTV6Y1JxeHVMUlJ0OGFtSEVramcyWXB2TU1BRnd3RklrMW1YQWhwZ19KUm1OaWdidHVZ?oc=5",
+        "https://news.google.com/rss/articles/CBMipgFBVV95cUxPRjVzS2Y0NGZLTmpiT0Z4UlVyb25QYVd0N1dFTXVGOEtHTGx5M0F3UEluY2NFMVZWRDlGSHZ5SldWWWh6WDRUYzZBNU1QcHNBRXB5aWJ4ZXZoZjdFdWFoZGFkYkdQTEJ2SmN2em5mWVJhSGRIY2oyTVBXQkpjbEJaLVBncUhrZXZwVTFHQWZqRFd2emljOExJVl9PRmNkT2xwV2R1N3Vn?oc=5",
+        "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOUlRYLTVsRUk0YkU1d3AxWWRYT2o5LUNHLV92YWh4QXRCSkJCdDRJSUlKVkJvMm42R2NaaHpIaVFsb3B1WlFqYm5ROWx3Zlkxb3c3WS1ZVXQzWHl5N2I5S3VGbXpoXzF2elBwV2lDdFVOcUNNaHk5WGtsc3FIaTFJU2dUa1lxazl4VTBiUmdMdnM4OE5pVUlaUU5WQlBYWWV4cXRfeU5wRWR0UQ?oc=5",
         "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQQnE5eGtxdXZORjVEaVB6cEtkUVNOUHlKZG9uZm1XRnMzQXAteUExZV9SZUMxTlJCUmdMclYzNmZnWWNKQVQ0cVNuV3A5dXVQVWM2emhiR1U5YUlwZnpvRnZiM3J3YWFleENROHhTb19hRGV3a3RYMkF0V2tPTHdmQU5lRVhuNTZieWQyTm9NQWhVbjhPVEtMY0lJRDZ1NGpVSlVOMHdEUWw5Zw?oc=5",
-        "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQSXU0X0FqY3NfUmsyV2EwWGtfdW5RbFQycUE5NEtVX3JhSFQzZ1Y5Zk1weHdqREEtdkJUX2NuR2pWMjU4UXFBWmY1bF9BRGpFYXhZLVpOVkRKZnB4MXVGUXhJcHVPcmtmV3NhSzZTb2xNZGx5WjAzYzZtdHF0QnBuVi1xbWQyRFZ3MmktM0Y3UnEyQlNua09VYm15MGp4NkNaMElQYzdkU005RnM?oc=5",
-        "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPZjlCdHlXVERmNXlKZ3FNbndsOEc3WHNPZURITWdjN05kZHZzaTFFN2tyTlRwQmgxWllQelFkRXg2MU5hSVNvYUNoT1J0aC1iRUE3YkVXZno0SE5OMjBBM1lWUlQ0SGRDUl9yZ0x4enJqQy1jbFI5azZpLW96T3BxbTJsdXZLZmE0ZnRrSmpkdWgzZjJuOUxMQlFSU3RINFFRSTA3ZHE2UC1iME5ZSkdONTExek9QMENPdG94RlJ3VFU?oc=5"
+        "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPM0Zxb0g1dHpubUFPLXc0d0pZZG9VcFNYNFJSbnBfcjMycVBNajB6cklqQmxGLUQzWmxyenp2QlpTQ1k5V01TZDgxanBkamoyN2VZUUVmaEJ1UWV3UmhnVjFWVHVjOXpoeWZPd3U0dHFTbnptNnRJTnBGVDJ1MGU2TGl3Zm5VVVpfZ1FjUFJ0OHB5VW1ZdjdiZ1I5cWVEVEtWMHdHWjZ2SC13WFU?oc=5"
       ],
       "apple_podcast_count": 18,
       "apple_podcast_status": "checked",
@@ -1493,303 +1340,169 @@
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
     },
     {
-      "publisher": "New York Post",
-      "domain": "nypost.com",
+      "publisher": "Britannica",
+      "domain": "britannica.com",
       "trend_topics": [],
       "trend_topic_count": 0,
-      "article_count": 3,
+      "article_count": 8,
       "niches": [
-        "education",
+        "entertainment",
+        "politics"
+      ],
+      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
+      "trend_score": 14,
+      "article_urls": [
+        "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBfQzEwbmF6VG04VEF2ZF81UmFFVjhLeW1sTmVMWnc3T0pPZzVCalZ3cVRMM0plNEdsSzZMV0dXR3RJNUxVdFFLSU0tSU4?oc=5",
+        "https://news.google.com/rss/articles/CBMiX0FVX3lxTE0tN2NVeFZxODVvZ1JRSFI4TFlTd0NDSlpCMEh5Rk1vTFpZQWR0ajBxVG5yMjNrdVpjakpHSk8zQ0VaaDRMazN0eWxfUXM1R1ZURnV1d0VvY2pNdk1zRVE4?oc=5",
+        "https://news.google.com/rss/articles/CBMiXEFVX3lxTE00UUlDcnRWT0VuVEp3cXBRTk0tVkloNmNSbm52UGtaTnhUUzZ3NDdoaGVlLUFrV21UaUhzWHdmaTlZbHVqYkZNVWw5SnNhOTdZRjhxNjQ5bGp6R2Fu?oc=5",
+        "https://news.google.com/rss/articles/CBMiXkFVX3lxTE4tb3JTRjV6ejVwSU10T3ZWRTU2UXNMVHNRaFViQUxQZjZzOVI1ZHhLSGxETENwbUxvVkFfcFZ0dHFoRldlT1kySTVJcmU3VGNXUjZLV1YwOG5FSmdVclE?oc=5",
+        "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBvS25Ya3BTQlp5MUREdW1NdWtMby05TmRLRDh3NGJqTW1vNGRfbkZJUjNtRlZmVTY5RGRQUkNTZmhDTjNZVGJCLXBQRHFmNUFITndJX0h5X3gyRFRyLXc?oc=5",
+        "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9RQWhRd3UyMHBudzMwM2NhZzBZX05wQkhFQ0FrM2hrMkpmaEVBYl9PbWtBOF9wU010djNjMHFsT3QzR1VjVmt6YmtCbURRUDM3bWlfcy1VVk1ibjRpTjlFag?oc=5",
+        "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBNSDF5anAzS04yQ1cxblZERzE0ckkzSm41WGtuX1MtZS00LTMyQ1g3MU5oWXhUSC1LV29xSG00MTVGaVAyazdPQWRxVGpsNVJVREFRT0JZcVplUUNaanVTVzJVeTVVX0E?oc=5",
+        "https://news.google.com/rss/articles/CBMiekFVX3lxTE9MbnBzWXV0cGtmUXBWd1Z2U0pyUjRkcl9CZXM2WC1rMHlxZ2dQMjhuWFFKTVQ5SU11NC1CSlB4a3NJOVItYWxTQVF6N3lXMFlIcHRwdGxJbmFwYlhpdmhRN1RjS25GY3kxelZvMlc3dHlWVWlWbjFtLXdR?oc=5"
+      ],
+      "apple_podcast_count": 7,
+      "apple_podcast_status": "checked",
+      "apple_matches": [
+        {
+          "title": "Pax Britannica: A History of the British Empire",
+          "artist": "Samuel Hume",
+          "url": "https://podcasts.apple.com/us/podcast/pax-britannica-a-history-of-the-british-empire/id1451859986?uo=4",
+          "feed_url": "https://rss.pdrl.fm/41233c/feeds.megaphone.fm/ADL3707263633",
+          "match_score": 1.0
+        },
+        {
+          "title": "Raising Curious Learners",
+          "artist": "Britannica for Parents",
+          "url": "https://podcasts.apple.com/us/podcast/raising-curious-learners/id1526578046?uo=4",
+          "feed_url": "https://rss.art19.com/raising-curious-learners",
+          "match_score": 1.0
+        },
+        {
+          "title": "Britannicast",
+          "artist": "Britannica International School Shanghai",
+          "url": "https://podcasts.apple.com/us/podcast/britannicast/id1826046230?uo=4",
+          "feed_url": "https://anchor.fm/s/107248e2c/podcast/rss",
+          "match_score": 1.0
+        },
+        {
+          "title": "Show What You Know",
+          "artist": "Britannica Books",
+          "url": "https://podcasts.apple.com/us/podcast/show-what-you-know/id1529902024?uo=4",
+          "feed_url": "https://rss.art19.com/show-what-you-know",
+          "match_score": 1.0
+        },
+        {
+          "title": "Pax Britannica | Исторические стримы",
+          "artist": "Pax Britannica",
+          "url": "https://podcasts.apple.com/us/podcast/pax-britannica-%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B5-%D1%81%D1%82%D1%80%D0%B8%D0%BC%D1%8B/id1642132845?uo=4",
+          "feed_url": "http://rss.castbox.fm/everest/a3d7bea0eed5484a9af085b7073c7e96.xml",
+          "match_score": 1.0
+        },
+        {
+          "title": "TEMEL BRITANNICA",
+          "artist": "Murat Sancar",
+          "url": "https://podcasts.apple.com/us/podcast/temel-britannica/id1513602507?uo=4",
+          "feed_url": "https://anchor.fm/s/20038d54/podcast/rss",
+          "match_score": 1.0
+        },
+        {
+          "title": "The Scottish Revolution Interview Series",
+          "artist": "Pax Britannica",
+          "url": "https://podcasts.apple.com/us/podcast/the-scottish-revolution-interview-series/id1669008003?uo=4",
+          "feed_url": "https://anchor.fm/s/da003400/podcast/rss",
+          "match_score": 1.0
+        }
+      ],
+      "homepage_checked": true,
+      "homepage_podcast_signal": true,
+      "homepage_podcast_links": [
+        "https://britannica.com/podcasts"
+      ],
+      "homepage_error": "",
+      "podcast_presence": "PODCAST_SIGNAL_FOUND",
+      "rights_status": "PERMISSION_REQUIRED",
+      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
+      "homepage_url": "https://britannica.com/",
+      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
+    },
+    {
+      "publisher": "Bloomberg.com",
+      "domain": "bloomberg.com",
+      "trend_topics": [],
+      "trend_topic_count": 0,
+      "article_count": 5,
+      "niches": [
+        "finance",
         "real_estate",
-        "sports"
+        "transport"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 12,
+      "trend_score": 14,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMikAFBVV95cUxPT0liNlhhS2JOUFZCaUpWcjRySjA3WDZrdW1UNm81MGI3aDVTTGVybW1PakhVOTBDdmpjMnFTNjl5c1lraHNwaHhwbVR3OTJubGNuZ2NBZEhKelJLXzFESWgzN2M1UGhPQVdXaEwzSlkzbERWc2NNSW1sWWUyTVpYWFMzR1FscUdIWkRtM21rWXk?oc=5",
-        "https://news.google.com/rss/articles/CBMimgFBVV95cUxOczYtbnY3ckhEb3FjYjQ1T3JpNVd0cWM0SF9tY0J2THM3Q05ZbWlRSFVvQlNsTUxKNmJkRDRqbU5hY2dzdi1FNXBqRVFDMWRfaGRNcUlCM25XZnNLMGE4VHgwMzZCZ2MxVlBZQnhxNmpOUHBrM1BVYl92MzNMX2UtWkVJQjNnRDRjb2xqV2tldmcyMlVxeUNIVC1R?oc=5",
-        "https://news.google.com/rss/articles/CBMiowFBVV95cUxPQnBScUxUcDRTOF9zTEwtcE9hNmNBd2VxQ0hmY1BOakRVX3hlRFMzbFFCeWtPMFdtY0tiSUxybUM3NFVlZTJwV3Y0UERoRGs2cHFkMlJfbVRXVl8tQkRjTVlMamhseVN5MXNnZklBS3ZLTklJV3dnTnNQMkk3ZGl5YkJ0WUZpS3lvRlpNQUhqR0libGtsbjlXMnp0MUxsYTVtNjY4?oc=5"
+        "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPdUladmFuc0ZGUkJ0eGRXakxzTkpKdnJrRS1EOGYzTjhkSWZQMmF6YVM0clZBNzFvY2tRVzJqSWc2SEk2Y3ZMNk5jUnFndTJoU2JueXFWLTVzVzVOOTY2ZnQ3dkVVY2RnQkgtS3pjdmhRVnhXZm9JazhDa04tM29GU1pVU3BvNHNWaVg3Y2xpa0JoZi1SMWJqNjhJX1RGcTFFM2tJVE96STFKcFpSdnEzZlctR1FIeUJpOHRBeGNHOGlHOEw4ZG51SFpnNXFRUDUxTENqWXhRRQ?oc=5",
+        "https://news.google.com/rss/articles/CBMirwFBVV95cUxNWVpPT2JkLVA5VUdHZ3ZaejZab0twZUN1Q0FIanFCczBjZm5mYlhrbl9jOUZoZ3BZRFJqUVlGWFc1cGVmS2tIVjRRNVIyUDdoSndRdkFkU2FUeDBRSmpGQm1DSXdlVVZkN2szdzBhaFBoUXZEZDZ3dGxsRzQtMXhvNkFzd011WXNGYzRtQ1ZrbEdESkYxU3BUNHlPNVB0X0FXSVVIbkpWbVNXd3JfT00w?oc=5",
+        "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcEZ6TXJXVFJOOU1lYTM0WEZjNkpYdzctMHR0RThhMmg1akdPUXE2VlhOSU9CMHE2NE1MWnpGZmF1WW5nX1I2QkxQMU41aV9mUjZKV1RyQXJvaFllYjBMVXE1MHBxM1BpZlViYm84cjJPVWRHeDJYWDhSU2U2dnhjREdNeENqX1Rldl9UU1lMWDIzYmFtWWh4cjBiZnhGclNocnNPNG9KR1d3aVZ1YzFNXzA0UQ?oc=5",
+        "https://news.google.com/rss/articles/CBMiswFBVV95cUxOQVRrbDNZSzZoNi1oenJwTG5oTUF4Ymk0aEctYkdaanBzX0tOb2RjNk5ET2Zfc3djRU9ONTZXdldpLWZoZ3kzR3RCQW5uby1xbVlmVXVXWjFTSzZ6YVplUkU2YVV6NVpHTUQxblR3V3l5XzRueXc1bEJLLU9adWlVX3F2LVVRYUJsNkUzMFNiMXBtTy1FakhqRThjd1pWY1JPaVVIdzlHWEFueVhlRTFrSXprcw?oc=5",
+        "https://news.google.com/rss/articles/CBMitAFBVV95cUxQaTlEN0JaLXU3ZnlqMFowc0U4dHNocEF3b1gyTlp1ellHZHdQN2Jhb1M5WElDRGxnVlFkN2pTdEUzVUV0blVJS05zWXFna2lCdHdoUS0tTmZSOHU4UTRHbTljN2twNHlKTURtRGFfRklkZVVES0VWNEtJUkVEZ0NzSHVZaDhLcm1wbmJBTmo0ZzJiY2E2UG4yelROQ2w0NlNsU19NckdXWUplNE5fZl9mQmgyTnI?oc=5"
       ],
-      "apple_podcast_count": 13,
+      "apple_podcast_count": 0,
       "apple_podcast_status": "checked",
-      "apple_matches": [
-        {
-          "title": "NY POSTcast",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/ny-postcast/id1820479072?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/RSV7305673658",
-          "match_score": 1.0
-        },
-        {
-          "title": "Pod Force One",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/pod-force-one/id1818418128?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/RSV3568468229",
-          "match_score": 1.0
-        },
-        {
-          "title": "NYNext",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/nynext/id1771007707?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/nynext",
-          "match_score": 1.0
-        },
-        {
-          "title": "Pinstripe Post with Joel Sherman - (Yankees Podcast)",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/pinstripe-post-with-joel-sherman-yankees-podcast/id1501456485?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/NYPH3296340517",
-          "match_score": 1.0
-        },
-        {
-          "title": "Gang’s All Here - New York Jets Podcast",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/gangs-all-here-new-york-jets-podcast/id1484134393?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/NYPH3585429163",
-          "match_score": 1.0
-        },
-        {
-          "title": "Blue Rush - New York Giants Podcast",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/blue-rush-new-york-giants-podcast/id1484131113?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/NYPH3239590963",
-          "match_score": 1.0
-        },
-        {
-          "title": "NY Got Game: A Knicks Basketball Podcast from New York Post Sports",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/ny-got-game-a-knicks-basketball-podcast-from-new/id1484555736?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/NYPH1507157373",
-          "match_score": 1.0
-        },
-        {
-          "title": "Up In The Blue Seats - New York Rangers Podcast",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/up-in-the-blue-seats-new-york-rangers-podcast/id1488953625?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/NYPH6669958067",
-          "match_score": 1.0
-        },
-        {
-          "title": "Jalen Rose: Renaissance Man",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/jalen-rose-renaissance-man/id1533501851?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/NYPH3574337856",
-          "match_score": 1.0
-        },
-        {
-          "title": "Against the Cage: A New York Post Sports Podcast",
-          "artist": "New York Post",
-          "url": "https://podcasts.apple.com/us/podcast/against-the-cage-a-new-york-post-sports-podcast/id1780722245?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/NYPH1132278158",
-          "match_score": 1.0
-        }
-      ],
-      "homepage_checked": true,
-      "homepage_podcast_signal": true,
-      "homepage_podcast_links": [
-        "https://nypost.com/podcasts/",
-        "https://podcasts.apple.com/us/podcast/ny-postcast/id1820479072",
-        "https://nypost.com/podcasts/up-in-the-blue-seats/",
-        "https://podcasts.apple.com/us/podcast/up-in-the-blue-seats-a-ny-rangers-hockey-podcast/id1488953625",
-        "https://nypost.com/podcasts/the-show/",
-        "https://podcasts.apple.com/us/podcast/the-show-a-ny-post-baseball-podcast-with-joel/id1623601003",
-        "https://nypost.com/podcasts/the-dodgers-post/",
-        "https://podcasts.apple.com/us/podcast/the-dodgers-post/id1876623874",
-        "https://nypost.com/podcasts/blue-rush/",
-        "https://podcasts.apple.com/us/podcast/blue-rush/id1484131113"
-      ],
-      "homepage_error": "",
-      "podcast_presence": "PODCAST_SIGNAL_FOUND",
+      "apple_matches": [],
+      "homepage_checked": false,
+      "homepage_podcast_signal": null,
+      "homepage_podcast_links": [],
+      "homepage_error": "HTTP Error 403: Forbidden",
+      "podcast_presence": "UNKNOWN",
       "rights_status": "PERMISSION_REQUIRED",
       "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://nypost.com/",
+      "homepage_url": "https://bloomberg.com/",
       "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
     },
     {
-      "publisher": "The Boston Globe",
-      "domain": "bostonglobe.com",
+      "publisher": "Legal 500",
+      "domain": "legal500.com",
       "trend_topics": [],
       "trend_topic_count": 0,
-      "article_count": 3,
+      "article_count": 9,
       "niches": [
-        "education",
-        "health",
-        "technology"
+        "real_estate"
       ],
       "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
       "trend_score": 12,
       "article_urls": [
-        "https://news.google.com/rss/articles/CBMiggFBVV95cUxOSjlIUFIycGs0V1lxZ282Z3k5a3h0OXFFaUdHb1VoeC14ZlluTjJPeFpuNml6Y3QzR1dNMHhNOWFGRGJCeUVOcml5TVNJUWFCc1dPWWtqVGFfMEFfc1ZDWjkyWjVtNDc5VTZGdFo5YVdKTDI3X3VrV2FfRmpvX0hvXzNn?oc=5",
-        "https://news.google.com/rss/articles/CBMikgFBVV95cUxOYWRIdzlTRkU5NkNGQkJqSkZ6Q05xTEs4SS1yNzBEcHVTclJzSHA2ZHNKR0M0ZGhVRENzeDBxU0htd1RmdjQwN1NPdnlnMkU0cTZWdFpieU1CLVh6d0laSjczZmZuWXhWOGxfVlBhVTkxZVNUOURoU0dFUGJNMkpHOGxzQlJTV3ZWdmdEVUlKcjl6dw?oc=5",
-        "https://news.google.com/rss/articles/CBMimgFBVV95cUxOV1lxdEs5YWttWHNiZDBLaG1XenNRMW9DNFU1QnRTUGV6M0RfaGZRclhJX3ZZcmowbGt0Y0xDbGlNdkFmZGhJX29mZjg3LTNhVmJtN1dSSENndXVYek02dlRTTF9JWS1mams4dk9yTXRJVnFYZDczb3Zkdjg3SUo0SHRYci0tNWNObGxhbU9kU0pVWmFfcmFhMTRR?oc=5"
+        "https://news.google.com/rss/articles/CBMi-AFBVV95cUxPTXFHOHNOaEZkUFgxVnRDdzJLS0ZzUTc0UFJ3ODlzam0temVCM3VWTDVuVXlQYW15UVFIVG82ZUxQUkk1SlplUzgzVW9JM05pV2xsZ3VZTEt4UHIwbVByQUQtXzRNSW9pc0hFU3huNk5vc0drWW1RQnMzalV3NG52YldhSGRUakgzVzBxUkJma1RLR21RcndMdFBiYjlrMjJ6NTRiZENuU1JOc1VxVkR3ZnoxRGZMV1BtVHBzYWhEU3V4T21YaXp6S0doOUdSQnZ0dTN0Vjd1TnpzM3dhT1FxZEQyU2NMNGVRWjBmWVMzbzM1ODQtLUdjWA?oc=5",
+        "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOUTdZOUQwd2JuNEZ1c0czcFVUUHpxT2JGNldPUFlPZUEzWmI4a2d6YWhEdm9kcE1YZURvSVFVbzhMdFJQVzhmbU5BM3d3Q0QtX0tTWHBxaDgxQ1lQekFxMzNPQUd6T1JfNk8xMDZjclRua2x5VGVzM3RNX21UR201Z1MxNm1paGlwNWJQdVN0ejN6TmdpdGZWbkoxYlVRTjBCRmF4Ni1DR3RvajJDNHowdGtabE1iVmN2N2lmQURhcng1cVBaU0FjZmhkMzgwZnY3aXJRYVNB?oc=5",
+        "https://news.google.com/rss/articles/CBMi3gJBVV95cUxQQXVIYmFCQ1ZJUjViLTJzbHVLN0NZODRKSG5hY0hRaW5DUXFHekJac0pjRDU5YjFleElaVDdSczhIZnJGZkxBekRxakU1MzJhTld2aWk2MEtka1lEOTJ6LVdmLVZSbWN4dlVaYkNrQmFLUXRLZXhTVF92ZjN3UTRxUXlIU2hHOWVkQkRnbWtlS1AxTTJNNV90djFzNWlZQnNhWTkyZS1vTVNHT080emR3ai1ZVExSdGxOWmtTTVljX1U2N0VsWXhyT19nSGRHcldPckgtOUFmVlZmekp6d2RwYWdVdFpnWWgyLXQwOFB4X3FUdDJyemtLOXZJSjRPS0dUblZHWVFVeWt1ZEUxWnBPTmlSM1hnRk1JMVAxWjZMbmhOdkRTbUlRSzk3d0lreUxyUVg4X21ROVZuS084YWhsY3ZFV29odTRyWUx4UlhVXzN1OEw2MDhmaEF1WjNLQQ?oc=5",
+        "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNWkZ2SjR2VV8wZnUwb2RiNGN2YmdMVUNsdU9FV3NBaUNidHdrekpLTE1LX0FFcXV3UFJ2RzE1M1lQQ2dnMU51OFhzRTdNcjdBTU9uenE1YVRHcEFkRlJ2XzZ1MGFKTlRWYzlPYkZHY0NHUjZ2MnBuTU8wY3F0UGpzYjFaUlZmN1hCVFo3YkJod1FyYUZkNFpNc2hZcHROVU5kZ0VoNDdlT3l3d3p3UjFGcVAtODYxTWxOT0Z0RVd5SlJHNERsWVVmeG42Wl96VWtLc0xHVExqQ2VDLXFMeEMybTI3NGhadw?oc=5",
+        "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNX1EtS1gtQm9Kc0tYcjB2Rk9lN3BFa3JNOEg1am9SczdJdG1BNndDWUl4N1BVMkVfelROVXBZTWJCVXl0eGxEM3o1QkdNTjhNX2x4WWIzcEtRUk9ZN3c3dW5ESXR0aEpyd3hXQVdGV3hBSzE4R2xOMG5TNWFfUUV6cXY0ZkE3OWY5bWgtZXhTaWpmdl9IOFE1YmxXZnVmbEdrcXNURmxTbWFnLXd3V3pqMkRZWXNKLUVlWG1CRk1CTDE5ekhsVktrR01FdVlXX3VjV3NRQUx3STk0WE0xcXNwXzN4TmRiYmtnNUM4?oc=5",
+        "https://news.google.com/rss/articles/CBMi8gFBVV95cUxOMlBUclFKeHZBbDhYWkpiTDhUbHE5dmE1bS1DcDZ5c0JCWmhtQnpHUjJmaWRkci1EMmhablljSS1FLURKRXlxUE9aOGt2NHEzZkVWMm0tTTNJZjAxYWNEbnpPcEU5dVpTOThwTldpNnd5VXJMbWd6eFNJM3VydHUxMXQ1eURxM2ZfNXVCaVdrQXBSbmhtdW9XUGd3SjVFa1lJa053SlpoM0RTVk9IWERabGRZQ2JVOWxvQ0ZtMjhiWS1BNmdEWHczay1OSjl6aWY5Y3doMC1MVHIwVXE0R09rNEJtcHpiTWZreTdWQjdJdVVjQQ?oc=5",
+        "https://news.google.com/rss/articles/CBMiogJBVV95cUxPTXJlY0szVEU1Q19pZzZWNWNJZjFwOEZpME56ZW5ST2JjR2taMnlYQ2tIRkxPOHlXcElCZjlkRUE1c1JEN18ySEZoSFcwVDNMc2wyVE9wVms4amdWanhTdlBIZkVPRmFjQ011RV9qNWs1R1RYX2h0REVFMFZKQUlvd2FLRkJHOEhaOXEzc0MzUllOOHZlUVpXa1E5WllkWHVQSUdWNTl0QmZfbHkwSll1XzhGMmtSZVA5ZVhLb1FlLVFmeHVlSmFXeFI1b3pTallqTmZkbHUySGF3VEZhaHhKYjgyTXJlUzZpaHctMjY2UHhEN003cXJyaV9DOERHOEJqSWEtOWVGRlFXOF95Q0l3V0xlbVdDVWJfdlVhLVdzR1VpZw?oc=5",
+        "https://news.google.com/rss/articles/CBMipAFBVV95cUxNUHhWdHBvazNuMmE5M0UydC1ZcTZFRkpZVEpKUkx4emxYRUNlZ1VCUDZ3aU9yRThnMVlxdDhXZFoySk8wNkUzVDFSODBSQ2Fwd3EwdnlWMmd6dlZtcVljWnRtNkdNVWplemgxZUM4R1NZczdndlVWNkUxRGhlVnd2ZVJ3SkVrR2YzRm5PemtteVdYb2RsRjdkUG5qYUJLZUZEemt1Tg?oc=5",
+        "https://news.google.com/rss/articles/CBMivgJBVV95cUxOT0VpZDdkSm0zSlplSDA4aTNXUGJxTUU2TUl6azZJeXRaSzdRMXBTOXNEYi16dmhaMkw3WEFuZVh5dlJraHF3QmlaaTlFcEhfU1o2UElSSllZRW5iUUEzRkNaRXBuWVVEdG5jVjVWM1pPV3ZDbFdTNjRNbDA0ckhtNmtqeUNoam9mSXNkUjVOV2RHdEFQMmNkLXRFU0xtdjJwN2JaaXY0TGJTM241Z0lVQzZ0TkJuMWFicm9MLS1SRlRuNkxtZnRxWU9pMm1XcV9RQzExUUxmbHl1Z3k5dC02OTRjSGppMS1BRENsb2NYZ0xEY3BlU1pIQ0pRaDNwZFVXT3k5Z0xkWkhZWnVxZTZBaVRrakNESTY1ME1tY1pPUFBELVJSQTRnM1kwU0w2RHg4Z1gtZGc2WUxyX2RJbEE?oc=5"
       ],
-      "apple_podcast_count": 9,
+      "apple_podcast_count": 3,
       "apple_podcast_status": "checked",
       "apple_matches": [
         {
-          "title": "The Globe",
-          "artist": "The Boston Globe",
-          "url": "https://podcasts.apple.com/us/podcast/the-globe/id1767012898?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/TPG8950945426",
+          "title": "Legal 500: Brief Encounters",
+          "artist": "The Legal 500",
+          "url": "https://podcasts.apple.com/us/podcast/legal-500-brief-encounters/id1814099514?uo=4",
+          "feed_url": "https://rss.buzzsprout.com/1415164.rss",
           "match_score": 1.0
         },
         {
-          "title": "Spotlight: Snitch City",
-          "artist": "The Boston Globe Spotlight Team",
-          "url": "https://podcasts.apple.com/us/podcast/spotlight-snitch-city/id1789644662?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/TPG7349510722",
+          "title": "Legal 500 Podcast",
+          "artist": "The Legal 500",
+          "url": "https://podcasts.apple.com/us/podcast/legal-500-podcast/id1513154770?uo=4",
+          "feed_url": "https://rss.buzzsprout.com/1010737.rss",
           "match_score": 1.0
         },
         {
-          "title": "The Harvard Plan",
-          "artist": "The Boston Globe",
-          "url": "https://podcasts.apple.com/us/podcast/the-harvard-plan/id1847695319?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/TPG8832122188",
-          "match_score": 1.0
-        },
-        {
-          "title": "Murder in Boston Podcast",
-          "artist": "HBO and The Boston Globe",
-          "url": "https://podcasts.apple.com/us/podcast/murder-in-boston-podcast/id1718579735?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/WMHY8466258550",
-          "match_score": 1.0
-        },
-        {
-          "title": "Say More",
-          "artist": "The Boston Globe",
-          "url": "https://podcasts.apple.com/us/podcast/say-more/id1691154959?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/TPG4149271018",
-          "match_score": 1.0
-        },
-        {
-          "title": "Love Letters",
-          "artist": "The Boston Globe",
-          "url": "https://podcasts.apple.com/us/podcast/love-letters/id1354140820?uo=4",
-          "feed_url": "https://rss.introcast.io/1354140820/feeds.megaphone.fm/TPG3393929278",
-          "match_score": 1.0
-        },
-        {
-          "title": "Mr 80 Percent",
-          "artist": "The Boston Globe",
-          "url": "https://podcasts.apple.com/us/podcast/mr-80-percent/id1529316279?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/TPG9134337434",
-          "match_score": 1.0
-        },
-        {
-          "title": "Rhode Island Report",
-          "artist": "The Boston Globe",
-          "url": "https://podcasts.apple.com/us/podcast/rhode-island-report/id1568348528?uo=4",
-          "feed_url": "https://rss.art19.com/rhode-island-report",
-          "match_score": 1.0
-        },
-        {
-          "title": "Gladiator: Aaron Hernandez and Football Inc.",
-          "artist": "The Boston Globe | Audible Original",
-          "url": "https://podcasts.apple.com/us/podcast/gladiator-aaron-hernandez-and-football-inc/id1437935588?uo=4",
-          "feed_url": "https://rss.art19.com/gladiator-aaron-hernandez-and-football-inc",
-          "match_score": 1.0
-        }
-      ],
-      "homepage_checked": true,
-      "homepage_podcast_signal": true,
-      "homepage_podcast_links": [
-        "https://www.bostonglobe.com/opinion/podcasts/say-more/?p1=BGMenu_Sections",
-        "https://bostonglobe.com/metro/new-england/rhode-island/podcast/?p1=BGMenu_Sections",
-        "https://bostonglobe.com/2026/12/16/opinion/parents-financials-millennials-say-more-podcast/"
-      ],
-      "homepage_error": "",
-      "podcast_presence": "PODCAST_SIGNAL_FOUND",
-      "rights_status": "PERMISSION_REQUIRED",
-      "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://bostonglobe.com/",
-      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
-    },
-    {
-      "publisher": "TMZ",
-      "domain": "tmz.com",
-      "trend_topics": [
-        "kathryn newton"
-      ],
-      "trend_topic_count": 1,
-      "article_count": 2,
-      "niches": [],
-      "us_origin_status": "US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED",
-      "trend_score": 12,
-      "article_urls": [
-        "https://news.google.com/rss/articles/CBMie0FVX3lxTE1xb3pHcUk5TThaNGpWQVdjTTdDTXZwTFd5TDdtV1B1TzNLY0NGWk9aTU9RZFNXXzg1VjVzQV9ieTk3emVTdVJFOF82blZac3lVX0ZyQWROdTF0ZG5jZjJLLXV4WVVBX2pjRzdHaXhOZ0NNVXExWEtQN3ltdw?oc=5",
-        "https://www.tmz.com/2026/12/20/kathryn-newton-sexy-pictures/"
-      ],
-      "apple_podcast_count": 20,
-      "apple_podcast_status": "checked",
-      "apple_matches": [
-        {
-          "title": "The TMZ Podcast",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/the-tmz-podcast/id1587241387?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM2059868704",
-          "match_score": 1.0
-        },
-        {
-          "title": "TMZ Live",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/tmz-live/id1702886407?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM8246091795",
-          "match_score": 1.0
-        },
-        {
-          "title": "TMZ Minute",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/tmz-minute/id1744389219?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM5344109408",
-          "match_score": 1.0
-        },
-        {
-          "title": "2 Angry Men",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/2-angry-men/id1728521271?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM7578927661",
-          "match_score": 1.0
-        },
-        {
-          "title": "TMZ Presents: The Documentaries",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/tmz-presents-the-documentaries/id1712873427?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM2965368281",
-          "match_score": 1.0
-        },
-        {
-          "title": "Harvey's Take",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/harveys-take/id1896941412?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM5738376815",
-          "match_score": 1.0
-        },
-        {
-          "title": "Behind the Bar",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/behind-the-bar/id1755455928?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM5910554689",
-          "match_score": 1.0
-        },
-        {
-          "title": "TMZ Podcast",
-          "artist": "TwoMindz",
-          "url": "https://podcasts.apple.com/us/podcast/tmz-podcast/id1523828897?uo=4",
-          "feed_url": "https://www.spreaker.com/show/4508285/episodes/feed",
-          "match_score": 1.0
-        },
-        {
-          "title": "Splits",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/splits/id1896864757?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM9562164226",
-          "match_score": 1.0
-        },
-        {
-          "title": "Last Days",
-          "artist": "TMZ",
-          "url": "https://podcasts.apple.com/us/podcast/last-days/id1671870233?uo=4",
-          "feed_url": "https://feeds.megaphone.fm/FOXM9051784054",
+          "title": "Legal 500: Brief Encounters",
+          "artist": "The Legal 500",
+          "url": "https://podcasts.apple.com/us/podcast/legal-500-brief-encounters/id1537093632?uo=4",
+          "feed_url": "https://rss.buzzsprout.com/1415164.rss",
           "match_score": 1.0
         }
       ],
@@ -1797,11 +1510,11 @@
       "homepage_podcast_signal": false,
       "homepage_podcast_links": [],
       "homepage_error": "",
-      "podcast_presence": "ESTABLISHED",
+      "podcast_presence": "MODERATE",
       "rights_status": "PERMISSION_REQUIRED",
       "next_action": "GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING",
-      "homepage_url": "https://tmz.com/",
-      "discovery_type": "CURRENT_GOOGLE_TRENDS_COVERAGE"
+      "homepage_url": "https://legal500.com/",
+      "discovery_type": "RECENT_US_NICHE_NEWS_COVERAGE"
     }
   ],
   "publishing_enabled": false,
