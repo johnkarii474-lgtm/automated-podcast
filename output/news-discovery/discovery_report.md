@@ -1,19 +1,31 @@
 # US News Discovery Agent
 
-Generated: 2026-12-24T10:01:00.981464+00:00
+Generated: 2026-12-25T10:04:56.495905+00:00
 
 Daily US-market trend scan and low-podcast-presence review.
 LOW means no more than two likely Apple Podcasts matches and no podcast signal found on the publisher homepage. This is an indicator, not proof of zero presence on Spotify or other platforms.
 
-Trends checked: 10 | Google News top stories checked: 537
+Trends checked: 10 | Google News top stories checked: 499
 Publishers reviewed: 20
-Current trend-linked publishers: 15
-Recent local-news watchlist only: 15
+Current trend-linked publishers: 16
+Recent local-news watchlist only: 14
 
 Candidates marked RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY were active in the last seven days but were not directly linked to a Google Trends topic. They are not labelled trending.
 
-## 1. TechPana (techpana.com)
-- Trend score: 25; trending topics: 0; stories: 19
+## 1. NewsBreak: Local News & Alerts (newsbreak.com)
+- Trend score: 25; trending topics: 1; stories: 6
+- Topics: bel powley
+- Niches: real_estate, sports, transport
+- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
+- Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
+- Podcast presence: LOW; Apple matches: 0
+- Publisher homepage podcast signal: False
+- Permission status: PERMISSION_REQUIRED
+- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
+- Website: https://newsbreak.com/
+
+## 2. TechPana (techpana.com)
+- Trend score: 22; trending topics: 0; stories: 16
 - Topics: US top stories
 - Niches: science, technology
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
@@ -25,10 +37,10 @@ Candidates marked RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY were active in the last se
 - Website: https://techpana.com/
 - Existing show: TechPana — https://podcasts.apple.com/us/podcast/techpana/id1886403241?uo=4
 
-## 2. U.S. News & World Report (usnews.com)
-- Trend score: 25; trending topics: 0; stories: 13
+## 3. U.S. News & World Report (usnews.com)
+- Trend score: 20; trending topics: 0; stories: 11
 - Topics: US top stories
-- Niches: education, finance, politics, sports
+- Niches: education, finance, sports
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
 - Podcast presence: LOW; Apple matches: 2
@@ -39,34 +51,46 @@ Candidates marked RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY were active in the last se
 - Existing show: U.S. News Best Leaders — https://podcasts.apple.com/us/podcast/u-s-news-best-leaders/id1896757823?uo=4
 - Existing show: Wealth of Knowledge — https://podcasts.apple.com/us/podcast/wealth-of-knowledge/id1443879969?uo=4
 
-## 3. NewsBreak: Local News & Alerts (newsbreak.com)
-- Trend score: 21; trending topics: 0; stories: 6
-- Topics: US top stories
-- Niches: climate, entertainment, real_estate, sports, transport
+## 4. Volcano Discovery (volcanodiscovery.com)
+- Trend score: 13; trending topics: 1; stories: 3
+- Topics: terremoto
+- Niches: general
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
+- Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
 - Podcast presence: LOW; Apple matches: 0
 - Publisher homepage podcast signal: False
 - Permission status: PERMISSION_REQUIRED
 - Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://newsbreak.com/
+- Website: https://volcanodiscovery.com/
 
-## 4. Avi-Go (avi-go.com)
-- Trend score: 15; trending topics: 1; stories: 2
-- Topics: blade
-- Niches: transport
+## 5. Sydney Kings (sydneykings.com)
+- Trend score: 11; trending topics: 1; stories: 1
+- Topics: sydney kings
+- Niches: general
+- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
+- Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
+- Podcast presence: LOW; Apple matches: 0
+- Publisher homepage podcast signal: False
+- Permission status: PERMISSION_REQUIRED
+- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
+- Website: https://sydneykings.com/
+
+## 6. TVLine (tvline.com)
+- Trend score: 11; trending topics: 1; stories: 1
+- Topics: nick frost
+- Niches: general
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
 - Podcast presence: LOW; Apple matches: 1
 - Publisher homepage podcast signal: False
 - Permission status: PERMISSION_REQUIRED
 - Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://avi-go.com/
-- Existing show: Lets call it quits : go over one more time — https://podcasts.apple.com/us/podcast/lets-call-it-quits-go-over-one-more-time/id1530225721?uo=4
+- Website: https://tvline.com/
+- Existing show: The TVLine Podcast — https://podcasts.apple.com/us/podcast/the-tvline-podcast/id1246951765?uo=4
 
-## 5. Indiatimes (indiatimes.com)
+## 7. Comic Book Resources (cbr.com)
 - Trend score: 11; trending topics: 1; stories: 1
-- Topics: twilight
+- Topics: star wars
 - Niches: general
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
@@ -74,107 +98,27 @@ Candidates marked RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY were active in the last se
 - Publisher homepage podcast signal: False
 - Permission status: PERMISSION_REQUIRED
 - Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://indiatimes.com/
+- Website: https://cbr.com/
 
-## 6. KTNV Las Vegas (ktnv.com)
-- Trend score: 11; trending topics: 1; stories: 1
-- Topics: power outage near me
-- Niches: general
-- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
-- Podcast presence: LOW; Apple matches: 0
-- Publisher homepage podcast signal: False
-- Permission status: PERMISSION_REQUIRED
-- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://ktnv.com/
-
-## 7. Yahoo Finance (finance.yahoo.com)
-- Trend score: 28; trending topics: 1; stories: 9
-- Topics: am
-- Niches: business, finance, transport
-- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
-- Podcast presence: ESTABLISHED; Apple matches: 32
-- Publisher homepage podcast signal: False
-- Permission status: PERMISSION_REQUIRED
-- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://finance.yahoo.com/
-- Existing show: Morning Brief — https://podcasts.apple.com/us/podcast/morning-brief/id1749117993?uo=4
-- Existing show: Stocks in Translation — https://podcasts.apple.com/us/podcast/stocks-in-translation/id1749117130?uo=4
-- Existing show: Mind Your Money — https://podcasts.apple.com/us/podcast/mind-your-money/id1749118843?uo=4
-
-## 8. Bloomberg.com (bloomberg.com)
-- Trend score: 25; trending topics: 0; stories: 7
-- Topics: US top stories
-- Niches: business, climate, education, finance, real_estate, technology
-- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
-- Podcast presence: UNKNOWN; Apple matches: 0
-- Publisher homepage podcast signal: None
-- Permission status: PERMISSION_REQUIRED
-- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://bloomberg.com/
-
-## 9. KLAS 8 News Now (8newsnow.com)
+## 8. NBC Sports (nbcsports.com)
 - Trend score: 22; trending topics: 2; stories: 2
-- Topics: las vegas weather, power outage near me
+- Topics: coach, colston loveland
 - Niches: general
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
-- Podcast presence: UNKNOWN; Apple matches: 0
-- Publisher homepage podcast signal: None
-- Permission status: PERMISSION_REQUIRED
-- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://8newsnow.com/
-
-## 10. WSJ (wsj.com)
-- Trend score: 17; trending topics: 0; stories: 5
-- Topics: US top stories
-- Niches: business, finance, real_estate, technology
-- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
-- Podcast presence: UNKNOWN; Apple matches: 24
-- Publisher homepage podcast signal: None
-- Permission status: PERMISSION_REQUIRED
-- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://wsj.com/
-- Existing show: WSJ What’s News — https://podcasts.apple.com/us/podcast/wsj-whats-news/id152016440?uo=4
-- Existing show: WSJ Tech News Briefing — https://podcasts.apple.com/us/podcast/wsj-tech-news-briefing/id74844126?uo=4
-- Existing show: WSJ Opinion: Potomac Watch — https://podcasts.apple.com/us/podcast/wsj-opinion-potomac-watch/id971901464?uo=4
-
-## 11. Audacy (audacy.com)
-- Trend score: 17; trending topics: 0; stories: 5
-- Topics: US top stories
-- Niches: business, entertainment, politics, transport
-- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
-- Podcast presence: ESTABLISHED; Apple matches: 50
-- Publisher homepage podcast signal: False
-- Permission status: PERMISSION_REQUIRED
-- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://audacy.com/
-- Existing show: The Sunshine Place — https://podcasts.apple.com/us/podcast/the-sunshine-place/id1636534576?uo=4
-- Existing show: Family Lore — https://podcasts.apple.com/us/podcast/family-lore/id1507276251?uo=4
-- Existing show: Gone South — https://podcasts.apple.com/us/podcast/gone-south/id1592823205?uo=4
-
-## 12. The Motley Fool (fool.com)
-- Trend score: 17; trending topics: 0; stories: 5
-- Topics: US top stories
-- Niches: business, finance, science, technology
-- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
-- Podcast presence: PODCAST_SIGNAL_FOUND; Apple matches: 2
+- Podcast presence: PODCAST_SIGNAL_FOUND; Apple matches: 41
 - Publisher homepage podcast signal: True
 - Permission status: PERMISSION_REQUIRED
 - Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://fool.com/
-- Existing show: Motley Fool Hidden Gems Investing — https://podcasts.apple.com/us/podcast/motley-fool-hidden-gems-investing/id306106212?uo=4
-- Existing show: Rule Breaker Investing — https://podcasts.apple.com/us/podcast/rule-breaker-investing/id1017325738?uo=4
+- Website: https://nbcsports.com/
+- Existing show: Fanta in 60 — https://podcasts.apple.com/us/podcast/fanta-in-60/id6807387651?uo=4
+- Existing show: MLB According to CC — https://podcasts.apple.com/us/podcast/mlb-according-to-cc/id1893728578?uo=4
+- Existing show: Football Night in America — https://podcasts.apple.com/us/podcast/football-night-in-america/id1739128896?uo=4
 
-## 13. Hindustan Times (hindustantimes.com)
-- Trend score: 15; trending topics: 0; stories: 9
+## 9. Hindustan Times (hindustantimes.com)
+- Trend score: 21; trending topics: 0; stories: 12
 - Topics: US top stories
-- Niches: lifestyle, sports
+- Niches: entertainment, lifestyle, sports
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
 - Podcast presence: PODCAST_SIGNAL_FOUND; Apple matches: 37
@@ -186,10 +130,37 @@ Candidates marked RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY were active in the last se
 - Existing show: 1947: Road to Indian Independence — https://podcasts.apple.com/us/podcast/1947-road-to-indian-independence/id1638940666?uo=4
 - Existing show: HT Daily News Wrap — https://podcasts.apple.com/us/podcast/ht-daily-news-wrap/id1504054845?uo=4
 
-## 14. Britannica (britannica.com)
-- Trend score: 14; trending topics: 0; stories: 5
+## 10. WSJ (wsj.com)
+- Trend score: 19; trending topics: 0; stories: 7
 - Topics: US top stories
-- Niches: business, politics, science
+- Niches: business, finance, health, real_estate
+- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
+- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
+- Podcast presence: UNKNOWN; Apple matches: 24
+- Publisher homepage podcast signal: None
+- Permission status: PERMISSION_REQUIRED
+- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
+- Website: https://wsj.com/
+- Existing show: WSJ What’s News — https://podcasts.apple.com/us/podcast/wsj-whats-news/id152016440?uo=4
+- Existing show: WSJ Tech News Briefing — https://podcasts.apple.com/us/podcast/wsj-tech-news-briefing/id74844126?uo=4
+- Existing show: WSJ Opinion: Potomac Watch — https://podcasts.apple.com/us/podcast/wsj-opinion-potomac-watch/id971901464?uo=4
+
+## 11. EnergyNow.com (energynow.com)
+- Trend score: 17; trending topics: 0; stories: 11
+- Topics: US top stories
+- Niches: climate, finance
+- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
+- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
+- Podcast presence: UNKNOWN; Apple matches: 0
+- Publisher homepage podcast signal: None
+- Permission status: PERMISSION_REQUIRED
+- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
+- Website: https://energynow.com/
+
+## 12. Britannica (britannica.com)
+- Trend score: 17; trending topics: 0; stories: 8
+- Topics: US top stories
+- Niches: business, education, science
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
 - Podcast presence: PODCAST_SIGNAL_FOUND; Apple matches: 7
@@ -201,20 +172,80 @@ Candidates marked RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY were active in the last se
 - Existing show: Show What You Know — https://podcasts.apple.com/us/podcast/show-what-you-know/id1529902024?uo=4
 - Existing show: Raising Curious Learners — https://podcasts.apple.com/us/podcast/raising-curious-learners/id1526578046?uo=4
 
-## 15. EnergyNow.com (energynow.com)
-- Trend score: 13; trending topics: 0; stories: 10
+## 13. Bloomberg.com (bloomberg.com)
+- Trend score: 17; trending topics: 0; stories: 5
 - Topics: US top stories
-- Niches: climate
+- Niches: business, climate, education, technology
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
 - Podcast presence: UNKNOWN; Apple matches: 0
 - Publisher homepage podcast signal: None
 - Permission status: PERMISSION_REQUIRED
 - Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://energynow.com/
+- Website: https://bloomberg.com/
 
-## 16. The Economic Times (m.economictimes.com)
-- Trend score: 13; trending topics: 0; stories: 4
+## 14. Yahoo Finance (finance.yahoo.com)
+- Trend score: 16; trending topics: 0; stories: 7
+- Topics: US top stories
+- Niches: business, finance, transport
+- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
+- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
+- Podcast presence: ESTABLISHED; Apple matches: 32
+- Publisher homepage podcast signal: False
+- Permission status: PERMISSION_REQUIRED
+- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
+- Website: https://finance.yahoo.com/
+- Existing show: Morning Brief — https://podcasts.apple.com/us/podcast/morning-brief/id1749117993?uo=4
+- Existing show: Stocks in Translation — https://podcasts.apple.com/us/podcast/stocks-in-translation/id1749117130?uo=4
+- Existing show: In The Loop — https://podcasts.apple.com/us/podcast/in-the-loop/id6814606495?uo=4
+
+## 15. New York Post (nypost.com)
+- Trend score: 16; trending topics: 0; stories: 4
+- Topics: US top stories
+- Niches: business, education, sports, transport
+- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
+- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
+- Podcast presence: PODCAST_SIGNAL_FOUND; Apple matches: 13
+- Publisher homepage podcast signal: True
+- Permission status: PERMISSION_REQUIRED
+- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
+- Website: https://nypost.com/
+- Existing show: NY POSTcast — https://podcasts.apple.com/us/podcast/ny-postcast/id1820479072?uo=4
+- Existing show: Pod Force One — https://podcasts.apple.com/us/podcast/pod-force-one/id1818418128?uo=4
+- Existing show: NYNext — https://podcasts.apple.com/us/podcast/nynext/id1771007707?uo=4
+
+## 16. CNN (cnn.com)
+- Trend score: 16; trending topics: 1; stories: 3
+- Topics: meta glasses
+- Niches: entertainment
+- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
+- Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
+- Podcast presence: ESTABLISHED; Apple matches: 50
+- Publisher homepage podcast signal: False
+- Permission status: PERMISSION_REQUIRED
+- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
+- Website: https://cnn.com/
+- Existing show: The Source with Kaitlan Collins — https://podcasts.apple.com/us/podcast/the-source-with-kaitlan-collins/id1696974077?uo=4
+- Existing show: Anderson Cooper 360 — https://podcasts.apple.com/us/podcast/anderson-cooper-360/id425179503?uo=4
+- Existing show: The Lead with Jake Tapper — https://podcasts.apple.com/us/podcast/the-lead-with-jake-tapper/id1034974185?uo=4
+
+## 17. Chicago Tribune (chicagotribune.com)
+- Trend score: 15; trending topics: 1; stories: 2
+- Topics: colston loveland
+- Niches: sports
+- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
+- Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
+- Podcast presence: MODERATE; Apple matches: 4
+- Publisher homepage podcast signal: False
+- Permission status: PERMISSION_REQUIRED
+- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
+- Website: https://chicagotribune.com/
+- Existing show: From the Midway — https://podcasts.apple.com/us/podcast/from-the-midway/id1436876645?uo=4
+- Existing show: 16 Shots — https://podcasts.apple.com/us/podcast/16-shots/id1434130672?uo=4
+- Existing show: Chewing — https://podcasts.apple.com/us/podcast/chewing/id1045316879?uo=4
+
+## 18. The Economic Times (m.economictimes.com)
+- Trend score: 14; trending topics: 0; stories: 5
 - Topics: US top stories
 - Niches: business, technology, transport
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
@@ -228,65 +259,32 @@ Candidates marked RECENT_US_LOCAL_NEWS_WATCHLIST_ONLY were active in the last se
 - Existing show: The Morning Brief — https://podcasts.apple.com/us/podcast/the-morning-brief/id1568661777?uo=4
 - Existing show: THE QUEST — https://podcasts.apple.com/us/podcast/the-quest/id1788763652?uo=4
 
-## 17. CNN (cnn.com)
+## 19. Business Insider (businessinsider.com)
 - Trend score: 13; trending topics: 0; stories: 4
 - Topics: US top stories
-- Niches: entertainment, finance, health
+- Niches: entertainment, technology, transport
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
-- Podcast presence: ESTABLISHED; Apple matches: 50
+- Podcast presence: ESTABLISHED; Apple matches: 43
 - Publisher homepage podcast signal: False
 - Permission status: PERMISSION_REQUIRED
 - Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://cnn.com/
-- Existing show: The Source with Kaitlan Collins — https://podcasts.apple.com/us/podcast/the-source-with-kaitlan-collins/id1696974077?uo=4
-- Existing show: Anderson Cooper 360 — https://podcasts.apple.com/us/podcast/anderson-cooper-360/id425179503?uo=4
-- Existing show: The Lead with Jake Tapper — https://podcasts.apple.com/us/podcast/the-lead-with-jake-tapper/id1034974185?uo=4
+- Website: https://businessinsider.com/
+- Existing show: BIQ — https://podcasts.apple.com/us/podcast/biq/id1206047819?uo=4
+- Existing show: Business Insider: Round Table Podcast — https://podcasts.apple.com/us/podcast/business-insider-round-table-podcast/id1862928567?uo=4
+- Existing show: Brought to you by... — https://podcasts.apple.com/us/podcast/brought-to-you-by/id1413374332?uo=4
 
-## 18. The Times (thetimes.com)
-- Trend score: 12; trending topics: 0; stories: 3
-- Topics: US top stories
-- Niches: entertainment, science, transport
-- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
-- Podcast presence: PODCAST_SIGNAL_FOUND; Apple matches: 48
-- Publisher homepage podcast signal: True
-- Permission status: PERMISSION_REQUIRED
-- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://thetimes.com/
-- Existing show: The Story — https://podcasts.apple.com/us/podcast/the-story/id1501716010?uo=4
-- Existing show: The Royals — https://podcasts.apple.com/us/podcast/the-royals/id1745117658?uo=4
-- Existing show: The Daily — https://podcasts.apple.com/us/podcast/the-daily/id1200361736?uo=4
-
-## 19. CalMatters (calmatters.org)
-- Trend score: 12; trending topics: 0; stories: 3
-- Topics: US top stories
-- Niches: climate, politics, real_estate
-- US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
-- Discovery basis: RECENT_US_NICHE_NEWS_COVERAGE
-- Podcast presence: MODERATE; Apple matches: 4
-- Publisher homepage podcast signal: False
-- Permission status: PERMISSION_REQUIRED
-- Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://calmatters.org/
-- Existing show: CalMatters — https://podcasts.apple.com/us/podcast/calmatters/id1504176792?uo=4
-- Existing show: California State Of Mind — https://podcasts.apple.com/us/podcast/california-state-of-mind/id1535553108?uo=4
-- Existing show: Gimme My Props — https://podcasts.apple.com/us/podcast/gimme-my-props/id1169153051?uo=4
-
-## 20. Daily Mail (dailymail.com)
+## 20. Gloucester Daily Times (gloucestertimes.com)
 - Trend score: 12; trending topics: 1; stories: 2
-- Topics: jennifer aniston
+- Topics: history
 - Niches: general
 - US origin: US_MARKET_COVERAGE_ONLY_HEADQUARTERS_UNVERIFIED
 - Discovery basis: CURRENT_GOOGLE_TRENDS_COVERAGE
-- Podcast presence: ESTABLISHED; Apple matches: 34
-- Publisher homepage podcast signal: False
+- Podcast presence: PODCAST_SIGNAL_FOUND; Apple matches: 0
+- Publisher homepage podcast signal: True
 - Permission status: PERMISSION_REQUIRED
 - Next action: GET_WRITTEN_REPUBLICATION_PERMISSION_BEFORE_DOWNLOADING_OR_UPLOADING
-- Website: https://dailymail.com/
-- Existing show: Queens, Kings, and Dastardly Things — https://podcasts.apple.com/us/podcast/queens-kings-and-dastardly-things/id1714259572?uo=4
-- Existing show: Palace Confidential — https://podcasts.apple.com/us/podcast/palace-confidential/id1827481994?uo=4
-- Existing show: Daily Mail — https://podcasts.apple.com/us/podcast/daily-mail/id990368555?uo=4
+- Website: https://gloucestertimes.com/
 
 ## Publishing gate
 The discovery agent cannot publish. A publisher must be explicitly approved in publisher_permissions.json with authorized=true and allow_audio_republication=true. A separate source configuration with an Acast show URL and official source/feed URL is also required.
