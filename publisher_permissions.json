@@ -451,7 +451,7 @@
       "enabled": true,
       "show_requested_by_user": true,
       "upload_approved_by_user": true,
-      "onboarding_status": "SHOW_CREATED_WAITING_FOR_OFFICIAL_FEED",
+      "onboarding_status": "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE",
       "official_feed_url": "https://feeds.megaphone.fm/VMP5705694065",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b270962baf5fbc0563f0acc",
       "acast_title": "Vox",
@@ -493,7 +493,7 @@
       "acast_title": "People",
       "acast_summary": "Authorized audio editions of reporting and coverage from People.",
       "discovery_type": "USER_REQUESTED_SHOW_ROSTER",
-      "last_show_attempt_at": "2026-12-27T20:55:51.907339+00:00"
+      "last_show_attempt_at": "2026-12-28T00:35:32.914626+00:00"
     },
     {
       "publisher": "The Verge",
