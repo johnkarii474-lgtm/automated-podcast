@@ -11,9 +11,12 @@ from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 from yt_dlp import YoutubeDL
+from acast_auth import ensure_acast_authenticated
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output" / "acast"
+SESSION_STORAGE = ROOT / "output" / "acast" / "storage_state.json"
+ROTATED_SESSION_STORAGE = ROOT / "output" / "acast" / "rotated_storage_state.json"
 HISTORY = Path(os.getenv("ACAST_HISTORY_PATH", str(ROOT / "acast_video_history.json")))
 ABC_NEWS_VIDEOS_PAGE = "https://abcnews.com/Video"
 ABC_NEWS_VIDEO_FEED = "https://abcnews.go.com/video/itemfeed?id={video_id}"
@@ -1320,14 +1323,11 @@ def publish_now_and_verify(page, show_url, title, metadata):
     print(f"Acast confirmed live publication: {row_text}")
 
 
-def _assert_authenticated_acast_dashboard(page):
+def _assert_authenticated_acast_dashboard(page, destination_url=None):
     current_host = (urlparse(page.url or "").hostname or "").lower()
     if current_host == "login.acast.com":
-        raise RuntimeError(
-            "ACAST_SESSION_EXPIRED: Acast redirected this publishing session to its login page. "
-            "Refresh ACAST_STORAGE_STATE with a normal browser sign-in, then rerun. "
-            "No episode was created or uploaded."
-        )
+        ensure_acast_authenticated(page, destination_url)
+        current_host = (urlparse(page.url or "").hostname or "").lower()
     if current_host != "open.acast.com":
         raise RuntimeError(
             "ACAST_DASHBOARD_UNAVAILABLE: expected the authenticated Acast dashboard, "
@@ -1353,23 +1353,34 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
     state_path = OUT / "storage_state.json"
     if state:
         state_path.write_text(state, encoding="utf-8")
+    elif SESSION_STORAGE.is_file():
+        # The central 12-hour cron runner restores the session to this local
+        # file. Do not push the full cookie JSON through GITHUB_ENV.
+        state_path.write_text(SESSION_STORAGE.read_text(encoding="utf-8"), encoding="utf-8")
+    has_storage_state = state_path.is_file()
+    if not has_storage_state and not (email and password):
+        raise RuntimeError(
+            "No usable Acast session or account credentials were supplied to this publisher."
+        )
     browser = None
     context = None
     page = None
     diagnostics_written = False
+    authenticated_dashboard_seen = False
     stage = "launch browser"
     title = str(metadata.get("title", "")).strip()
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
-            context_args = {"storage_state": str(state_path)} if state else {}
+            context_args = {"storage_state": str(state_path)} if has_storage_state else {}
             context = browser.new_context(**context_args)
             page = context.new_page()
             try:
                 if existing_episode_url:
                     stage = "open existing Acast episode"
                     page.goto(existing_episode_url, wait_until="domcontentloaded", timeout=60000)
-                    _assert_authenticated_acast_dashboard(page)
+                    _assert_authenticated_acast_dashboard(page, existing_episode_url)
+                    authenticated_dashboard_seen = True
                     # Acast's CMS is a client-rendered SPA; wait for the episode record,
                     # not merely the outer application shell.
                     try:
@@ -1398,7 +1409,8 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                 else:
                     stage = "open Acast show page"
                     page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
-                    _assert_authenticated_acast_dashboard(page)
+                    _assert_authenticated_acast_dashboard(page, show_url)
+                    authenticated_dashboard_seen = True
                     page.wait_for_timeout(2500)
 
                     # A previous attempt may have saved the episode but failed during
@@ -1441,6 +1453,8 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                         )
                         if existing_url:
                             page.goto(existing_url, wait_until="domcontentloaded", timeout=60000)
+                            _assert_authenticated_acast_dashboard(page, existing_url)
+                            authenticated_dashboard_seen = True
                         else:
                             before_pages = len(context.pages)
                             matching_row.click()
@@ -1457,6 +1471,10 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                             page = context.pages[-1]
 
                 stage = "verify existing episode or new episode form"
+                _assert_authenticated_acast_dashboard(
+                    page, existing_episode_url or show_url
+                )
+                authenticated_dashboard_seen = True
                 page.wait_for_timeout(2500)
                 body_text = page.locator("body").inner_text()
                 if existing_episode_url and title not in body_text:
@@ -1549,22 +1567,18 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                 raise
 
     finally:
-        # Persist refreshed cookies only when the browser reached the authenticated
-        # Acast dashboard. Never save a login page, CAPTCHA, or verification challenge.
-        if context is not None and page is not None:
+        # Persist refreshed cookies only after the publishing flow has passed
+        # the authenticated-dashboard guard. Use one shared path so CBS/Fox/FRONTLINE
+        # cannot hide the rotated state inside their publisher-specific output folders.
+        if context is not None and page is not None and authenticated_dashboard_seen:
             try:
                 parsed_page = urlparse(page.url or "")
-                visible = page.locator("body").inner_text(timeout=3000)
-                login_or_challenge = bool(re.search(
-                    r"captcha|not a robot|verify you are human|unusual traffic|log in|sign in|two.factor",
-                    visible, re.I
-                ))
-                if parsed_page.hostname == "open.acast.com" and not login_or_challenge:
-                    rotated = OUT / "rotated_storage_state.json"
-                    context.storage_state(path=str(rotated))
+                if parsed_page.hostname == "open.acast.com":
+                    ROTATED_SESSION_STORAGE.parent.mkdir(parents=True, exist_ok=True)
+                    context.storage_state(path=str(ROTATED_SESSION_STORAGE))
                     print("ACAST_SESSION_ROTATED: authenticated browser state captured for encrypted persistence.")
                 else:
-                    print("ACAST_SESSION_NOT_ROTATED: browser was not on a verified authenticated Acast dashboard.")
+                    print("ACAST_SESSION_NOT_ROTATED: browser left the authenticated Acast dashboard.")
             except Exception as session_error:
                 print("ACAST_SESSION_NOT_ROTATED: could not safely capture authenticated browser state:", type(session_error).__name__)
         if browser is not None:
