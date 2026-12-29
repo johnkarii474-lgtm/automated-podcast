@@ -67,6 +67,13 @@ jobs:
           path: output/cbs-acast/
           retention-days: 2
 
+      - name: Restore the newest encrypted Acast browser session
+        if: ${{ steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cbs-final]'))) }}
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+        run: python acast_session_store.py restore
+
       - name: Publish MP3 to the correct Acast show and verify live status
         id: acast_publish
         if: steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cbs-final]')))
