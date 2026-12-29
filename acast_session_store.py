@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Encrypt and persist Acast browser storage between ephemeral GitHub runners."""
-import argparse, json, os, secrets
+import argparse, json, os
 from pathlib import Path
 from cryptography.fernet import Fernet, InvalidToken
 
@@ -41,13 +41,6 @@ def restore():
     if not isinstance(state, dict) or not isinstance(state.get("cookies", []), list):
         raise RuntimeError("Acast storage state has an unexpected format.")
     PLAIN.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    env_file = os.getenv("GITHUB_ENV")
-    if env_file:
-        delimiter = "ACAST_STATE_" + secrets.token_hex(16)
-        with open(env_file, "a", encoding="utf-8") as stream:
-            stream.write(f"ACAST_STORAGE_STATE<<{delimiter}\n")
-            stream.write(json.dumps(state, ensure_ascii=False))
-            stream.write(f"\n{delimiter}\n")
     print(f"ACAST_SESSION_RESTORED: {source}; no plaintext session is committed.")
 
 def verify():
@@ -73,6 +66,8 @@ def verify():
         context = browser.new_context(storage_state=str(PLAIN))
         page = context.new_page()
         page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+        from acast_auth import ensure_acast_authenticated
+        ensure_acast_authenticated(page, show_url)
         page.wait_for_timeout(7000)
         current_host = (page.url.split("/")[2].lower() if "://" in page.url else "")
         body = page.locator("body").inner_text(timeout=10000)
@@ -116,15 +111,6 @@ def seal():
     temp = ENCRYPTED.with_suffix(".enc.tmp")
     temp.write_bytes(token)
     temp.replace(ENCRYPTED)
-    # Make the newly verified/rotated session available to later steps in this
-    # same workflow run, not just to the next runner via the encrypted file.
-    env_file = os.getenv("GITHUB_ENV")
-    if env_file:
-        delimiter = "ACAST_ROTATED_STATE_" + secrets.token_hex(16)
-        with open(env_file, "a", encoding="utf-8") as stream:
-            stream.write(f"ACAST_STORAGE_STATE<<{delimiter}\n")
-            stream.write(json.dumps(state, ensure_ascii=False))
-            stream.write(f"\n{delimiter}\n")
     print("ACAST_SESSION_ENCRYPTED: refreshed authenticated state ready for this run and the next runner.")
 
 if __name__ == "__main__":
