@@ -1320,6 +1320,21 @@ def publish_now_and_verify(page, show_url, title, metadata):
     print(f"Acast confirmed live publication: {row_text}")
 
 
+def _assert_authenticated_acast_dashboard(page):
+    current_host = (urlparse(page.url or "").hostname or "").lower()
+    if current_host == "login.acast.com":
+        raise RuntimeError(
+            "ACAST_SESSION_EXPIRED: Acast redirected this publishing session to its login page. "
+            "Refresh ACAST_STORAGE_STATE with a normal browser sign-in, then rerun. "
+            "No episode was created or uploaded."
+        )
+    if current_host != "open.acast.com":
+        raise RuntimeError(
+            "ACAST_DASHBOARD_UNAVAILABLE: expected the authenticated Acast dashboard, "
+            f"but the browser reached {current_host or 'an unknown host'}. No episode was created."
+        )
+
+
 def _run_live_publish(metadata, audio_path, existing_episode_url=None):
     from playwright.sync_api import sync_playwright
 
@@ -1354,6 +1369,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                 if existing_episode_url:
                     stage = "open existing Acast episode"
                     page.goto(existing_episode_url, wait_until="domcontentloaded", timeout=60000)
+                    _assert_authenticated_acast_dashboard(page)
                     # Acast's CMS is a client-rendered SPA; wait for the episode record,
                     # not merely the outer application shell.
                     try:
@@ -1382,6 +1398,7 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                 else:
                     stage = "open Acast show page"
                     page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+                    _assert_authenticated_acast_dashboard(page)
                     page.wait_for_timeout(2500)
 
                     # A previous attempt may have saved the episode but failed during
