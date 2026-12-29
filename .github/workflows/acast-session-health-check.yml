@@ -38,6 +38,9 @@ jobs:
           pip install cryptography playwright
           python -m playwright install --with-deps chromium
 
+      - name: Validate Acast authentication and publishing modules
+        run: python -m py_compile acast_auth.py acast_session_store.py acast_video_publisher.py
+
       - name: Restore saved Acast session
         env:
           ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
