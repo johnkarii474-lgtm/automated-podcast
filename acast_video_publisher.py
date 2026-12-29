@@ -1351,12 +1351,14 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
 
     OUT.mkdir(parents=True, exist_ok=True)
     state_path = OUT / "storage_state.json"
-    if state:
-        state_path.write_text(state, encoding="utf-8")
-    elif SESSION_STORAGE.is_file():
-        # The central 12-hour cron runner restores the session to this local
-        # file. Do not push the full cookie JSON through GITHUB_ENV.
+    if SESSION_STORAGE.is_file():
+        # Use the rolling encrypted session restored by the workflow. It is
+        # newer than the original ACAST_STORAGE_STATE bootstrap secret.
         state_path.write_text(SESSION_STORAGE.read_text(encoding="utf-8"), encoding="utf-8")
+    elif state:
+        # Backward-compatible bootstrap for standalone workflows that have
+        # not yet restored the encrypted shared session.
+        state_path.write_text(state, encoding="utf-8")
     has_storage_state = state_path.is_file()
     if not has_storage_state and not (email and password):
         raise RuntimeError(
