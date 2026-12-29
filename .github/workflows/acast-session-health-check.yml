@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: acast-authenticated-publishing
+  group: acast-session-validation
   queue: max
   cancel-in-progress: false
 
