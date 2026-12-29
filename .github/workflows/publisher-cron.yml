@@ -49,6 +49,10 @@ jobs:
           ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
         run: python acast_session_store.py restore
+      - name: Verify Acast login before preparing or uploading an episode
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py verify
       - name: Publish one newest eligible episode for this show
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
