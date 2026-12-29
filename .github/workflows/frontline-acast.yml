@@ -19,7 +19,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: frontline-pbs-acast
+  group: acast-authenticated-publishing
   cancel-in-progress: false
 
 jobs:
@@ -125,3 +125,33 @@ jobs:
           path: output/frontline-acast/diagnostics/
           retention-days: 3
           if-no-files-found: warn
+
+      - name: Encrypt refreshed Acast browser session
+        if: always()
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py seal
+
+      - name: Commit encrypted Acast browser session
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ ! -f secrets/acast_storage_state.enc ]]; then
+            echo "No encrypted Acast session file to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add secrets/acast_storage_state.enc
+          if git diff --cached --quiet; then
+            echo "Encrypted Acast session is unchanged."
+            exit 0
+          fi
+          git commit -m "Persist encrypted Acast browser session"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not persist encrypted Acast session after five attempts."
+          exit 1
