@@ -43,6 +43,10 @@ jobs:
           ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
           ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
         run: python acast_session_store.py restore
+      - name: Verify Acast login and persist the newest valid session
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py verify
 
       - name: Verify Acast login without publishing
         env:
