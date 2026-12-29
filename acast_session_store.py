@@ -106,6 +106,11 @@ def seal():
     state = json.loads(ROTATED.read_text(encoding="utf-8"))
     if not isinstance(state, dict) or not isinstance(state.get("cookies", []), list):
         raise RuntimeError("Refusing to encrypt invalid Acast storage state.")
+    # Keep the verified state in the runner-local file as well. The publisher
+    # process runs in a later step and must use the newly authenticated cookies,
+    # not the expired state that was originally restored at job start.
+    PLAIN.parent.mkdir(parents=True, exist_ok=True)
+    PLAIN.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
     ENCRYPTED.parent.mkdir(parents=True, exist_ok=True)
     token = cipher().encrypt(json.dumps(state, ensure_ascii=False).encode("utf-8"))
     temp = ENCRYPTED.with_suffix(".enc.tmp")
