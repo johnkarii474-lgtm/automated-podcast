@@ -20,24 +20,30 @@ def cipher():
 
 def restore():
     PLAIN.parent.mkdir(parents=True, exist_ok=True)
-    # A newly supplied GitHub secret must take precedence over the repository
-    # snapshot. Otherwise a user can refresh ACAST_STORAGE_STATE but the old
-    # encrypted session will silently keep being restored on every runner.
+    # Once a verified session has been encrypted, it is newer than the
+    # original bootstrap secret. Prefer that rolling session on every runner;
+    # use ACAST_STORAGE_STATE only to bootstrap when no encrypted session exists.
     raw = os.getenv("ACAST_STORAGE_STATE", "").strip()
-    if raw:
+    if ENCRYPTED.exists():
+        try:
+            state = json.loads(cipher().decrypt(ENCRYPTED.read_bytes()).decode("utf-8"))
+            source = "verified encrypted repository session"
+        except InvalidToken as exc:
+            if not raw:
+                raise RuntimeError("Cannot decrypt saved Acast session; check the encryption key.") from exc
+            try:
+                state = json.loads(raw)
+            except json.JSONDecodeError as json_exc:
+                raise RuntimeError("Saved session could not be decrypted and ACAST_STORAGE_STATE is not valid JSON.") from json_exc
+            source = "ACAST_STORAGE_STATE bootstrap secret (encrypted state could not be read)"
+    elif raw:
         try:
             state = json.loads(raw)
         except json.JSONDecodeError as exc:
             raise RuntimeError("ACAST_STORAGE_STATE is not valid JSON; refresh it from a normal Acast browser sign-in.") from exc
-        source = "current ACAST_STORAGE_STATE GitHub secret"
-    elif ENCRYPTED.exists():
-        try:
-            state = json.loads(cipher().decrypt(ENCRYPTED.read_bytes()).decode("utf-8"))
-        except InvalidToken as exc:
-            raise RuntimeError("Cannot decrypt saved Acast session; check the encryption key.") from exc
-        source = "encrypted repository fallback"
+        source = "ACAST_STORAGE_STATE bootstrap secret"
     else:
-        raise RuntimeError("No Acast browser session is available. Add a fresh ACAST_STORAGE_STATE secret from a normal Acast sign-in.")
+        raise RuntimeError("No Acast browser session is available. Add ACAST_STORAGE_STATE once to bootstrap the encrypted session.")
     if not isinstance(state, dict) or not isinstance(state.get("cookies", []), list):
         raise RuntimeError("Acast storage state has an unexpected format.")
     PLAIN.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
