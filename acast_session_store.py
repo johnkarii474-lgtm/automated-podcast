@@ -20,18 +20,24 @@ def cipher():
 
 def restore():
     PLAIN.parent.mkdir(parents=True, exist_ok=True)
-    if ENCRYPTED.exists():
+    # A newly supplied GitHub secret must take precedence over the repository
+    # snapshot. Otherwise a user can refresh ACAST_STORAGE_STATE but the old
+    # encrypted session will silently keep being restored on every runner.
+    raw = os.getenv("ACAST_STORAGE_STATE", "").strip()
+    if raw:
+        try:
+            state = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("ACAST_STORAGE_STATE is not valid JSON; refresh it from a normal Acast browser sign-in.") from exc
+        source = "current ACAST_STORAGE_STATE GitHub secret"
+    elif ENCRYPTED.exists():
         try:
             state = json.loads(cipher().decrypt(ENCRYPTED.read_bytes()).decode("utf-8"))
         except InvalidToken as exc:
             raise RuntimeError("Cannot decrypt saved Acast session; check the encryption key.") from exc
-        source = "encrypted repository session"
+        source = "encrypted repository fallback"
     else:
-        raw = os.getenv("ACAST_STORAGE_STATE", "").strip()
-        if not raw:
-            raise RuntimeError("No encrypted session exists yet. A one-time normal Acast sign-in is required.")
-        state = json.loads(raw)
-        source = "initial ACAST_STORAGE_STATE secret"
+        raise RuntimeError("No Acast browser session is available. Add a fresh ACAST_STORAGE_STATE secret from a normal Acast sign-in.")
     if not isinstance(state, dict) or not isinstance(state.get("cookies", []), list):
         raise RuntimeError("Acast storage state has an unexpected format.")
     PLAIN.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
