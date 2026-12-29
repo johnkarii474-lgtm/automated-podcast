@@ -19,7 +19,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: acast-authenticated-publishing
+  group: ${{ github.event_name == 'push' && 'acast-non-publishing-push' || 'acast-authenticated-publishing' }}
   queue: max
   cancel-in-progress: false
 
