@@ -1,0 +1,111 @@
+name: Dr Insanity Crime to Acast
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Prepare the next authorised video without publishing"
+        required: true
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 */12 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: acast-authenticated-publishing
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ACAST_SHOW_URL: https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b36a2906cbfeebc0d6435e6
+      ACAST_HISTORY_PATH: dr_insanity_video_history.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-acast.txt
+
+      - name: Install audio and browser dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements-acast.txt
+          python -m playwright install --with-deps chromium
+          python -m py_compile dr_insanity_publisher.py acast_video_publisher.py
+
+      - name: Find the newest unseen Dr Insanity video and prepare MP3
+        id: discover
+        run: python dr_insanity_publisher.py
+
+      - name: Restore authenticated Acast browser session
+        if: steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || inputs.dry_run == false)
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+        run: python acast_session_store.py restore
+
+      - name: Publish episode to the Dr Insanity Acast show
+        id: acast_publish
+        if: steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || inputs.dry_run == false)
+        env:
+          ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
+          ACAST_PASSWORD: ${{ secrets.ACAST_PASSWORD }}
+          ACAST_STORAGE_STATE: ${{ secrets.ACAST_STORAGE_STATE }}
+        run: python acast_video_publisher.py publish
+
+      - name: Commit published Dr Insanity video history
+        if: success() && steps.acast_publish.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dr_insanity_video_history.json
+          if git diff --cached --quiet; then
+            echo "Dr Insanity history is already up to date."
+            exit 0
+          fi
+          git commit -m "Record published Dr Insanity episode"
+          git push origin HEAD:main
+
+      - name: Encrypt refreshed Acast browser session
+        if: always()
+        env:
+          ACAST_SESSION_ENCRYPTION_KEY: ${{ secrets.ACAST_SESSION_ENCRYPTION_KEY }}
+        run: python acast_session_store.py seal
+
+      - name: Persist encrypted Acast browser session
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ ! -f secrets/acast_storage_state.enc ]]; then
+            echo "No encrypted Acast session file to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add secrets/acast_storage_state.enc
+          if git diff --cached --quiet; then
+            echo "Encrypted Acast session is unchanged."
+            exit 0
+          fi
+          git commit -m "Persist encrypted Acast browser session"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Could not persist encrypted Acast session after five attempts."
+          exit 1
