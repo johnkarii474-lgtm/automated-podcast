@@ -49,7 +49,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python -m py_compile dr_insanity_publisher.py acast_video_publisher.py
 
-      - name: Find the newest unseen Dr Insanity video and prepare MP3
+      - name: Find the oldest unseen Dr Insanity video and prepare MP3
         id: discover
         run: python dr_insanity_publisher.py
 
