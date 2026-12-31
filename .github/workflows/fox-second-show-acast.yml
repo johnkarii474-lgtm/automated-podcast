@@ -76,6 +76,7 @@ jobs:
 
       - name: Publish MP3 to second Fox News Acast show and verify live status
         id: acast_publish
+        timeout-minutes: 20
         if: steps.discover.outputs.new_video == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[run-publishers-retry]')))
         env:
           ACAST_EMAIL: ${{ secrets.ACAST_EMAIL }}
