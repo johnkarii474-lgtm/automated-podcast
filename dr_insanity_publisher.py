@@ -100,6 +100,123 @@ def download_from_mirror(video_id, audio_path):
     raise RuntimeError("All alternate YouTube mirrors failed. " + " | ".join(errors[-6:]))
 
 
+
+def download_from_official_podcast_feed(history, audio_path):
+    """Use Dr Insanity's official Megaphone RSS audio when video hosts block the runner."""
+    import email.utils
+    import xml.etree.ElementTree as ET
+
+    feed_url = "https://feeds.megaphone.fm/ROOSTER2614230965"
+    request = urllib.request.Request(
+        feed_url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; DrInsanityAcastPublisher/1.0)",
+            "Accept": "application/rss+xml,application/xml,text/xml;q=0.9,*/*;q=0.8",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=45) as response:
+        payload = response.read()
+    root = ET.fromstring(payload)
+    items = []
+    for item in root.findall(".//item"):
+        title = (item.findtext("title") or "").strip()
+        guid = (item.findtext("guid") or "").strip()
+        description = (item.findtext("description") or "").strip()
+        pub_date = (item.findtext("pubDate") or "").strip()
+        enclosures = item.findall("enclosure")
+        audio = next(
+            (
+                node for node in enclosures
+                if node.attrib.get("url")
+                and (
+                    node.attrib.get("type", "").lower().startswith("audio/")
+                    or node.attrib.get("length")
+                )
+            ),
+            None,
+        )
+        if not title or audio is None:
+            continue
+        media_url = audio.attrib["url"]
+        episode_id = guid or media_url
+        try:
+            published_dt = email.utils.parsedate_to_datetime(pub_date)
+            published_order = published_dt.timestamp()
+        except Exception:
+            published_order = 0
+        items.append({
+            "id": episode_id,
+            "title": title,
+            "description": description,
+            "published": pub_date,
+            "published_order": published_order,
+            "media_url": media_url,
+        })
+
+    if not items:
+        raise RuntimeError("The official Dr Insanity RSS feed returned no audio enclosures.")
+
+    items.sort(key=lambda item: (item["published_order"], item["id"]))
+    published_ids = set(history.get("video_ids", []))
+    unseen = [item for item in items if item["id"] not in published_ids]
+    if not unseen:
+        raise RuntimeError("The official Dr Insanity RSS feed has no unseen episodes.")
+
+    errors = []
+    for item in unseen:
+        parsed = urllib.parse.urlparse(item["media_url"])
+        suffix = Path(parsed.path).suffix or ".audio"
+        source_path = OUT / ("dr_insanity_podcast_source" + suffix)
+        source_path.unlink(missing_ok=True)
+        try:
+            media_request = urllib.request.Request(
+                item["media_url"],
+                headers={"User-Agent": USER_AGENT, "Referer": "https://feeds.megaphone.fm/"},
+            )
+            with urllib.request.urlopen(media_request, timeout=90) as response, source_path.open("wb") as output:
+                shutil.copyfileobj(response, output, length=1024 * 1024)
+            if not source_path.is_file() or source_path.stat().st_size < 100_000:
+                raise RuntimeError("RSS enclosure download was empty or unexpectedly small")
+            audio_path.unlink(missing_ok=True)
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(source_path), "-vn",
+                    "-codec:a", "libmp3lame", "-b:a", "192k", str(audio_path),
+                ],
+                check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            )
+            if not audio_path.is_file() or audio_path.stat().st_size < 100_000:
+                raise RuntimeError("FFmpeg did not create a complete MP3")
+            probe = subprocess.run(
+                [
+                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                    "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path),
+                ],
+                check=True, capture_output=True, text=True, timeout=30,
+            )
+            duration = float(probe.stdout.strip())
+            if duration < 60:
+                raise RuntimeError(f"RSS audio is too short ({duration:.1f} seconds)")
+            source_path.unlink(missing_ok=True)
+            print(f"Downloaded official Dr Insanity podcast audio: {item['title']}")
+            print(f"RSS episode ID: {item['id']}")
+            print(f"Verified audio duration: {duration:.1f} seconds")
+            return {
+                "id": item["id"],
+                "title": item["title"],
+                "url": feed_url,
+                "published": item["published"],
+                "description": item["description"],
+                "source_channel": "Dr Insanity official podcast (Megaphone RSS)",
+            }
+        except Exception as exc:
+            errors.append(f"{item['title']}: {exc}")
+            print(f"Official RSS episode failed ({item['title']}): {exc}")
+            source_path.unlink(missing_ok=True)
+            audio_path.unlink(missing_ok=True)
+    raise RuntimeError("Could not download any unseen official RSS episode. " + " | ".join(errors[:5]))
+
+
 def prepare():
     OUT.mkdir(parents=True, exist_ok=True)
     history = load_history()
@@ -173,7 +290,14 @@ def prepare():
         print(f"Direct YouTube download unavailable; switching to mirror sources: {exc}")
         for stale in OUT.glob("dr_insanity_source*"):
             stale.unlink(missing_ok=True)
-        metadata = download_from_mirror(video_id, audio_path)
+        try:
+            metadata = download_from_mirror(video_id, audio_path)
+        except Exception as mirror_exc:
+            print(f"Public video mirrors unavailable; trying the official Dr Insanity podcast feed: {mirror_exc}")
+            metadata = download_from_official_podcast_feed(history, audio_path)
+            candidate = metadata
+            video_id = str(metadata["id"])
+            video_url = metadata["url"]
 
     metadata = metadata or {}
     episode = {
