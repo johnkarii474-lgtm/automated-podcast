@@ -107,7 +107,6 @@ def prepare():
         "quiet": True,
         "no_warnings": True,
         "extract_flat": "in_playlist",
-        "playlistend": 30,
         "ignoreerrors": True,
         "socket_timeout": 30,
         "retries": 3,
@@ -117,7 +116,23 @@ def prepare():
     entries = [entry for entry in (info or {}).get("entries", []) if entry and entry.get("id")]
     if not entries:
         raise RuntimeError("No public videos were found on the Dr Insanity Crime channel.")
-    candidate = next((entry for entry in entries if str(entry["id"]) not in history["video_ids"]), None)
+    # Channel listings are normally newest-first. Sort the full catalogue oldest-first.
+    # Each successful 12-hour run advances chronologically toward the newest upload.
+    def upload_order(entry):
+        value = entry.get("release_timestamp") or entry.get("timestamp")
+        if value:
+            try:
+                return (0, int(value))
+            except (TypeError, ValueError):
+                pass
+        date = str(entry.get("upload_date") or entry.get("release_date") or "")
+        if len(date) == 8 and date.isdigit():
+            return (0, int(date))
+        return (1, str(entry.get("id", "")))
+
+    entries.sort(key=upload_order)
+    unseen = [entry for entry in entries if str(entry["id"]) not in history["video_ids"]]
+    candidate = unseen[0] if unseen else None
     if candidate is None:
         print("No unseen Dr Insanity videos found; nothing to publish.")
         write_output("false")
@@ -170,7 +185,7 @@ def prepare():
         "source_channel": "Dr Insanity Crime",
     }
     (OUT / "episode.json").write_text(json.dumps(episode, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Prepared Dr Insanity episode: {episode['title']}")
+    print(f"Prepared oldest unseen Dr Insanity episode: {episode['title']}")
     print(f"Source video ID: {video_id}")
     write_output("true")
 
