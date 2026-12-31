@@ -55,6 +55,7 @@ jobs:
           python -m playwright install chromium
           python -m py_compile multi_source_acast_publisher.py acast_video_publisher.py
 
+      # Second-show publishing has a 20-minute hard limit to prevent a stuck Acast session from holding the queue.
       - name: Discover official Fox News video and prepare MP3
         id: discover
         run: python multi_source_acast_publisher.py prepare
