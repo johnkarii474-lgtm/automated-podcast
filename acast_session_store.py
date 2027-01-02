@@ -72,6 +72,9 @@ def verify():
         context = browser.new_context(storage_state=str(PLAIN))
         page = context.new_page()
         page.goto(show_url, wait_until="domcontentloaded", timeout=60000)
+        # Acast's SPA can redirect to login after DOMContentLoaded; let the
+        # authentication bootstrap finish before checking or recovering login.
+        page.wait_for_timeout(3500)
         from acast_auth import ensure_acast_authenticated
         ensure_acast_authenticated(page, show_url)
         page.wait_for_timeout(7000)
