@@ -1489,11 +1489,11 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                         # Acast has changed the control markup across dashboard releases.
                         # Try accessible button, link, and visible text variants before failing.
                         new_episode_candidates = [
-                            page.get_by_role("button", name=re.compile(r"new\\s+episode", re.I)).first,
-                            page.get_by_role("link", name=re.compile(r"new\\s+episode", re.I)).first,
+                            page.get_by_role("button", name=re.compile(r"new\s+episode", re.I)).first,
+                            page.get_by_role("link", name=re.compile(r"new\s+episode", re.I)).first,
                             page.locator('a[href*="/episodes/new"]').first,
                             page.locator('button:has-text("New episode")').first,
-                            page.get_by_text(re.compile(r"^new\\s+episode$", re.I)).first,
+                            page.get_by_text(re.compile(r"^new\s+episode$", re.I)).first,
                         ]
                         clicked_new_episode = False
                         for candidate_locator in new_episode_candidates:
