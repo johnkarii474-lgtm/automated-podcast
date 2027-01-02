@@ -234,7 +234,7 @@ def sync():
         # Acast URL. The scheduled publisher still enforces publish_ready(), so
         # no episode can upload until official artwork is verified in Acast.
         should_enable = bool(
-            permitted(row)
+            publish_ready(row)
             and clean(row.get("official_feed_url"))
             and clean(row.get("acast_show_url"))
         )
