@@ -1467,7 +1467,37 @@ def _run_live_publish(metadata, audio_path, existing_episode_url=None):
                         print(f"Reusing matching saved Acast episode instead of creating a duplicate: {existing_episode_url}")
                     else:
                         stage = "create new Acast episode"
-                        page.get_by_role("button", name=re.compile("new episode", re.I)).first.click()
+                        # Acast has changed the control markup across dashboard releases.
+                        # Try accessible button, link, and visible text variants before failing.
+                        new_episode_candidates = [
+                            page.get_by_role("button", name=re.compile(r"new\\s+episode", re.I)).first,
+                            page.get_by_role("link", name=re.compile(r"new\\s+episode", re.I)).first,
+                            page.locator('a[href*="/episodes/new"]').first,
+                            page.locator('button:has-text("New episode")').first,
+                            page.get_by_text(re.compile(r"^new\\s+episode$", re.I)).first,
+                        ]
+                        clicked_new_episode = False
+                        for candidate_locator in new_episode_candidates:
+                            try:
+                                if candidate_locator.count() and candidate_locator.is_visible():
+                                    candidate_locator.click(timeout=10000)
+                                    clicked_new_episode = True
+                                    break
+                            except Exception:
+                                continue
+                        if not clicked_new_episode:
+                            try:
+                                controls = page.locator("button, a").evaluate_all(
+                                    "els => els.map(el => ({tag: el.tagName, text: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0,120), href: el.href || ''})).slice(0,80)"
+                                )
+                            except Exception:
+                                controls = []
+                            raise RuntimeError(
+                                "Could not locate Acast's New episode control. "
+                                f"URL={page.url}; title={page.title()}; "
+                                f"body={page.locator('body').inner_text()[:1800]!r}; "
+                                f"controls={controls!r}"
+                            )
                         page.wait_for_timeout(1500)
                         if len(context.pages) > 1:
                             page = context.pages[-1]
