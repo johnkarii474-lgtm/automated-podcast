@@ -30,6 +30,7 @@ WORKFLOW_DISPATCH_URL = (
 )
 TIMEZONE = "Africa/Nairobi"
 _LAST_API_REQUEST_AT = 0.0
+API_MIN_INTERVAL_SECONDS = 12.1  # cron-job.org is safest at no more than five API requests per minute.
 
 
 def clean(value):
@@ -82,8 +83,8 @@ def api_request(method, path, api_key, payload=None):
 
     for attempt in range(7):
         elapsed = time.monotonic() - _LAST_API_REQUEST_AT
-        if elapsed < 1.0:
-            time.sleep(1.0 - elapsed)  # Conservative pacing after previous 429 responses.
+        if elapsed < API_MIN_INTERVAL_SECONDS:
+            time.sleep(API_MIN_INTERVAL_SECONDS - elapsed)
         _LAST_API_REQUEST_AT = time.monotonic()
 
         request = urllib.request.Request(
@@ -239,14 +240,44 @@ def sync():
         )
         desired_job = build_job(row, dispatch_token, minute_offset)["job"]
         desired_job["enabled"] = should_enable
-        api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": desired_job})
+        expected_body = {"ref": "main", "inputs": {"publisher_slug": slug}}
 
-        verified = api_request("GET", f"/jobs/{job_id}", api_key)
-        actual = verified.get("jobDetails", verified)
-        if isinstance(actual, list):
-            actual = actual[0] if actual else {}
-        if not isinstance(actual, dict) or int(actual.get("jobId", 0) or 0) != job_id:
-            raise RuntimeError(f"cron-job.org could not verify reconfigured publisher job {job_id}.")
+        def matches_desired(actual):
+            if not isinstance(actual, dict):
+                return False
+            schedule = actual.get("schedule", {}) or {}
+            actual_data = actual.get("extendedData", {}) or {}
+            try:
+                actual_body = json.loads(actual_data.get("body") or "{}")
+            except (TypeError, ValueError):
+                return False
+            actual_headers = actual_data.get("headers", {}) or {}
+            return (
+                actual.get("title") == desired_job["title"]
+                and actual.get("url") == WORKFLOW_DISPATCH_URL
+                and actual.get("requestMethod") == 1
+                and schedule.get("timezone") == TIMEZONE
+                and schedule.get("hours") == [0, 12]
+                and schedule.get("minutes") == [minute_offset]
+                and actual.get("enabled") is should_enable
+                and actual_body == expected_body
+                and actual_headers.get("Authorization") == "Bearer " + dispatch_token
+            )
+
+        # Avoid a PATCH plus a second GET on every scheduled reconciliation when
+        # the cron job already matches. This keeps the 30-minute reconciler below
+        # cron-job.org's API rate limit and prevents a long retry backlog.
+        if matches_desired(details):
+            actual = details
+            print(f"CRONJOB_ALREADY_IN_SYNC: {publisher} job_id={job_id}")
+        else:
+            api_request("PATCH", f"/jobs/{job_id}", api_key, {"job": desired_job})
+            verified = api_request("GET", f"/jobs/{job_id}", api_key)
+            actual = verified.get("jobDetails", verified)
+            if isinstance(actual, list):
+                actual = actual[0] if actual else {}
+            if not isinstance(actual, dict) or int(actual.get("jobId", 0) or 0) != job_id:
+                raise RuntimeError(f"cron-job.org could not verify reconfigured publisher job {job_id}.")
 
         actual_schedule = actual.get("schedule", {}) or {}
         expected_minutes = [minute_offset]
@@ -265,7 +296,6 @@ def sync():
 
         actual_data = actual.get("extendedData", {}) or {}
         actual_body = json.loads(actual_data.get("body") or "{}")
-        expected_body = {"ref": "main", "inputs": {"publisher_slug": slug}}
         actual_headers = actual_data.get("headers", {}) or {}
         if actual_body != expected_body:
             raise RuntimeError(f"cron-job.org job {job_id} has the wrong publisher dispatch slug.")
