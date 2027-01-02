@@ -1324,10 +1324,29 @@ def publish_now_and_verify(page, show_url, title, metadata):
 
 
 def _assert_authenticated_acast_dashboard(page, destination_url=None):
+    # Acast is a client-rendered SPA. A navigation to open.acast.com can report
+    # DOMContentLoaded before its auth bootstrap redirects an expired session
+    # to login.acast.com. Settle that redirect before deciding the session is valid.
+    try:
+        page.wait_for_timeout(3500)
+    except Exception:
+        pass
+
     current_host = (urlparse(page.url or "").hostname or "").lower()
     if current_host == "login.acast.com":
         ensure_acast_authenticated(page, destination_url)
         current_host = (urlparse(page.url or "").hostname or "").lower()
+
+    # Recheck after login recovery and after the dashboard has had time to load.
+    try:
+        page.wait_for_timeout(1500)
+    except Exception:
+        pass
+    current_host = (urlparse(page.url or "").hostname or "").lower()
+    if current_host == "login.acast.com":
+        ensure_acast_authenticated(page, destination_url)
+        current_host = (urlparse(page.url or "").hostname or "").lower()
+
     if current_host != "open.acast.com":
         raise RuntimeError(
             "ACAST_DASHBOARD_UNAVAILABLE: expected the authenticated Acast dashboard, "
