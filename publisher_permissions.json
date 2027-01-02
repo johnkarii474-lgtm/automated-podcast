@@ -448,10 +448,10 @@
       ],
       "category": "news",
       "us_based_confirmed": true,
-      "enabled": true,
-      "show_requested_by_user": true,
-      "upload_approved_by_user": true,
-      "onboarding_status": "SHOW_CREATED_ACTIVE_30_MIN_SCHEDULE",
+      "enabled": false,
+      "show_requested_by_user": false,
+      "upload_approved_by_user": false,
+      "onboarding_status": "DISABLED_USER_REQUESTED_REMOVAL",
       "official_feed_url": "https://feeds.megaphone.fm/VMP5705694065",
       "acast_show_url": "https://open.acast.com/networks/68d25b71325b3a0ac83f88c4/shows/6b270962baf5fbc0563f0acc",
       "acast_title": "Vox",
@@ -465,7 +465,7 @@
       "cron_job_minute_offset": 7,
       "cron_job_timezone": "Africa/Nairobi",
       "cron_job_interval_minutes": 720,
-      "cron_job_status": "ACTIVE",
+      "cron_job_status": "DISABLED_USER_REQUESTED_REMOVAL",
       "cron_job_created_at": "2026-12-19T22:47:24.475086+00:00",
       "branding_repair_attempt_nairobi_date": "2026-12-20",
       "branding_repair_status": "blocked_no_access",
@@ -475,7 +475,8 @@
       "branding_version": 1,
       "official_feed_type": "publisher_podcast_audio_rss",
       "branding_user_confirmed_at": "2026-12-20T08:20:44.571Z",
-      "scheduled_publish_gate_status": "ACTIVE"
+      "scheduled_publish_gate_status": "DISABLED",
+      "removal_requested_by_user": true
     },
     {
       "publisher": "People",
