@@ -11,8 +11,10 @@ on:
 permissions:
   contents: write
 
+# This read-only preflight has its own queue so a stalled cron reconciliation
+# cannot block authentication verification for every publisher workflow.
 concurrency:
-  group: acast-authenticated-publishing
+  group: acast-session-health-check-readonly
   queue: max
   cancel-in-progress: false
 
