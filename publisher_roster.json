@@ -69,15 +69,6 @@
       "upload_approved_by_user": true
     },
     {
-      "publisher": "Vox",
-      "domain": "vox.com",
-      "category": "news",
-      "priority_rank": 8,
-      "priority_reason": "Strong explainers brand; Vox Media ranked among the top U.S. podcast publishers.",
-      "show_requested_by_user": true,
-      "upload_approved_by_user": true
-    },
-    {
       "publisher": "People",
       "domain": "people.com",
       "category": "entertainment",
@@ -920,5 +911,12 @@
     "confirmed_by_user": true,
     "scope": "The user confirms permission for all 112 publishers in this supplied roster to have eligible publisher content posted to their independent Acast shows.",
     "confidential_permission_documents_or_terms_stored": false
-  }
+  },
+  "removed_publishers": [
+    {
+      "publisher": "Vox",
+      "reason": "User requested removal after unauthorized read-access error.",
+      "status": "REMOVED_FROM_AUTOMATION"
+    }
+  ]
 }
